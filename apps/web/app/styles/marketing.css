@@ -1,0 +1,1095 @@
+/* The marketing site's header, footer and page bands, as the redesign's
+   site-01 and site-02 screens draw them
+. Imported by
+   components/marketing-shell.tsx, so it loads only with the marketing pages.
+   Every value is a token from tokens.css. */
+
+/* ---------- header ---------- */
+
+.mk-header {
+    background: var(--surface);
+}
+
+/* With the header's own class as well as base.css's .site-header, so these
+   win over base.css's .site-header .page (which wraps, with a wider gap)
+   whichever stylesheet the browser happens to load last. */
+.site-header.mk-header .mk-header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s6);
+    min-height: 64px;
+    flex-wrap: nowrap;
+}
+
+.mk-brand {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+}
+
+.mk-nav {
+    flex: 1;
+    min-width: 0;
+}
+
+/* One line, always: a link that wraps pushes the header to two rows. Where
+   the links no longer fit, the header changes to its menu layout instead
+   (the breakpoints below, one per language). */
+.mk-nav ul {
+    flex-wrap: nowrap;
+    gap: var(--s5);
+}
+
+.mk-nav a {
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.mk-nav a[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.mk-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    flex: none;
+}
+
+.mk-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--s3);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mk-signin:hover {
+    color: var(--accent);
+}
+
+.mk-header-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.mk-header-cta.dc-button {
+    min-height: 38px;
+}
+
+/* The menu button shows only where the header is down to one short row. */
+.mk-menu-button.dc-button {
+    display: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+}
+
+/* Below the width where one line holds everything, the header keeps the
+   logo, Get started and the menu button (mobile design, site-01 and
+   site-07); the section links and the other controls are in the menu. */
+@media (max-width: 960px) {
+    .mk-nav,
+    .mk-header-controls {
+        display: none;
+    }
+
+    .mk-header-actions {
+        margin-left: auto;
+    }
+
+    .mk-menu-button.dc-button {
+        display: inline-flex;
+    }
+}
+
+/* The same, sooner, for the languages whose links are longer than English's.
+   Each width is where that language's one line stops fitting (measured in
+   Chrome on 3 November 2026: fr 1118px, es 1068px, pt 1061px, de 948px,
+   against English's 929px), with the same room to spare English has. A
+   change to the header's labels in any language is a reason to measure
+   again. Keyed on the document's language, which the server sets, so the
+   first paint is already right. */
+@media (max-width: 1150px) {
+    :root:lang(fr) .mk-nav,
+    :root:lang(fr) .mk-header-controls {
+        display: none;
+    }
+
+    :root:lang(fr) .mk-header-actions {
+        margin-left: auto;
+    }
+
+    :root:lang(fr) .mk-menu-button.dc-button {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 1100px) {
+    :root:is(:lang(es), :lang(pt)) .mk-nav,
+    :root:is(:lang(es), :lang(pt)) .mk-header-controls {
+        display: none;
+    }
+
+    :root:is(:lang(es), :lang(pt)) .mk-header-actions {
+        margin-left: auto;
+    }
+
+    :root:is(:lang(es), :lang(pt)) .mk-menu-button.dc-button {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 980px) {
+    :root:lang(de) .mk-nav,
+    :root:lang(de) .mk-header-controls {
+        display: none;
+    }
+
+    :root:lang(de) .mk-header-actions {
+        margin-left: auto;
+    }
+
+    :root:lang(de) .mk-menu-button.dc-button {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 520px) {
+    .site-header.mk-header .mk-header-inner {
+        gap: var(--s3);
+        min-height: 56px;
+        padding-inline: var(--s4);
+    }
+}
+
+/* On the narrowest phones the logo, Get started and the menu button only
+   just fit, and a longer label (or English's own, at 360px) pushed the button
+   onto a second row. A tighter button keeps the one row. */
+@media (max-width: 400px) {
+    .site-header.mk-header .mk-header-inner {
+        gap: var(--s2);
+    }
+
+    .mk-header-actions {
+        gap: var(--s1);
+    }
+
+    .mk-header-cta.dc-button {
+        padding-inline: var(--s3);
+        white-space: nowrap;
+    }
+}
+
+/* ---------- the menu, on a phone ---------- */
+
+.mk-menu-nav ul {
+    display: grid;
+    gap: 0;
+    margin: 0 0 var(--s4);
+    padding: 0;
+    list-style: none;
+}
+
+.mk-menu-nav li + li {
+    border-top: 1px solid var(--border);
+}
+
+.mk-menu-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mk-menu-nav a[aria-current="page"] {
+    color: var(--accent-soft-text);
+    font-weight: 600;
+}
+
+.mk-menu-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding-block: var(--s3);
+    border-block: 1px solid var(--border);
+}
+
+.mk-menu-actions {
+    display: grid;
+    gap: var(--s3);
+    margin-top: var(--s5);
+}
+
+.mk-menu-actions .dc-button {
+    justify-content: center;
+    min-height: 48px;
+}
+
+/* ---------- bands ---------- */
+
+/* A banded page draws its own sections edge to edge, so main keeps none of
+   the plain pages' padding. */
+main.mk-bands {
+    padding-block: 0;
+}
+
+.mk-bands .dc-section + .dc-section[data-surface="plain"] {
+    border-top: 1px solid var(--border);
+}
+
+.mk-bands .dc-section[data-surface="raised"] {
+    border-bottom: 0;
+}
+
+.mk-bands h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+}
+
+.mk-bands h2 {
+    font-size: clamp(24px, 2.8vw, 30px);
+}
+
+/* The screens set the eyebrow in the interface face, not the mono one
+   base.css gives it. */
+.mk-bands .eyebrow {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.mk-accent {
+    color: var(--accent);
+}
+
+/* Two columns, the text first, that stack on a narrow screen. */
+.mk-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: center;
+}
+
+.mk-split-top {
+    align-items: start;
+}
+
+.mk-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    align-items: start;
+}
+
+.mk-intro .mk-actions {
+    margin-top: var(--s2);
+}
+
+.mk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    align-items: center;
+}
+
+/* On a phone a row of buttons stacks, full width, rather than wrapping one
+   button onto a line of its own (mobile design, site-01). */
+@media (max-width: 520px) {
+    .mk-actions {
+        flex-direction: column;
+        align-items: stretch;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .mk-actions .dc-button {
+        justify-content: center;
+        min-height: 48px;
+    }
+}
+
+.mk-small {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.mk-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-bottom: var(--s5);
+}
+
+.mk-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+}
+
+.mk-prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    align-items: start;
+}
+
+.mk-centre {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    align-items: center;
+    text-align: center;
+}
+
+.mk-centre p {
+    margin-inline: auto;
+}
+
+.mk-centre .mk-actions {
+    justify-content: center;
+    margin-top: var(--s2);
+}
+
+/* ---------- tiles ---------- */
+
+.mk-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mk-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mk-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mk-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.dc-section[data-surface="plain"] .mk-tile[data-tone="raised"] {
+    background: var(--surface-raised);
+}
+
+.mk-tile-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-bottom: var(--s2);
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.mk-tile-title,
+.mk-bands .mk-tile-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+.mk-tile-title a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.mk-tile-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.mk-tile p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.mk-group + .mk-group {
+    margin-top: var(--s6);
+}
+
+.mk-group h3 {
+    margin-bottom: var(--s3);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ---------- the example dashboard ---------- */
+
+.mk-example {
+    display: grid;
+    gap: var(--s3);
+    padding: var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+}
+
+.mk-example-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.mk-example-head strong {
+    font-weight: 600;
+}
+
+.mk-example-head span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.mk-example-card {
+    padding: var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    min-width: 0;
+}
+
+.mk-example dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s3);
+    margin: 0;
+}
+
+.mk-example dt {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.mk-example dd {
+    margin: var(--s1) 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mk-example-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--s3);
+}
+
+.mk-example-label {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.mk-trend {
+    display: block;
+    width: 100%;
+    height: 96px;
+    margin-top: var(--s2);
+}
+
+.mk-trend path:first-child {
+    fill: var(--accent-soft);
+    stroke: none;
+}
+
+.mk-trend path:last-child {
+    fill: none;
+    stroke: var(--chart-1);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.mk-trend-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--s1);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+.mk-example table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.mk-example th,
+.mk-example td {
+    padding: 5px 0;
+    text-align: left;
+    font-weight: 400;
+}
+
+.mk-example thead th {
+    color: var(--text-muted);
+}
+
+.mk-example .numeric {
+    text-align: right;
+}
+
+.mk-example tbody th {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+}
+
+/* ---------- plans ---------- */
+
+.mk-plan {
+    gap: var(--s3);
+}
+
+.mk-plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--border);
+}
+
+.mk-plan .mk-tile-title {
+    font-size: 18px;
+}
+
+.mk-plan .mk-plan-price {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.mk-plan-price strong {
+    color: var(--text);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* What a plan holds, a tick before each line. */
+.mk-plan-list {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.mk-plan-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s2);
+}
+
+.mk-plan-check {
+    flex: none;
+    margin-top: 2px;
+    color: var(--accent);
+}
+
+.mk-plan .mk-plan-events {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.mk-plan .mk-plan-pause {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Under the cards: what every plan holds, in columns while they fit. */
+.mk-every-plan {
+    display: grid;
+    gap: var(--s3);
+    margin-top: var(--s6);
+}
+
+.mk-every-plan h3 {
+    font-size: 16px;
+}
+
+.mk-every-plan-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: var(--s5);
+    font-size: 14.5px;
+}
+
+.mk-limits {
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.mk-limits h2 {
+    margin-bottom: var(--s3);
+    font-size: 16px;
+}
+
+.mk-limits table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.mk-limits th,
+.mk-limits td {
+    /* Room between the columns, and none after the last. */
+    padding: var(--s3) var(--s4) var(--s3) 0;
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    border-top: 1px solid var(--border);
+    text-align: left;
+    font-weight: 400;
+}
+
+/* The card is on the raised surface. The table leaves its cells unpainted,
+   but its first column, which stays put while it scrolls sideways on a phone,
+   is painted the surface; this makes that the card's. */
+.mk-limits {
+    --dc-color-surface: var(--surface-raised);
+}
+
+.mk-limits tbody th {
+    color: var(--text-muted);
+}
+
+.mk-limits thead th {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.mk-limits th:last-child,
+.mk-limits td:last-child {
+    padding-inline-end: 0;
+}
+
+.mk-limits .numeric {
+    text-align: right;
+    font-weight: 500;
+}
+
+/* ---------- install notes ---------- */
+
+.mk-notes {
+    margin-top: var(--s6);
+}
+
+.mk-notes .mk-tile-title {
+    font-size: 14px;
+}
+
+/* ---------- browser extensions ---------- */
+
+/* Five tiles fill two rows with nothing left empty: three across, then two
+   across the same width. */
+.mk-ext {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.mk-ext > * {
+    grid-column: span 2;
+}
+
+.mk-ext > :nth-child(n + 4) {
+    grid-column: span 3;
+}
+
+.mk-ext .mk-tile-title {
+    font-size: 14px;
+}
+
+/* On two columns, an odd last tile of the install notes or the extension
+   tiles takes the whole row rather than leaving half of it empty. */
+@media (max-width: 900px) {
+    .mk-ext {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mk-ext > *,
+    .mk-ext > :nth-child(n + 4) {
+        grid-column: auto;
+    }
+
+    .mk-notes > :last-child:nth-child(odd),
+    .mk-ext > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .mk-ext {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- footer ---------- */
+
+.mk-footer {
+    padding-block: var(--s7);
+    background: var(--surface-raised);
+    font-size: 13.5px;
+}
+
+.mk-footer-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: var(--s6);
+}
+
+.mk-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    align-items: start;
+}
+
+.mk-footer-brand p {
+    max-width: 24.9em; /* 34 zeros of Plus Jakarta Sans, in em: see font-fallbacks.css. */
+}
+
+/* The contact address at the footer's text size, not the legal pages'. */
+.mk-footer-brand .contact-email img {
+    height: 17px;
+}
+
+.mk-footer-column h2 {
+    margin-bottom: var(--s3);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.mk-footer-column ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.mk-footer-column a,
+.mk-footer-brand p a {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    min-height: 28px;
+}
+
+.mk-footer-column a:hover,
+.mk-footer-brand p a:hover {
+    color: var(--text);
+}
+
+.mk-footer-brand p a {
+    text-decoration: underline;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 900px) {
+    .mk-split,
+    .mk-example-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mk-grid,
+    .mk-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mk-footer-inner {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mk-footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .mk-grid,
+    .mk-grid-2,
+    .mk-grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mk-footer-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mk-footer .page {
+        padding-inline: var(--s4);
+    }
+}
+
+.mk-plans-notes {
+    margin-top: var(--s5);
+    gap: var(--s2);
+}
+
+/* A tile that is one of the page's sections reads as one: a larger title and
+   body text at reading size. */
+section.mk-tile > .mk-tile-title {
+    font-size: 18px;
+}
+
+section.mk-tile p {
+    font-size: 15px;
+}
+
+.mk-prose > p,
+.mk-intro > p:not(.eyebrow, .lede) {
+    color: var(--text-muted);
+}
+
+/* ---------- home ---------- */
+
+.mk-claims {
+    margin-top: var(--s7);
+}
+
+.mk-section-intro {
+    margin-bottom: var(--s5);
+}
+
+/* The features fill every row. On three columns of six tracks each card
+   takes two; when the last row would hold two, they take three each. */
+.mk-grid-fill {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.mk-grid-fill > li {
+    grid-column: span 2;
+}
+
+.mk-grid-fill > li:nth-last-child(2):nth-child(3n + 1),
+.mk-grid-fill > li:last-child:nth-child(3n + 2) {
+    grid-column: span 3;
+}
+
+/* The groups that share a row: each takes a column per feature. */
+.mk-group-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s4);
+    margin-top: var(--s6);
+}
+
+.mk-group-row > .mk-group {
+    grid-column: span var(--span);
+}
+
+.mk-group-row > .mk-group + .mk-group {
+    margin-top: 0;
+}
+
+.mk-group[data-span] .mk-grid-fill {
+    grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+}
+
+.mk-group[data-span] .mk-grid-fill > li {
+    grid-column: auto;
+}
+
+/* The install panel's code gets the wider column, and its four tabs keep
+   their words on one line each. */
+.mk-split.mk-install {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+@media (max-width: 900px) {
+    .mk-split.mk-install {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mk-grid-fill,
+    .mk-group-row,
+    .mk-group[data-span] .mk-grid-fill {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mk-grid-fill > li,
+    .mk-grid-fill > li:nth-last-child(2):nth-child(3n + 1),
+    .mk-grid-fill > li:last-child:nth-child(3n + 2),
+    .mk-group-row > .mk-group {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .mk-grid-fill,
+    .mk-group-row,
+    .mk-group[data-span] .mk-grid-fill {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- questions ---------- */
+
+/* The Stitch pricing screens' FAQ: a centred head over one column of cards,
+   narrower than the page so a question reads as one line. The cards are
+   raised on a plain band and plain on a raised one, as tiles are. */
+.mk-questions {
+    display: grid;
+    gap: var(--s6);
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.mk-question-list {
+    display: grid;
+    gap: var(--s3);
+}
+
+.mk-question {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.15s;
+}
+
+.dc-section[data-surface="plain"] .mk-question {
+    background: var(--surface-raised);
+}
+
+.mk-question:hover,
+.mk-question[open] {
+    border-color: var(--border-strong);
+}
+
+.mk-question summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    min-height: 56px;
+    padding: var(--s3) var(--s5);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+}
+
+.mk-question summary::-webkit-details-marker {
+    display: none;
+}
+
+/* The legal pages' chevron, turning as the answer opens. */
+.mk-question summary::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 1.6px solid var(--text-muted);
+    border-bottom: 1.6px solid var(--text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.mk-question[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.mk-question summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+}
+
+.mk-question-answer {
+    display: grid;
+    gap: var(--s3);
+    padding: 0 var(--s5) var(--s5);
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.mk-question-answer p,
+.mk-question-answer ul {
+    margin: 0;
+}
+
+.mk-question-answer ul {
+    display: grid;
+    gap: var(--s2);
+    padding-left: 1.2em;
+}
+
+@media (max-width: 520px) {
+    .mk-question summary {
+        padding-inline: var(--s4);
+        font-size: 15px;
+    }
+
+    .mk-question-answer {
+        padding-inline: var(--s4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mk-question,
+    .mk-question summary::after {
+        transition: none;
+    }
+}
+
+/* Narrower still (320px phones), the three no longer fit at all; Get started
+   is also the menu's own first action, so the header keeps the logo and the
+   menu button. */
+@media (max-width: 340px) {
+    .mk-header-cta.dc-button {
+        display: none;
+    }
+}
+
+/* German compounds ("Anleitung für Browsererweiterungen") are single words
+   wider than a footer column on a phone. Hyphenated as the page's language
+   hyphenates (it is set on <html>), and broken anywhere as a last resort. */
+.mk-footer-column a {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}

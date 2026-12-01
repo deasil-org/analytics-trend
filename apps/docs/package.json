@@ -1,0 +1,32 @@
+{
+    "name": "docs",
+    "private": true,
+    "license": "AGPL-3.0-only",
+    "type": "module",
+    "scripts": {
+        "dev": "vitepress dev",
+        "build": "vitepress build",
+        "preview": "vitepress preview",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "i18n:lock": "node scripts/i18n-lock.ts",
+        "i18n:stamp": "node scripts/stamp.ts"
+    },
+    "dependencies": {
+        "@analyticstrend/event-schema": "^0.8.0",
+        "@fontsource/ibm-plex-mono": "^5.3.0",
+        "@fontsource/plus-jakarta-sans": "^5.3.0"
+    },
+    "devDependencies": {
+        "@analyticstrend/extension": "^0.5.0",
+        "@analyticstrend/web": "^0.9.0",
+        "@types/node": "^24.19.2",
+        "gray-matter": "4.0.3",
+        "typescript": "^7.0.0",
+        "vitepress": "^1.6.0",
+        "vitest": "^5.0.0"
+    },
+    "engines": {
+        "node": "^24.22.3"
+    }
+}

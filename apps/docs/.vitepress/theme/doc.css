@@ -1,0 +1,382 @@
+/* Guide and reference pages: the sidebar with its
+   current page marked, the section above the heading, callouts, code blocks
+   with their language and a Copy button, the outline with its marker, and
+   the previous and next pages as cards. Overrides of the default theme's
+   classes, as in header.css. */
+
+/* ---- Layout: sidebar, text and outline side by side from 1200px ---------
+   VitePress shows the outline beside the text only from 1280px, and a
+   1280px window is narrower than that inside its scrollbar, so on the most
+   common laptop width the outline hid behind a "On this page" button. */
+@media (min-width: 1200px) {
+    .VPDoc .container {
+        display: flex;
+        justify-content: center;
+    }
+    .VPDoc .aside {
+        display: block;
+        max-width: 240px;
+    }
+    .VPDoc .content {
+        order: 1;
+        margin: 0;
+        min-width: 0;
+    }
+    .VPLocalNav.has-sidebar,
+    .VPLocalNav {
+        display: none;
+    }
+    .VPDoc .aside-container,
+    .VPDoc .aside-curtain {
+        width: 208px;
+    }
+}
+.VPDoc.has-aside .content-container {
+    max-width: 720px;
+}
+
+/* ---- Sidebar ------------------------------------------------------------- */
+/* A rule between the sidebar and the text, from under the header down: a
+   border would run up through the header too, since the sidebar starts at
+   the top of the window. */
+@media (min-width: 960px) {
+    .VPSidebar {
+        background-image: linear-gradient(var(--vp-c-divider), var(--vp-c-divider));
+        background-position: right bottom;
+        background-size: 1px calc(100% - var(--vp-nav-height));
+        background-repeat: no-repeat;
+    }
+}
+.VPSidebar .group + .group {
+    border-top: 0;
+    padding-top: 0;
+}
+.VPSidebar .VPSidebarItem.level-0 {
+    padding-bottom: 20px;
+}
+/* A section's name: a small uppercase label, as the dashboard's are. */
+.VPSidebar .VPSidebarItem.level-0 > .item > .text,
+.VPSidebar .VPSidebarItem.level-0 > .item > .link > .text {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-2);
+}
+.VPSidebar .VPSidebarItem.level-1 > .item {
+    margin: 1px 0 1px -12px;
+    border-radius: 10px;
+    padding: 0 12px;
+    transition: background-color 0.2s;
+}
+.VPSidebar .VPSidebarItem.level-1 > .item:hover {
+    background: var(--vp-c-bg-soft);
+}
+.VPSidebar .VPSidebarItem.level-1 .text {
+    padding: 6px 0;
+    line-height: 22px;
+}
+.VPSidebar .VPSidebarItem.level-1.is-link > .item > .link:hover .text {
+    color: var(--vp-c-text-1);
+}
+/* The current page: a soft accent pill, as a selected row is in the
+   dashboard. */
+.VPSidebar .VPSidebarItem.level-1.is-active > .item {
+    background: var(--vp-c-brand-soft);
+}
+.VPSidebar .VPSidebarItem.level-1.is-active > .item .link > .text {
+    font-weight: 600;
+    color: var(--at-accent-soft-text);
+}
+
+/* ---- Above and under the heading ---------------------------------------- */
+.at-doc-eyebrow {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-2);
+}
+.vp-doc h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+.vp-doc h2,
+.vp-doc h3 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+/* Guides run as one page of steps, not chapters: no rule above each one. */
+.vp-doc h2 {
+    margin-top: 40px;
+    border-top: 0;
+    padding-top: 0;
+}
+/* VitePress sets the h2 anchor at top: 24px, its own h2 padding; ours is 0
+   on guides and 40px on articles, so the # sat below or above the text.
+   Left at auto, the anchor stays on the heading's first line, whatever the
+   padding. The other levels have no padding and keep VitePress's top: 0. */
+.vp-doc h2 .header-anchor {
+    top: auto;
+}
+/* The first paragraph introduces the page, a size up and muted. */
+.vp-doc h1 + p {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--vp-c-text-2);
+}
+.vp-doc a {
+    text-underline-offset: 2px;
+}
+
+/* ---- Inline code --------------------------------------------------------- */
+.vp-doc :not(pre, h1, h2, h3, h4, h5, h6) > code {
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+/* ---- Code blocks: a header with the language and a Copy button ----------
+   VitePress shows the language in a corner and the copy button only on
+   hover; the design keeps both in a bar above the code, always there. */
+.vp-doc div[class*="language-"] {
+    margin: 20px 0;
+    border: 1px solid var(--vp-code-copy-code-bg);
+    border-radius: 14px;
+    padding-top: 40px;
+}
+.vp-doc div[class*="language-"]::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    border-bottom: 1px solid var(--vp-code-copy-code-border-color);
+    height: 40px;
+    background: var(--vp-code-copy-code-bg);
+    content: "";
+}
+/* On a phone a code block keeps the page's gutter and its corners, as the
+   mobile design draws it (docs-02), rather than running to the screen's
+   edges; its code scrolls sideways inside it. */
+@media (max-width: 639px) {
+    .vp-doc div[class*="language-"] {
+        margin: 16px 0;
+    }
+}
+.vp-doc [class*="language-"] pre {
+    padding: 16px 0;
+}
+.vp-doc [class*="language-"] code {
+    padding: 0 20px;
+}
+.vp-doc [class*="language-"] > span.lang,
+.vp-doc [class*="language-"]:hover > button.copy + span.lang,
+.vp-doc [class*="language-"] > button.copy:focus + span.lang {
+    top: 0;
+    right: auto;
+    left: 20px;
+    font-family: var(--vp-font-family-mono);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 40px;
+    opacity: 1;
+}
+.vp-doc [class*="language-"] > button.copy {
+    top: 6px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0 10px 0 30px;
+    width: auto;
+    height: 28px;
+    background-color: transparent;
+    background-position: 10px 50%;
+    background-size: 14px;
+    opacity: 1;
+}
+.vp-doc [class*="language-"] > button.copy::after {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--vp-code-copy-code-active-text);
+    content: "Copy";
+}
+.vp-doc [class*="language-"] > button.copy:hover,
+.vp-doc [class*="language-"] > button.copy.copied {
+    border-color: var(--vp-code-copy-code-border-color);
+    border-radius: 8px;
+    background-color: var(--vp-code-copy-code-bg);
+}
+.vp-doc [class*="language-"] > button.copy:focus-visible {
+    outline: 2px solid var(--vp-code-copy-code-active-text);
+    outline-offset: 1px;
+}
+/* "Copied" in the button itself, not in VitePress's balloon beside it. */
+.vp-doc [class*="language-"] > button.copy.copied::before,
+.vp-doc [class*="language-"] > button.copy:hover.copied::before {
+    display: none;
+}
+.vp-doc [class*="language-"] > button.copy.copied::after {
+    content: var(--vp-code-copy-copied-text-content);
+}
+
+/* ---- Callouts ------------------------------------------------------------
+   A soft panel with a bar down its leading edge and an icon before its title.
+   A tip is the accent and a danger the danger colour; info and warning are
+   neutral, told apart by their icons, since the dashboard has no third hue
+   and the design adds none. */
+.vp-doc .custom-block {
+    border: 1px solid var(--vp-c-divider);
+    border-left-width: 4px;
+    border-radius: 14px;
+    padding: 16px 20px 8px;
+    background: var(--vp-c-bg-soft);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--vp-c-text-1);
+}
+.vp-doc .custom-block.info,
+.vp-doc .custom-block.warning,
+.vp-doc .custom-block.details {
+    border-left-color: var(--at-border-strong);
+}
+.vp-doc .custom-block.tip,
+.vp-doc .custom-block.important {
+    border-color: var(--vp-c-divider);
+    border-left-color: var(--vp-c-brand-1);
+    background: var(--vp-c-brand-soft);
+}
+.vp-doc .custom-block.danger {
+    border-color: var(--at-danger-soft-border);
+    border-left-color: var(--at-danger);
+    background: var(--at-danger-soft);
+}
+.vp-doc .custom-block .custom-block-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+}
+.vp-doc .custom-block.tip .custom-block-title,
+.vp-doc .custom-block.important .custom-block-title {
+    color: var(--at-accent-soft-text);
+}
+.vp-doc .custom-block.danger .custom-block-title {
+    color: var(--at-danger);
+}
+.vp-doc .custom-block .custom-block-title::before {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: var(--at-callout-icon) center / contain no-repeat;
+    mask: var(--at-callout-icon) center / contain no-repeat;
+    content: "";
+}
+.vp-doc .custom-block.info,
+.vp-doc .custom-block.tip,
+.vp-doc .custom-block.important {
+    --at-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
+}
+.vp-doc .custom-block.warning,
+.vp-doc .custom-block.danger {
+    --at-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+.vp-doc .custom-block.details .custom-block-title::before {
+    display: none;
+}
+.vp-doc .custom-block a,
+.vp-doc .custom-block.tip a,
+.vp-doc .custom-block.info a,
+.vp-doc .custom-block.warning a,
+.vp-doc .custom-block.danger a {
+    color: var(--vp-c-brand-1);
+}
+.vp-doc .custom-block code,
+.vp-doc .custom-block.tip code,
+.vp-doc .custom-block.info code,
+.vp-doc .custom-block.warning code {
+    background: var(--vp-code-bg);
+    color: var(--vp-code-color);
+}
+.vp-doc .custom-block.danger code {
+    background: var(--vp-c-bg);
+    color: var(--at-danger);
+}
+
+/* ---- Outline: a muted list, the current heading marked by an accent bar --- */
+.VPDocAsideOutline .content {
+    border-left: 1px solid var(--vp-c-divider);
+}
+.VPDocAsideOutline .outline-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-2);
+}
+.VPDocAsideOutline .outline-link {
+    font-size: 13px;
+    line-height: 20px;
+    padding: 4px 0;
+    white-space: normal;
+}
+.VPDocAsideOutline .outline-link.active {
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+}
+.VPDocAsideOutline .outline-marker {
+    left: -1px;
+    width: 2px;
+    background-color: var(--vp-c-brand-1);
+}
+
+/* ---- Previous and next: two cards ---------------------------------------- */
+.VPDocFooter .prev-next {
+    border-top: 1px solid var(--vp-c-divider);
+    padding-top: 24px;
+}
+.VPDocFooter .pager-link {
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 14px;
+    padding: 14px 18px;
+    transition: border-color 0.2s;
+}
+.VPDocFooter .pager-link:hover {
+    border-color: var(--vp-c-brand-1);
+}
+.VPDocFooter .pager-link .desc {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--vp-c-text-2);
+}
+.VPDocFooter .pager-link .title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+}
+.VPDocFooter .pager-link.prev .title::before,
+.VPDocFooter .pager-link.next .title::after {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    background: var(--vp-c-text-2);
+    -webkit-mask: var(--at-pager-icon) center / contain no-repeat;
+    mask: var(--at-pager-icon) center / contain no-repeat;
+    content: "";
+}
+.VPDocFooter .pager-link.prev {
+    --at-pager-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 6-6 6 6 6'/%3E%3C/svg%3E");
+}
+.VPDocFooter .pager-link.next {
+    --at-pager-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+}

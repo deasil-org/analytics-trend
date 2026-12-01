@@ -1,0 +1,16 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "import"],
+    "env": { "node": true, "browser": true, "es2024": true },
+    "categories": {
+        "correctness": "error",
+        "suspicious": "warn",
+        "pedantic": "warn",
+        "style": "warn",
+        "perf": "warn",
+        "restriction": "warn",
+        "nursery": "warn"
+    },
+    "rules": { "import/prefer-default-export": "off" },
+    "ignorePatterns": ["**/dist/**", "**/build/**"]
+}

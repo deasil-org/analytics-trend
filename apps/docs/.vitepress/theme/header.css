@@ -1,0 +1,228 @@
+/* The docs header: logo, the Docs chip, the five
+   sections with the current one underlined, search, the theme toggle, the
+   language selector, Sign in and Get started, all on one line.
+
+   Every rule restyles a default-theme class; nothing is replaced. The
+   default theme's rules are scoped (a class plus a data attribute), so each
+   override here names a parent as well, to outrank them.
+
+   The line holds everything from 1200px. Below that the sections, the theme
+   toggle and the actions move into VitePress's own narrow-screen menu,
+   which normally only opens below 768px: the bar never clips or wraps. */
+
+/* The title: the mark at the size of the controls beside it, and the
+   wordmark as the website sets it. */
+.VPNavBar .VPNavBarTitle .title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.VPNavBar .VPNavBarTitle .logo {
+    margin-right: 10px;
+    height: 32px;
+}
+
+/* The order of the line. VitePress puts search before the sections; the
+   design reads sections first. */
+.VPNavBar .content-body {
+    gap: 4px;
+}
+.VPNavBar .content-body > .menu {
+    order: 1;
+    margin-left: 16px;
+}
+.VPNavBar .content-body > .search {
+    order: 2;
+}
+.VPNavBar .content-body > .appearance {
+    order: 3;
+}
+.VPNavBar .content-body > .extra {
+    order: 4;
+}
+.VPNavBar .content-body > .at-nav-actions {
+    order: 5;
+}
+.VPNavBar .content-body > .hamburger {
+    order: 6;
+}
+/* VitePress draws a rule between the sections and the toggle; the design
+   separates them by space alone. */
+.VPNavBar .content-body > .appearance::before {
+    display: none;
+}
+
+/* The sections: the current one in the text colour with an accent rule along
+   the bottom of the bar, the rest muted. */
+.VPNavBar .VPNavBarMenuLink {
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--vp-c-text-2);
+}
+.VPNavBar .VPNavBarMenuLink:hover {
+    color: var(--vp-c-text-1);
+}
+.VPNavBar .VPNavBarMenuLink.active {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--vp-c-brand-1);
+}
+
+/* Search: a field-shaped button after the sections, not one that grows to
+   fill the bar. */
+.VPNavBar .VPNavBarSearch {
+    flex-grow: 0;
+    padding-left: 0;
+}
+@media (min-width: 768px) {
+    .VPNavBar .VPNavBarSearch {
+        margin: 0 8px 0 12px;
+    }
+    .VPNavBar .DocSearch-Button {
+        border: 1px solid var(--vp-c-divider);
+        border-radius: 10px;
+        width: 196px;
+        background: var(--vp-c-bg);
+    }
+    .dark .VPNavBar .DocSearch-Button {
+        background: var(--vp-c-bg-soft);
+    }
+    .VPNavBar .DocSearch-Button:hover {
+        border-color: var(--at-border-strong);
+        background: var(--vp-c-bg);
+    }
+    .VPNavBar .DocSearch-Button .DocSearch-Button-Keys {
+        margin-left: auto;
+    }
+}
+
+/* Where the line is shortest beside the sidebar, search narrows, then from
+   1200px to 1279px shows its icon alone; the keyboard shortcut still opens
+   it. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .VPNavBar .DocSearch-Button {
+        width: 150px;
+    }
+}
+@media (min-width: 1200px) and (max-width: 1279px) {
+    .VPNavBar .DocSearch-Button {
+        justify-content: center;
+        padding: 0;
+        width: 40px;
+    }
+    .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder,
+    .VPNavBar .DocSearch-Button .DocSearch-Button-Keys {
+        display: none;
+    }
+}
+
+/* The theme toggle: a quiet icon button, the moon in light and the sun in
+   dark, rather than VitePress's sliding switch. */
+.VPNavBar .VPSwitchAppearance {
+    border: 0;
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+}
+.VPNavBar .VPSwitchAppearance:hover {
+    background: var(--vp-c-brand-soft);
+}
+.VPNavBar .VPSwitchAppearance:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 2px;
+}
+.VPNavBar .VPSwitchAppearance .check,
+.dark .VPNavBar .VPSwitchAppearance .check {
+    top: 8px;
+    left: 8px;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}
+.VPNavBar .VPSwitchAppearance .icon {
+    width: 18px;
+    height: 18px;
+}
+.VPNavBar .VPSwitchAppearance .icon [class^="vpi-"] {
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--vp-c-text-2);
+}
+.VPNavBar .VPSwitchAppearance .sun {
+    opacity: 0;
+}
+.VPNavBar .VPSwitchAppearance .moon {
+    opacity: 1;
+}
+.dark .VPNavBar .VPSwitchAppearance .sun {
+    opacity: 1;
+}
+.dark .VPNavBar .VPSwitchAppearance .moon {
+    opacity: 0;
+}
+
+/* The whole line, from 1200px: the toggle in the bar rather than in
+   VitePress's "..." menu, which then has nothing left to hold. */
+@media (min-width: 1200px) {
+    .VPNavBar .VPNavBarAppearance {
+        display: flex;
+        align-items: center;
+    }
+    .VPNavBar .VPNavBarExtra {
+        display: none;
+    }
+}
+
+/* Below 1200px: the narrow-screen menu takes the sections, the toggle and the
+   actions; the bar keeps the title, search and the menu button. */
+@media (max-width: 1199px) {
+    .VPNavBar .VPNavBarMenu,
+    .VPNavBar .VPNavBarAppearance,
+    .VPNavBar .VPNavBarExtra,
+    .VPNavBar .content-body > .at-nav-actions {
+        display: none;
+    }
+    .VPNavBar .VPNavBarHamburger {
+        display: flex;
+    }
+    .VPNav .VPNavScreen {
+        display: block;
+    }
+    .VPNavBar .VPNavBarSearch {
+        margin-right: 0;
+    }
+}
+
+/* Sections packed after the title, the rest of the line at its end. */
+.VPNavBar .content-body > .search {
+    margin-left: auto;
+}
+
+/* One rule under the whole bar. Beside the sidebar VitePress starts it after
+   the sidebar and gives the title its own, so the two never quite meet. */
+@media (min-width: 960px) {
+    .VPNavBar.has-sidebar .divider {
+        padding-left: 0;
+    }
+    .VPNavBar .VPNavBarTitle.has-sidebar .title {
+        border-bottom-color: transparent;
+    }
+    .VPNavBar.has-sidebar .content-body {
+        background-color: var(--vp-nav-bg-color);
+    }
+    .VPNavBar.has-sidebar .title {
+        background-color: var(--vp-nav-bg-color);
+    }
+}
+
+/* One language switcher: the theme's own (LanguageSelect.vue), which keeps
+   the reader's choice and tells a signed-in login. VitePress draws its own
+   menu once there are locales. */
+.VPNav .VPNavBar .VPNavBarTranslations,
+.VPNav .VPNavScreen .VPNavScreenTranslations {
+    display: none;
+}

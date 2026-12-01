@@ -1,0 +1,553 @@
+/* The signed-in shell (the sidebar, the phone bar and the page header) is
+   drawn by styles/dashboard.css, which components/shell.tsx imports. */
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--s2);
+    text-decoration: none;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px var(--s2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* A segmented control: one choice of three, all visible, the current one
+   filled. */
+.range-tabs ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.range-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: var(--s3);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.range-tabs a:hover {
+    color: var(--text);
+}
+
+.range-tabs a[aria-current="page"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+/* The same control as real tabs (an App project's languages on Setup): buttons
+   in a tablist rather than links in a list, the selected one filled. */
+.range-tabs[role="tablist"] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    margin-bottom: var(--s3);
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.range-tabs [role="tab"] {
+    min-height: 36px;
+    padding-inline: var(--s3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.range-tabs [role="tab"]:hover {
+    color: var(--text);
+}
+
+.range-tabs [role="tab"][aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.button-secondary,
+button[type="submit"].button-secondary {
+    background: var(--surface-raised);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+button[type="submit"].button-secondary:hover {
+    background: var(--surface);
+    border-color: var(--border-strong);
+}
+
+/* ---------- figures ---------- */
+
+.stats dd.stat-note {
+    order: 3;
+    margin: var(--s1) 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+
+main.workspace .split {
+    gap: var(--s5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Cards side by side share one height, so a row never ends in a gap. */
+    align-items: stretch;
+}
+
+.split > .chart-frame {
+    display: flex;
+    flex-direction: column;
+}
+
+/* A chart beside a taller card grows to fill its own, from its 240px up. */
+.split > .chart-frame > .dc-panel-body,
+.split > .chart-frame .chart-body {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+/* A list beside a taller card keeps its rows at their own height: the card
+   grows, the table does not, so rows never spread apart to fill it. */
+.split > .chart-frame .bar-list {
+    align-self: start;
+}
+
+.split > .chart-frame .chart-plot {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.split > .chart-frame .chart-canvas {
+    height: auto;
+    min-height: 240px;
+}
+
+main.workspace .split-wide {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.live-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+}
+
+.live-label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+@keyframes live-pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* Only for people who have not asked for less motion (colour-guard.test.ts
+   holds every animation to this). */
+@media (prefers-reduced-motion: no-preference) {
+    .live-label::before {
+        animation: live-pulse 2s ease-in-out infinite;
+    }
+}
+
+.activity td,
+.activity th {
+    vertical-align: top;
+}
+
+.activity time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-details {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    max-width: 340px;
+    overflow-wrap: anywhere;
+}
+
+/* On a phone the properties, often long, sit under their label across the
+   row, rather than squeezed beside it and wrapping out of line with the
+   values above and below. */
+@media (max-width: 640px) {
+    .table-wrap td.activity-details {
+        flex-direction: column;
+        gap: var(--s1);
+        max-width: none;
+    }
+}
+
+/* A proportion bar behind each label: the number is the fact, the bar lets
+   the eye compare rows without reading every figure. */
+.breakdown tbody th {
+    position: relative;
+}
+
+.breakdown-bar {
+    position: absolute;
+    inset: 5px auto 5px 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+}
+
+.breakdown-label {
+    position: relative;
+    padding-left: var(--s2);
+}
+
+/* The colour that keys a row to its line in the trend, over the bar like the
+   label beside it. */
+.breakdown-swatch {
+    position: relative;
+    margin-left: var(--s2);
+    vertical-align: middle;
+}
+
+/* A name link sits over the bar: the hover accent keeps it at 4.5:1 or more
+   on the bar's tint in both themes (contrast.test.ts). */
+.breakdown a.breakdown-label,
+.breakdown .breakdown-label a {
+    color: var(--accent-hover);
+}
+
+/* Three short tables side by side where there is room, one under another where
+   there is not. Each is labelled by its first column's heading. */
+/* Padded like a panel body: the three lists sit inside the Devices panel
+   rather than being panels of their own. */
+.device-tables {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s5);
+    padding: var(--s3) var(--s4) var(--s4);
+}
+
+.footnote {
+    font-size: 13px;
+    max-width: none;
+}
+
+/* ---------- setup ---------- */
+
+.callout {
+    border-color: var(--accent);
+}
+
+.code-block {
+    position: relative;
+}
+
+.code-block pre {
+    padding-right: 136px;
+}
+
+/* A code block takes focus so a keyboard can scroll it sideways; the ring
+   sits inside, since the block reaches the card's edges on a phone. */
+.code-block pre:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.code-block .copy {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s2);
+}
+
+/* The code block is dark in both themes, so its button takes the block's
+   colours rather than the page's. */
+.code-block .copy button {
+    min-height: 32px;
+    font-size: 13px;
+    color: var(--code-text);
+    border-color: var(--code-control-border);
+    background: var(--code-control-surface);
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 1100px) {
+    main.workspace .split,
+    main.workspace .split-wide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .device-tables {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .code-block pre {
+        padding-right: var(--s5);
+        padding-top: 56px;
+    }
+}
+
+/* ---------- account ---------- */
+
+/* A few fields and their button on one line where there is room, wrapping
+   below it where there is not. */
+/* A setting's one field with its button under it (General). Under, not
+   beside: a field with a limit shows its count beneath it, which would put a
+   button beside it out of line. */
+.invite-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s3);
+}
+
+.invite-form > .dc-field {
+    inline-size: 100%;
+    max-inline-size: 22.5rem;
+}
+
+/* Capped, so a lone field does not stretch across the panel and leave its
+   button stranded at the far edge. */
+/* A control and its button inside a table cell. */
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+}
+
+/* Both lay their children out with gap, not with the stacked form's margin. */
+.invite-form > * + *,
+.inline-form > * + * {
+    margin-top: 0;
+}
+
+.inline-form select {
+    width: auto;
+    min-height: 36px;
+    padding-block: var(--s1);
+}
+
+/* A label beside an email, read as text; the badge's border only groups it. */
+.badge-external {
+    margin-inline-start: var(--s2);
+    font-weight: 500;
+}
+
+.panel-warning {
+    border-color: var(--border-strong);
+}
+
+/* One line above a page's own content, for the thing this login cannot do
+   yet. A raised surface rather than a colour: it is a pending step, not an
+   error. */
+.notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2) var(--s4);
+    margin-block-end: var(--s4);
+    padding: var(--s3) var(--s4);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.notice p {
+    margin: 0;
+}
+
+/* The legal documents: a column narrow enough to
+   read, its sections spaced as the rest of the marketing pages. */
+.legal {
+    max-width: 49.8em; /* 68 zeros of Plus Jakarta Sans, in em: see font-fallbacks.css. */
+}
+
+.legal h2 {
+    margin-block-start: var(--s4);
+}
+
+/* The contact address as three images in a span.
+   The images are drawn in the light theme's text colour; the dark themes
+   invert them, turning the hue back so the text stays a near-white. */
+.contact-email {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    cursor: pointer;
+    border-radius: 4px;
+    /* Drawn as a link in running text, not as base.css draws role="button":
+     the underline in the accent says it can be followed. */
+    min-height: 0;
+    padding: 0 0 1px;
+    border: 0;
+    border-bottom: 1px solid var(--accent);
+    border-radius: 0;
+    background: none;
+    /* base.css spaces a role="button"'s parts by --s2, which split the address
+     into "info  @  analyticstrend.com"; its three images sit together. */
+    gap: 0;
+}
+
+.contact-email img {
+    display: block;
+    height: 22px;
+    width: auto;
+}
+
+[data-theme="dark"] .contact-email img {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .contact-email img {
+        filter: invert(1) hue-rotate(180deg);
+    }
+}
+
+/* The TXT record to publish: its name and value each on a line with a copy
+   button, never squeezed into a two-column grid a long token cannot fit. */
+.dns-record {
+    display: grid;
+    gap: var(--s3);
+    margin: 0;
+}
+
+.dns-record dt {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.dns-record dd {
+    margin: var(--s1) 0 0;
+}
+
+/* A field inside a table cell's form takes the room it needs and no more,
+   so its button stays beside it rather than wrapping below. */
+.inline-form input:not([type="hidden"]) {
+    width: auto;
+    flex: 1 1 8rem;
+    /* A flex item will not shrink below its content by default, and a text
+     field's content width is its size attribute, about 200px. */
+    min-width: 0;
+    min-height: 36px;
+    padding-block: var(--s1);
+}
+
+/* A table whose rows cannot become cards (merged cells) scrolls inside its
+   own box on a narrow screen, so the page itself never scrolls sideways. */
+.table-scroll {
+    overflow-x: auto;
+}
+
+/* The Retention table scrolls on a laptop: its wrapper takes focus, and the
+   cohort column stays in view while the weeks scroll beside it. */
+/* The ring goes round the card that holds the table: the card clips anything
+   outside the table's edge, and the held cohort column covers its inside. */
+.cohorts-wrap:focus-visible {
+    outline: none;
+}
+
+/* The table now sits in the Retention chart's frame, inside its body. */
+.dc-panel:has(.cohorts-wrap:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+@media (min-width: 641px) {
+    .cohorts tbody th,
+    .cohorts thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--surface);
+    }
+}
+
+@media (max-width: 600px) {
+    .split > .chart-frame .chart-canvas {
+        min-height: 200px;
+    }
+}
+
+/* Stacked on a phone, a row's header keeps its swatch and name together at
+   the start, rather than spread apart like a label and its value. */
+@media (max-width: 640px) {
+    .breakdown tbody th {
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0;
+    }
+}
+
+/* The goal's form, on its own page (components/goal-form.tsx): only the chosen
+   kind's fields show. The markup keeps every kind's, and this rule follows the
+   checked radio, so the switch needs no script of ours. The fields are the
+   component library's, so the spacing is in its tokens. */
+.goal-fields:has(input[name="kind"][value="page"]:checked) .goal-event-fields,
+.goal-fields:has(input[name="kind"][value="screen"]:checked) .goal-event-fields,
+.goal-fields:has(input[name="kind"][value="event"]:checked) .goal-page-fields,
+.goal-fields:has(input[name="kind"][value="event"]:checked) .goal-screen-fields {
+    display: none;
+}
+
+/* A kind's fields keep the form's own rhythm between them. */
+.goal-event-fields,
+.goal-page-fields,
+.goal-screen-fields {
+    display: grid;
+    gap: var(--dc-space-5);
+    min-inline-size: 0;
+}
+
+/* Two fields that are read together, side by side: a property and its value,
+   the revenue property and its currency. One above the other on a phone. */
+.goal-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dc-space-4);
+    align-items: start;
+}
+
+@media (max-width: 600px) {
+    .goal-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* An identifier (an event's name, a property, a path) is set in the monospace
+   face in the library's field too: it is what makes a mistyped one visible. */
+.identifier-field .dc-field-input {
+    font-family: var(--dc-font-mono);
+}

@@ -1,0 +1,17 @@
+# A self-hosted AnalyticsTrend's front door, used by docker-compose.selfhost.yml.
+# Caddy fetches and renews the HTTPS certificate for DOMAIN itself, so the
+# domain's DNS must point at this server and ports 80 and 443 must be open.
+#
+# The API answers its own paths; the dashboard answers everything else.
+# apps/api/src/selfhost-proxy.test.ts fails if an API route is missing here,
+# and apps/web/app/selfhost-proxy.test.ts if a dashboard page is caught by it
+# (/oauth/authorize is the dashboard's, beside the API's /oauth routes).
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	@api path /api/* /v1/* /mcp /mcp/* /.well-known/* /oauth/token /oauth/register /oauth/revoke /health
+	reverse_proxy @api api:8000
+
+	reverse_proxy web:3000
+}

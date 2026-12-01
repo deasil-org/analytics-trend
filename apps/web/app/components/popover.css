@@ -1,0 +1,70 @@
+/* Shared by every floating surface: select lists, menus, tooltips. */
+.ui-popover {
+    min-width: var(--trigger-width, 180px);
+    padding: var(--s1);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-raised);
+    outline: none;
+}
+
+/* The list scrolls, so it clips at its own edge: a little room inside that
+   edge keeps the first and last item's focus ring whole. */
+.ui-menu {
+    display: grid;
+    gap: 2px;
+    padding: 2px;
+    outline: none;
+    max-height: 60vh;
+    overflow: auto;
+}
+
+.ui-menu-item {
+    display: grid;
+    gap: 2px;
+    padding: var(--s2) var(--s3);
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+}
+
+.ui-menu-item[data-focused],
+.ui-menu-item[data-hovered] {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ui-popover[data-entering] {
+        animation: ui-popover-in 120ms ease-out;
+    }
+}
+
+@keyframes ui-popover-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.ui-menu-item[data-pressed] {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+/* Inside the item, whichever of React Aria or the browser says focus is
+   visible: base.css draws every :focus-visible ring 2px outside its element,
+   which the list's edge cuts off at the first and last item. */
+.ui-menu-item[data-focus-visible],
+.ui-menu-item:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.ui-menu-item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

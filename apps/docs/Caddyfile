@@ -1,0 +1,29 @@
+# Serves the built VitePress site inside the docs container. TLS and the
+# public hostname are the edge proxy's job; this only ever answers on the
+# internal network, so a bare port with no site address is right.
+:8080 {
+	root * /srv
+	encode gzip zstd
+
+	# Loads nothing from another site, and refuses framing. Each page
+	# narrows script-src to its own inline scripts with a hashed meta policy.
+	# The source of this string is .vitepress/csp.ts; csp.test.ts holds the two
+	# together.
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+
+	# VitePress builds with cleanUrls, so /guide/install-chrome has to resolve
+	# to install-chrome.html. try_files does that, and nothing more: an address
+	# no page answers is an error, handled below.
+	try_files {path} {path}.html {path}/index.html
+	file_server
+
+	# The generated 404 page, sent with a 404 status. Falling through to it in
+	# try_files served it as a 200, which search engines record as a "soft
+	# 404" and may index the junk address as a page.
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
+	}
+}

@@ -1,0 +1,179 @@
+/* Every design value AnalyticsTrend draws with, and the only place a colour is
+   written (colour-guard.test.ts fails on one anywhere else). The colours
+   mirror app/styles/tokens.ts, which the contrast and palette suites assert
+   against, and tokens-mirror.test.ts holds the two together. Change both.
+
+   The app sets data-theme only on <html>, or removes it to follow the system.
+   The themes also apply on any other element that carries the attribute, so
+   Storybook can draw a story in light and dark side by side; and every token,
+   including those written as var() below, is declared on each such element,
+   because a var() resolves where it is declared and is inherited as a value. */
+:root,
+[data-theme] {
+    --surface: #ffffff;
+    --surface-raised: #f8f6ff;
+    --surface-sidebar: #f8f6ff;
+    --border: #e7e2fb;
+    --border-strong: #918bac;
+    --text: #1d1640;
+    --text-muted: #6b6590;
+    --accent: #6a4cff;
+    --accent-hover: #5a3ee6;
+    --accent-text: #ffffff;
+    --accent-soft: #efebff;
+    --accent-soft-text: #694afd;
+    --focus: #6a4cff;
+    --up: #008151;
+    --danger: #d92d20;
+    --warning: #b54708;
+    --brand: #6a4cff;
+    --on-brand: #ffffff;
+    --code-surface: #17152b;
+    --code-text: #e9e6ff;
+    --code-keyword: #c9bcff;
+    --code-string: #86d9a8;
+    --code-comment: #8e89ad;
+    --code-function: #f0c987;
+    --code-control-surface: #221f3d;
+    --code-control-border: #64618b;
+    --chart-1: #077a9c;
+    --chart-2: #b06504;
+    --chart-3: #9a204e;
+    --chart-4: #9680d2;
+    --chart-5: #376617;
+    --map-1: #ddd5ff;
+    --map-2: #b4a2ff;
+    --map-3: #8a6eff;
+    --map-4: #5f3df0;
+    --map-5: #3a1fa8;
+    --map-none: #ecebf1;
+    /* The shape under the pointer or the arrow keys. */
+    --map-outline: var(--text);
+    /* The "Other" series: a neutral, because it is not an entity. It follows
+     --border-strong, which clears 3:1 against the surface in every theme. */
+    --chart-other: var(--border-strong);
+    /* Behind a drawer or a dialog. */
+    --backdrop: rgb(17 18 20 / 0.45);
+    --shadow-raised: 0 10px 28px rgb(29 22 64 / 0.16);
+
+    --font-ui:
+        "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, -apple-system,
+        "Segoe UI", sans-serif;
+    --font-mono:
+        "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* One spacing scale, used everywhere, so rhythm is chosen rather than
+     guessed per component. */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 24px;
+    --s6: 32px;
+    --s7: 48px;
+    --s8: 64px;
+    --s9: 96px;
+
+    /* Rounded, as Signal violet is: panels at 14px, controls at 10px. */
+    --radius: 14px;
+    --radius-sm: 10px;
+    --page: 1140px;
+    /* 62 of our zeros (0.732em each), in em so the measure is the same
+     before and after the face loads; see font-fallbacks.css. */
+    --measure: 45.4em;
+
+    color-scheme: light;
+}
+
+/* An explicit choice wins, in both directions. Graphite: neutral charcoal,
+   with the violet only where it means something. It comes after the light
+   block, which it outranks on equal specificity by order. */
+[data-theme="dark"] {
+    --surface: #111214;
+    --surface-raised: #1b1c20;
+    --surface-sidebar: #16171a;
+    --border: #2a2c31;
+    --border-strong: #646771;
+    --text: #eceef2;
+    --text-muted: #9a9ea8;
+    --accent: #9d86ff;
+    --accent-hover: #b3a1ff;
+    --accent-text: #111214;
+    --accent-soft: #262245;
+    --accent-soft-text: #c9bcff;
+    --focus: #9d86ff;
+    --up: #4fd49a;
+    --danger: #f87171;
+    --warning: #fdb022;
+    --brand: #9d86ff;
+    --on-brand: #111214;
+    --code-surface: #17152b;
+    --code-text: #e9e6ff;
+    --code-keyword: #c9bcff;
+    --code-string: #86d9a8;
+    --code-comment: #8e89ad;
+    --code-function: #f0c987;
+    --code-control-surface: #221f3d;
+    --code-control-border: #64618b;
+    --chart-1: #0594bc;
+    --chart-2: #c07009;
+    --chart-3: #c34970;
+    --chart-4: #725ca9;
+    --chart-5: #659649;
+    --map-1: #2f2963;
+    --map-2: #463a96;
+    --map-3: #6a52cf;
+    --map-4: #9a82ff;
+    --map-5: #cdbfff;
+    --map-none: #25262b;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --shadow-raised: 0 10px 28px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+}
+
+/* System mode sets no attribute and lets the OS preference apply — but an
+   explicit light choice must still win, which is what the :not() guards. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --surface: #111214;
+        --surface-raised: #1b1c20;
+        --surface-sidebar: #16171a;
+        --border: #2a2c31;
+        --border-strong: #646771;
+        --text: #eceef2;
+        --text-muted: #9a9ea8;
+        --accent: #9d86ff;
+        --accent-hover: #b3a1ff;
+        --accent-text: #111214;
+        --accent-soft: #262245;
+        --accent-soft-text: #c9bcff;
+        --focus: #9d86ff;
+        --up: #4fd49a;
+        --danger: #f87171;
+        --warning: #fdb022;
+        --brand: #9d86ff;
+        --on-brand: #111214;
+        --code-surface: #17152b;
+        --code-text: #e9e6ff;
+        --code-keyword: #c9bcff;
+        --code-string: #86d9a8;
+        --code-comment: #8e89ad;
+        --code-function: #f0c987;
+        --code-control-surface: #221f3d;
+        --code-control-border: #64618b;
+        --chart-1: #0594bc;
+        --chart-2: #c07009;
+        --chart-3: #c34970;
+        --chart-4: #725ca9;
+        --chart-5: #659649;
+        --map-1: #2f2963;
+        --map-2: #463a96;
+        --map-3: #6a52cf;
+        --map-4: #9a82ff;
+        --map-5: #cdbfff;
+        --map-none: #25262b;
+        --backdrop: rgb(0 0 0 / 0.6);
+        --shadow-raised: 0 10px 28px rgb(0 0 0 / 0.5);
+        color-scheme: dark;
+    }
+}

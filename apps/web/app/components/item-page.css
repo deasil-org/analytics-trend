@@ -1,0 +1,32 @@
+/* An item page: the way back, the title and the
+   form in one column a form reads well in. Drawn with the component library's
+   tokens, as the pieces inside it are. */
+.item-page {
+    display: grid;
+    gap: var(--dc-space-5);
+    max-inline-size: 40rem;
+    min-inline-size: 0;
+}
+
+/* The arrow sits on the words' line, a little before them. */
+.item-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dc-space-2);
+}
+
+/* A row's menu button is a square, since all it holds is the three dots. */
+.row-menu {
+    padding-inline: 0;
+    min-inline-size: var(--dc-control-height-sm);
+}
+
+@media (pointer: coarse) {
+    .item-back {
+        min-block-size: var(--dc-touch-target);
+    }
+
+    .row-menu {
+        min-inline-size: var(--dc-touch-target);
+    }
+}

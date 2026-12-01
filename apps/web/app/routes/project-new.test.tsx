@@ -1,0 +1,98 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { expectNoAxeViolations } from "../lib/axe.ts";
+import { renderRoute } from "../lib/render.tsx";
+import { ACCOUNT, asRole, json, mockApi } from "../lib/test-fixtures.ts";
+import { action, NewProjectView } from "./project-new.tsx";
+
+describe("NewProjectView", () => {
+    it("gives a writer the form", () => {
+        renderRoute(<NewProjectView context={asRole(ACCOUNT, "write")} error={null} />);
+        expect(screen.getByRole("button", { name: "Create project" })).toBeTruthy();
+    });
+
+    it("tells a reader why there is no form, instead of one that will be refused", () => {
+        renderRoute(<NewProjectView context={asRole(ACCOUNT, "read")} error={null} />);
+        expect(screen.queryByRole("button", { name: "Create project" })).toBeNull();
+        expect(screen.getByText(/your role in Acme is Read/i)).toBeTruthy();
+    });
+
+    // Creating a project never waits on the confirmation email: only inviting
+    // people does, so a slow or lost email cannot stall someone's first step.
+    it("lets a writer create a project before confirming their email", () => {
+        const writer = asRole(ACCOUNT, "write");
+        renderRoute(
+            <NewProjectView
+                context={{ ...writer, me: { ...writer.me, emailConfirmed: false } }}
+                error={null}
+            />,
+        );
+        expect(screen.getByRole("textbox", { name: "Project name" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Create project" })).toBeEnabled();
+        expect(screen.queryByText(/to create projects/i)).toBeNull();
+    });
+
+    it("has no accessibility violations", async () => {
+        const { container } = renderRoute(
+            <NewProjectView context={asRole(ACCOUNT, "read")} error={null} />,
+        );
+        await expectNoAxeViolations(container);
+    });
+});
+
+describe("the new project action", () => {
+    function post(fields: Record<string, string>) {
+        const form = new FormData();
+        for (const [key, value] of Object.entries(fields)) form.set(key, value);
+        return new Request("http://localhost/projects/new", { method: "POST", body: form });
+    }
+
+    it("flags the new project, with its kind, for the setup page", async () => {
+        const api = mockApi((method, path) =>
+            method === "POST" && path === "/api/projects" ? json({ id: "p9" }, 201) : undefined,
+        );
+        const response = (await action({
+            request: post({ name: "Site", kind: "extension" }),
+        })) as Response;
+        api.restore();
+        expect(response.headers.get("location")).toBe("/projects/p9/setup");
+        expect(response.headers.getSetCookie()).toEqual([
+            "at_just=project_created:extension; Max-Age=60; Path=/; SameSite=Lax",
+        ]);
+    });
+
+    it("sets no flag for a kind it does not know", async () => {
+        const api = mockApi((method, path) =>
+            method === "POST" && path === "/api/projects" ? json({ id: "p9" }, 201) : undefined,
+        );
+        const response = (await action({
+            request: post({ name: "Site", kind: "game" }),
+        })) as Response;
+        api.restore();
+        expect(response.headers.getSetCookie()).toEqual([]);
+    });
+});
+
+describe("the new project form, for an app", () => {
+    it("offers an app beside a website and an extension", () => {
+        renderRoute(<NewProjectView context={asRole(ACCOUNT, "write")} error={null} />);
+        expect(screen.getByRole("radio", { name: /An app/ })).toHaveAttribute("value", "app");
+        expect(screen.getAllByRole("radio")).toHaveLength(3);
+    });
+
+    it("flags a new app for the setup page", async () => {
+        const api = mockApi((method, path) =>
+            method === "POST" && path === "/api/projects" ? json({ id: "p9" }, 201) : undefined,
+        );
+        const form = new FormData();
+        form.set("name", "Notes");
+        form.set("kind", "app");
+        const response = (await action({
+            request: new Request("http://localhost/projects/new", { method: "POST", body: form }),
+        })) as Response;
+        api.restore();
+        expect(response.headers.getSetCookie()).toEqual([
+            "at_just=project_created:app; Max-Age=60; Path=/; SameSite=Lax",
+        ]);
+    });
+});

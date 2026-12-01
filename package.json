@@ -1,0 +1,30 @@
+{
+    "name": "analytics-trend",
+    "private": true,
+    "license": "AGPL-3.0-only",
+    "type": "module",
+    "scripts": {
+        "dev:api": "pnpm --filter api dev",
+        "dev:web": "pnpm --filter web dev",
+        "build:web": "pnpm --filter web build",
+        "dev:docs": "pnpm --filter docs dev",
+        "build:docs": "pnpm --filter docs build",
+        "build:api": "pnpm --filter api build",
+        "typecheck": "pnpm -r typecheck",
+        "test": "vitest run",
+        "test:browser": "pnpm --filter web test:browser",
+        "lint": "oxlint . --quiet && node scripts/no-prettier.mjs",
+        "lint:all": "oxlint .",
+        "fmt": "oxfmt",
+        "fmt:check": "oxfmt --check"
+    },
+    "devDependencies": {
+        "oxfmt": "^0.78.0",
+        "oxlint": "^1.81.0",
+        "vitest": "^5.0.0"
+    },
+    "engines": {
+        "node": "^24.22.3"
+    },
+    "packageManager": "pnpm@11.25.0"
+}

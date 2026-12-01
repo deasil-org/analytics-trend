@@ -1,0 +1,141 @@
+/* The choropleth: shapes shaded by band, a legend of
+   the bands, and the tooltip the charts use. Every colour is a token. */
+
+.map-plot {
+    position: relative;
+}
+
+.map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.map-svg:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.map-shape {
+    stroke: var(--surface);
+    stroke-width: 0.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.map-shape-none {
+    fill: var(--map-none);
+}
+
+.map-band-1 {
+    fill: var(--map-1);
+}
+
+.map-band-2 {
+    fill: var(--map-2);
+}
+
+.map-band-3 {
+    fill: var(--map-3);
+}
+
+.map-band-4 {
+    fill: var(--map-4);
+}
+
+.map-band-5 {
+    fill: var(--map-5);
+}
+
+.map-shape[data-key] {
+    cursor: pointer;
+}
+
+.map-shape[data-active] {
+    stroke: var(--map-outline);
+    stroke-width: 1.5;
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.map-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.map-swatch {
+    display: inline-block;
+    flex: none;
+    width: 14px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+}
+
+.map-swatch-none {
+    background: var(--map-none);
+}
+
+.map-swatch-1 {
+    background: var(--map-1);
+}
+
+.map-swatch-2 {
+    background: var(--map-2);
+}
+
+.map-swatch-3 {
+    background: var(--map-3);
+}
+
+.map-swatch-4 {
+    background: var(--map-4);
+}
+
+.map-swatch-5 {
+    background: var(--map-5);
+}
+
+.map-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s3);
+}
+
+.map-note,
+.map-credit {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.map-skeleton {
+    aspect-ratio: 640 / 330;
+    width: 100%;
+}
+
+/* With forced colours the fills are replaced, so outlines carry the shapes
+   and the active one. */
+@media (forced-colors: active) {
+    .map-shape {
+        stroke: CanvasText;
+    }
+
+    .map-shape[data-active] {
+        stroke: Highlight;
+        stroke-width: 2.5;
+    }
+}

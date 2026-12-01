@@ -1,0 +1,53 @@
+/* Storybook's own frame: the two panes of "Side by side". Each pane carries
+   data-theme, so it paints its own surface and text from tokens.css. */
+.sb-side-by-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--s4);
+}
+
+.sb-theme-pane {
+    min-width: 0;
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.sb-theme-name {
+    margin: 0 0 var(--s4);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* The state documentation grid (.storybook/states.tsx). */
+.sb-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--s4) var(--s3);
+    align-items: start;
+}
+
+.sb-state {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+    min-width: 0;
+}
+
+.sb-state-name {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sb-stack {
+    display: grid;
+    gap: var(--s5);
+    max-width: 720px;
+}

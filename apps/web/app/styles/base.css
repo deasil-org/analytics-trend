@@ -1,0 +1,1283 @@
+@import "./tokens.css";
+
+/* Plus Jakarta Sans for interface text, IBM Plex Mono for identifiers, both
+   bundled from @fontsource in root.tsx rather than fetched from a font host,
+   with a real fallback stack so a font that fails to load degrades to the
+   system UI face rather than to Times. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1:where(:not([class*="dc-"])),
+h2:where(:not([class*="dc-"])),
+h3:where(:not([class*="dc-"])) {
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+    text-wrap: balance;
+    margin: 0;
+}
+
+h1:where(:not([class*="dc-"])) {
+    font-size: clamp(30px, 4.4vw, 42px);
+    font-weight: 700;
+}
+h2:where(:not([class*="dc-"])) {
+    font-size: clamp(22px, 2.6vw, 27px);
+    font-weight: 600;
+}
+h3:where(:not([class*="dc-"])) {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+p:where(:not([class*="dc-"])) {
+    margin: 0;
+    max-width: var(--measure);
+}
+
+a:where(:not([class*="dc-"])) {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+/* Identifiers are monospace as a correctness affordance rather than
+   decoration: it is what makes a mistyped write key visible. */
+code:where(:not([class*="dc-"])),
+kbd:where(:not([class*="dc-"])),
+samp:where(:not([class*="dc-"])),
+pre:where(:not([class*="dc-"])),
+.identifier {
+    font-family: var(--font-mono);
+}
+
+/* Digits line up down a column, so a number that grew a place is obvious
+   rather than merely wider. */
+.numeric {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 3:1 against the surface, asserted in contrast.test.ts, never removed. */
+:focus-visible:where(:not([class*="dc-"])) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- layout ---------- */
+
+.page {
+    max-width: var(--page);
+    margin: 0 auto;
+    padding-inline: var(--s5);
+}
+
+/* Section rhythm lives here rather than on each section, so nothing collapses
+   or doubles against a neighbour's margin. The selector reaches through the
+   .page wrapper because main holds exactly one child — that wrapper — so a
+   rule on main's own children would never match anything. */
+main > .page > * + * {
+    margin-top: var(--s9);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    align-items: start;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+    align-items: center;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: var(--s7);
+    align-items: start;
+}
+
+/* A grid item defaults to min-width: auto, which refuses to shrink below its
+   content's minimum — one wide table inside a column is then enough to push
+   the whole page wider than the screen. */
+.split > * {
+    min-width: 0;
+}
+
+.eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.lede {
+    font-size: 17px;
+    color: var(--text-muted);
+}
+
+.muted {
+    color: var(--text-muted);
+}
+
+/* ---------- controls ---------- */
+
+/* 44x44 minimum on anything interactive, which helps an imprecise mouse as
+   much as it helps touch. */
+button:where(:not([class*="dc-"])),
+.button,
+[role="button"]:where(:not([class*="dc-"])) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    padding-inline: var(--s5);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    text-decoration: none;
+    background: var(--surface-raised);
+    color: var(--text);
+}
+
+.button-primary,
+button[type="submit"]:where(:not([class*="dc-"])) {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.button-primary:hover,
+button[type="submit"]:where(:not([class*="dc-"])):hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.button-quiet {
+    background: none;
+    border-color: transparent;
+    color: var(--accent);
+    padding-inline: var(--s2);
+}
+
+/* A quiet button that submits a form. The attribute selector is needed to
+   outrank button[type="submit"], which would otherwise paint every Remove and
+   Revoke in a table as the page's primary action. */
+button[type="submit"].button-quiet {
+    background: none;
+    border-color: transparent;
+    color: var(--accent);
+}
+
+button[type="submit"].button-quiet:hover {
+    background: var(--surface);
+    border-color: transparent;
+}
+
+label:where(:not([class*="dc-"])) {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: var(--s1);
+}
+
+/* Every control the app renders is named here (styles/controls.test.ts): one
+   it misses is drawn by the browser, a grey box in dark mode. */
+input[type="text"]:where(:not([class*="dc-"])),
+input[type="email"]:where(:not([class*="dc-"])),
+input[type="password"]:where(:not([class*="dc-"])),
+input[type="number"]:where(:not([class*="dc-"])),
+input[type="search"]:where(:not([class*="dc-"])),
+input[type="url"]:where(:not([class*="dc-"])),
+input[type="date"]:where(:not([class*="dc-"])),
+input:where(:not([class*="dc-"])):not([type]),
+select:where(:not([class*="dc-"])),
+textarea:where(:not([class*="dc-"])) {
+    width: 100%;
+    max-width: 420px;
+    min-height: 44px;
+    padding: var(--s2) var(--s3);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+input[type="text"]:where(:not([class*="dc-"])):hover,
+input[type="email"]:where(:not([class*="dc-"])):hover,
+input[type="password"]:where(:not([class*="dc-"])):hover,
+input[type="number"]:where(:not([class*="dc-"])):hover,
+input[type="search"]:where(:not([class*="dc-"])):hover,
+input[type="url"]:where(:not([class*="dc-"])):hover,
+input[type="date"]:where(:not([class*="dc-"])):hover,
+input:where(:not([class*="dc-"])):not([type]):hover,
+select:where(:not([class*="dc-"])):hover,
+textarea:where(:not([class*="dc-"])):hover {
+    border-color: var(--accent);
+}
+
+/* A file picker: the box is the browser's, its button is ours, in the
+   tokens, so it reads as one of the app's buttons in both themes. */
+input[type="file"]:where(:not([class*="dc-"])) {
+    max-width: 420px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+input[type="file"]:where(:not([class*="dc-"]))::file-selector-button {
+    min-height: 40px;
+    margin-right: var(--s3);
+    padding: var(--s2) var(--s3);
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+input[type="file"]:where(:not([class*="dc-"]))::file-selector-button:hover {
+    border-color: var(--accent);
+}
+
+input:where(:not([class*="dc-"])):disabled,
+select:where(:not([class*="dc-"])):disabled,
+textarea:where(:not([class*="dc-"])):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* The chevron is drawn here rather than left to the platform, which gives a
+   different one on every system and none at all in some dark themes. Two
+   gradients rather than an image, so it takes the token colour in both. */
+select:where(:not([class*="dc-"])) {
+    appearance: none;
+    padding-right: calc(var(--s3) + 24px);
+    cursor: pointer;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position:
+        calc(100% - 20px) 50%,
+        calc(100% - 15px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+}
+
+textarea:where(:not([class*="dc-"])) {
+    min-height: 112px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+input[type="search"]:where(:not([class*="dc-"])) {
+    appearance: none;
+}
+
+input[type="checkbox"]:where(:not([class*="dc-"])),
+input[type="radio"]:where(:not([class*="dc-"])) {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+form:where(:not([class*="dc-"])) > * + * {
+    margin-top: var(--s4);
+}
+
+/* A hidden input takes no space, so whatever follows it is the first thing
+   anyone sees and gets no gap above it. Without this, a one-button form in a
+   table row or a list sits a gap lower than the text beside it. */
+form > input[type="hidden"] + * {
+    margin-top: 0;
+}
+
+fieldset:where(:not([class*="dc-"])) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--s4);
+    max-width: 420px;
+}
+
+legend:where(:not([class*="dc-"])) {
+    font-size: 13.5px;
+    font-weight: 600;
+    padding-inline: var(--s2);
+}
+
+fieldset label:where(:not([class*="dc-"])) {
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 44px;
+    margin: 0;
+}
+
+fieldset input[type="radio"]:where(:not([class*="dc-"])) {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+}
+
+/* ---------- panels and tables ---------- */
+
+/* Hairline borders rather than shadows: structure carries the
+   personality, decoration doesn't. A shadow on every block flattens the
+   hierarchy by making everything equally raised. */
+.panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.panel-body {
+    padding: var(--s4);
+}
+
+table:where(:not([class*="dc-"])) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+caption:where(:not([class*="dc-"])) {
+    text-align: left;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    padding-bottom: var(--s3);
+}
+
+th:where(:not([class*="dc-"])) {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: var(--s2) var(--s4);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+tbody th:where(:not([class*="dc-"])) {
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+    font-weight: 500;
+}
+
+td:where(:not([class*="dc-"])) {
+    padding: var(--s2) var(--s4);
+    border-bottom: 1px solid var(--border);
+}
+
+td.numeric,
+th.numeric {
+    text-align: right;
+}
+
+/* A wide table scrolls inside its own container so the page body never
+   scrolls sideways. Positioned, so a visually hidden caption or header inside
+   it is placed against the wrapper rather than the page, and cannot widen the
+   page. */
+.table-wrap {
+    position: relative;
+    overflow-x: auto;
+}
+
+caption.visually-hidden {
+    inset: 0 auto auto 0;
+}
+
+/* Below the breakpoint each row becomes a stacked card with its column names
+   as labels — never a table squeezed until the numbers wrap. */
+@media (max-width: 640px) {
+    .table-wrap table,
+    .table-wrap tbody,
+    .table-wrap tr,
+    .table-wrap td,
+    .table-wrap tbody th {
+        display: block;
+    }
+
+    .table-wrap thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* Table header cells ignore a 1px size, so the hidden header, its row and
+     its cells all become 1px blocks; otherwise they stick out past the edge. */
+    .table-wrap thead,
+    .table-wrap thead tr,
+    .table-wrap thead th {
+        display: block;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    /* Plain rows divided by a rule, not a card each: the table already sits in
+     a card, and a card inside a card is what made the phone layout look
+     stacked (mobile design rules). */
+    .table-wrap tr {
+        padding: var(--s3) 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrap tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    /* No side padding: the rows line up with the card's own inset. */
+    .table-wrap td,
+    .table-wrap tbody th {
+        border: 0;
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s4);
+        padding-inline: 0;
+        text-align: left;
+    }
+
+    /* The collapsed table is a stack of blocks, so its caption has to be one
+     too — left as a table-caption it lays out against an anonymous table and
+     wraps to a few characters wide. */
+    .table-wrap caption {
+        display: block;
+        width: 100%;
+    }
+
+    /* A cell with nothing to show leaves no label and value behind. */
+    .table-wrap td[data-empty] {
+        display: none;
+    }
+
+    /* A column's name never breaks inside a word ("DETAI / LS"): it keeps its
+     width and the value takes what is left. */
+    .table-wrap td::before {
+        content: attr(data-label);
+        flex: none;
+        font-family: var(--font-ui);
+        white-space: nowrap;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+}
+
+/* ---------- stat tiles ---------- */
+
+.stats {
+    display: grid;
+    /* min() rather than a bare 150px: the bare form makes each track refuse to
+     go under 150px, so five tiles insist on 750px and take the page with
+     them on a phone. */
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 0;
+}
+
+.stats > div {
+    padding: var(--s4);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+.stats > div:last-child {
+    border-right: 0;
+}
+
+/* The figure is read before its label, so it comes first visually while the
+   markup keeps term-then-definition order for a screen reader. */
+.stats dt {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    order: 2;
+}
+
+.stats dd {
+    margin: 0 0 var(--s1);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    order: 1;
+}
+
+/* ---------- code ---------- */
+
+.code {
+    background: var(--code-surface);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: var(--s5);
+    font-size: 13px;
+    line-height: 1.75;
+    overflow-x: auto;
+    margin: 0;
+}
+
+/* The --code-* tokens are the same in both themes: this is a dark panel in
+   both, the way a terminal is, so its foreground travels with it. */
+.code .k {
+    color: var(--code-keyword);
+}
+.code .s {
+    color: var(--code-string);
+}
+.code .c {
+    color: var(--code-comment);
+}
+.code .f {
+    color: var(--code-function);
+}
+
+/* ---------- chrome ---------- */
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip-link:focus {
+    left: var(--s4);
+    top: var(--s4);
+    z-index: 10;
+    padding: var(--s3) var(--s4);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.site-header {
+    border-bottom: 1px solid var(--border);
+}
+
+.site-header .page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s5);
+    min-height: 64px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 17px;
+}
+
+nav ul:where(:not([class*="dc-"])) {
+    display: flex;
+    gap: var(--s5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+nav a:where(:not([class*="dc-"])) {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14.5px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+nav a:where(:not([class*="dc-"])):hover {
+    color: var(--text);
+}
+
+main:where(:not([class*="dc-"])) {
+    padding-block: var(--s8) var(--s9);
+}
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: var(--s6);
+    color: var(--text-muted);
+    font-size: 13.5px;
+}
+
+/* ---------- claims row ---------- */
+
+.claims {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+    border-top: 1px solid var(--border);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: var(--s4);
+}
+
+.claims li {
+    padding-top: var(--s3);
+    padding-right: var(--s4);
+    font-size: 13px;
+}
+
+.claims strong {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.claims span {
+    color: var(--text-muted);
+}
+
+/* ---------- dashboard chrome ---------- */
+
+/* The dashboard is scanned and operated rather than read, so its sections sit
+   closer together than the marketing pages' do. */
+main.dashboard > .page > * + * {
+    margin-top: var(--s6);
+}
+
+main.dashboard {
+    padding-block: var(--s6) var(--s8);
+}
+
+/* Title on the left, the controls that act on it on the right, on one line
+   until there is no room for one. */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s4);
+}
+
+.page-head form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--s2);
+    margin: 0;
+}
+
+.page-head form > * + * {
+    margin-top: 0;
+}
+
+.page-head select {
+    width: auto;
+    min-width: 180px;
+}
+
+/* ---------- theme menu ---------- */
+
+.theme-menu {
+    position: relative;
+}
+
+/* The icon form, for headers: a square, the library's quiet button. */
+.theme-menu-icon .dc-button {
+    padding-inline: 0;
+    min-inline-size: var(--dc-control-height-sm);
+}
+
+/* A moon in the light theme and a sun in the dark one, as the screens draw
+   it; the stylesheet decides, so the right one shows before any script runs.
+   The theme is dark when chosen, or when the system is dark and light was not
+   chosen, exactly as tokens.css decides it. */
+.theme-icon-sun {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+    display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-icon-moon {
+        display: none;
+    }
+
+    :root:not([data-theme="light"]) .theme-icon-sun {
+        display: block;
+    }
+}
+
+/* ---------- notices ---------- */
+
+[role="alert"],
+[role="status"] {
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border-strong);
+    border-left-width: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    font-size: 14.5px;
+    max-width: var(--measure);
+}
+
+[role="alert"] {
+    border-left-color: var(--danger);
+}
+
+[role="status"] {
+    border-left-color: var(--accent);
+}
+
+/* ---------- destructive actions ---------- */
+
+/* Deleting a project takes a customer's whole history with it. The button that
+   does it should not look like the button that saves a name. */
+/* Written as button.danger, not .danger: the generic submit rule above is
+   button[type="submit"], which outranks a bare class and would paint the
+   delete button in the accent green. */
+button.danger,
+.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--surface);
+}
+
+button.danger:hover,
+.danger:hover {
+    background: var(--danger);
+    color: var(--surface);
+    border-color: var(--danger);
+}
+
+/* ---------- install snippet ---------- */
+
+figure:where(:not([class*="dc-"])) {
+    margin: 0;
+}
+
+/* The plain pre used by the install snippet gets the same terminal treatment
+   as the marketing page's .code, so a write key reads the same in both. */
+pre:not(.code):where(:not([class*="dc-"])) {
+    background: var(--code-surface);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: var(--s5);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 0;
+}
+
+/* ---------- auth screens ---------- */
+
+/* A single narrow column rather than the full page width. There is one thing
+   to do here, and a form stretched across 1140px does not look like one. */
+.auth {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: var(--s8) var(--s5) var(--s9);
+}
+
+.auth .brand {
+    display: inline-block;
+    margin-bottom: var(--s6);
+}
+
+.auth h1 {
+    font-size: 27px;
+    margin-bottom: var(--s5);
+}
+
+/* Prose above the form (an invitation's who-and-what, a note on why there is
+   no account) needs air before the next paragraph and before the form box. */
+.auth > p {
+    margin-bottom: var(--s4);
+}
+
+.auth form {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--s5);
+}
+
+.auth button[type="submit"] {
+    width: 100%;
+}
+
+.auth .hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: var(--s1);
+}
+
+.auth-alt {
+    margin-top: var(--s5);
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* ---------- retention grid ---------- */
+
+/* Every cell prints its percentage. Colour is never the only signal, and a heat-shaded cohort grid is the usual place that gets broken —
+   so the emphasis here is weight and a rule, not hue. */
+.cohorts td {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cohorts td:first-of-type,
+.cohorts tbody th {
+    font-variant-numeric: normal;
+}
+
+.cohorts [aria-label="Not reached yet"] {
+    color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+    .split {
+        grid-template-columns: 1fr;
+        gap: var(--s6);
+    }
+
+    main > .page > * + * {
+        margin-top: var(--s8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---------- dashboard header ---------- */
+
+.header-end {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    margin-left: auto;
+}
+
+.account-name {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* The dashboard header carries three groups rather than the marketing page's
+   two, so the nav sits between them instead of being pushed to the far edge. */
+.site-header nav {
+    margin-left: var(--s6);
+}
+
+@media (max-width: 760px) {
+    .site-header .page {
+        padding-block: var(--s3);
+    }
+
+    .site-header nav {
+        margin-left: 0;
+        order: 3;
+        width: 100%;
+    }
+
+    .header-end {
+        margin-left: auto;
+    }
+}
+
+/* Available to a screen reader, absent from the page. Used where a visible
+   heading and a table caption would otherwise say the same sentence twice. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* A note under a panel's content rather than above it: an explanation of how
+   to read a grid is only wanted once the grid is on screen. */
+.panel-note {
+    padding: var(--s3) var(--s4);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: none;
+}
+
+/* In a Panel the body is already inset, so a note keeps only its rule and the
+   space above it; the last one ends where the body does. */
+.dc-panel-body .panel-note {
+    padding-inline: 0;
+}
+
+.dc-panel-body > .panel-note:last-child {
+    padding-bottom: 0;
+}
+
+.chart .panel-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.chart svg,
+.chart table {
+    width: 100%;
+}
+
+/* The controls that scope a whole report, in one row above it. They meet at
+   their bottoms: a select carries its label above its box, and centring the
+   two together would drop the box below the buttons beside it. */
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s3) var(--s5);
+    margin-bottom: var(--s4);
+}
+
+.event-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s2);
+}
+
+/* Laid out by gap, like the row it sits in: the stacked form's top margin
+   would drop Apply below the select beside it. */
+.event-picker > * + * {
+    margin-top: 0;
+}
+
+.event-picker label {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    margin-bottom: 0;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Quiet, because the select submits itself on change: Apply is only the
+   fallback for before the page hydrates. The attribute selector is needed to
+   outrank button[type="submit"], which would otherwise paint it as the page's
+   primary action. */
+.event-picker button[type="submit"] {
+    background: none;
+    border-color: transparent;
+    color: var(--accent);
+}
+
+.footnote p {
+    margin: 0 0 var(--s2);
+}
+
+/* The multi-series chart. Its legend and tooltip carry small line keys, which
+   must keep their own size rather than stretch like the plot above. */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s4);
+    margin: 0 0 var(--s3);
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.chart-legend li,
+.chart-tooltip li {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.chart .chart-legend svg,
+.chart .chart-tooltip svg {
+    width: auto;
+    flex: none;
+}
+
+.chart-plot {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-sm);
+}
+
+.chart-plot:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Axis text wears the text tokens, never a series colour. */
+.chart-tick {
+    fill: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip {
+    position: absolute;
+    top: var(--s2);
+    display: none;
+    min-width: 10rem;
+    padding: var(--s2) var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: 0.875rem;
+    pointer-events: none;
+}
+
+.chart-tooltip[data-open] {
+    display: block;
+}
+
+/* Beside the crosshair, on whichever side has the room. */
+.chart-tooltip[data-side="right"] {
+    transform: translateX(var(--s3));
+}
+
+.chart-tooltip[data-side="left"] {
+    transform: translateX(calc(-100% - var(--s3)));
+}
+
+.chart-tooltip ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-tooltip-day {
+    margin: 0 0 var(--s1);
+    color: var(--text-muted);
+}
+
+.chart-tooltip li span {
+    color: var(--text-muted);
+}
+
+/* The snippet's terminal block runs to the panel's own edges — a padded gutter
+   around an already-padded code block reads as two boxes. */
+.panel > pre {
+    border-radius: 0;
+}
+
+.snippets {
+    display: grid;
+    gap: var(--s4);
+    width: 100%;
+}
+
+/* A form inside a panel keeps the panel's padding, so its fields do not need
+   their own outer margin. */
+.form-panel {
+    max-width: 520px;
+}
+
+/* A checkbox and its sentence on one line, the box aligned to the first line
+   of text rather than centred against a wrapped paragraph. */
+.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s2);
+    font-weight: 400;
+    max-width: var(--measure);
+    line-height: 1.5;
+}
+
+.checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    flex: none;
+    accent-color: var(--accent);
+}
+
+/* A write key is copied by hand often enough that it gets room and a box of
+   its own, rather than sitting inline in a sentence. */
+.key-value {
+    padding: var(--s3) var(--s4);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    word-break: break-all;
+    max-width: none;
+    width: 100%;
+}
+
+/* The project switcher submits, but it is not the page's primary action — it
+   changes what you are looking at. Painting it accent-green beside the title
+   would make every screen shout at its own heading. */
+.page-head form button[type="submit"] {
+    background: var(--surface-raised);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+.page-head form button[type="submit"]:hover {
+    background: var(--surface);
+}
+
+/* The claims row belongs to the hero above it — it is the evidence for the
+   headline's promise — so it sits closer to the hero than a full section gap
+   would put it, rather than floating alone between two sections. */
+main > .page > .claims {
+    margin-top: var(--s7);
+}
+
+/* The home page's features: a grid that falls to one column on a phone, each
+   entry a hairline above its title, as the claims are. */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: var(--s5) var(--s6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.features li {
+    border-top: 1px solid var(--border);
+    padding-top: var(--s3);
+}
+
+.features h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 var(--s1);
+}
+
+.features p {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* The 404 and error pages, measured from the docs' 404 (VitePress's
+   NotFound) so a wrong address looks the same on both halves of the site.
+   Less padding above than the docs' own, because <main> already has some. */
+.not-found {
+    padding: 0 0 96px;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .not-found {
+        padding: 32px 0 168px;
+    }
+}
+
+.not-found-code {
+    margin: 0;
+    line-height: 64px;
+    font-size: 64px;
+    font-weight: 600;
+}
+
+.not-found-title {
+    margin: 0;
+    padding-top: 12px;
+    letter-spacing: 2px;
+    line-height: 20px;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.not-found-divider {
+    margin: 24px auto 18px;
+    width: 64px;
+    height: 1px;
+    background-color: var(--border);
+}
+
+.not-found-line {
+    margin: 0 auto;
+    max-width: 256px;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.not-found-action {
+    padding-top: 20px;
+}
+
+.not-found-link {
+    display: inline-block;
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 3px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    transition:
+        border-color 0.25s,
+        color 0.25s;
+}
+
+.not-found-link:hover {
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
+}

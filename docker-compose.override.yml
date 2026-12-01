@@ -1,0 +1,20 @@
+# Local development only.
+#
+# Compose reads this automatically alongside docker-compose.yml, so
+# `docker compose up -d postgres` still gives you a database on localhost:5434
+# and the rest of the workflow in the README is unchanged: api and web run on
+# the host with pnpm, against that database.
+#
+# Production does NOT get this file. The droplet deploys with
+# `docker compose -f docker-compose.yml ...`, naming the base file explicitly,
+# because production has no reason to publish a database port to the host.
+services:
+  postgres:
+    ports:
+      # 5434 rather than the default, because another project's Postgres may
+      # already hold 5432 or 5433 on the same machine.
+      # Loopback only. A bare "5434:5432" binds every interface, and Docker
+      # writes its own iptables rules ahead of ufw, so wherever this file is
+      # loaded — and it was being loaded on the droplet — the database was on
+      # the public internet whatever the firewall said.
+      - "127.0.0.1:5434:5432"

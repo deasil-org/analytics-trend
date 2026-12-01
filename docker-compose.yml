@@ -1,0 +1,209 @@
+# Pinned rather than inferred from the directory name, so container and volume
+# names do not depend on where this was cloned.
+name: analytics-trend
+
+# Every container's log is rotated. Docker keeps one without limit unless it
+# is told otherwise, and the web server writes two lines for every request,
+# the ones its door turns away too. The crawl of 2026-11-13 sent 21 requests
+# a second for hours: hundreds of megabytes a day, on a disk this stack
+# shares with two other sites. 100 MB a container holds a few hours of such a
+# flood, enough to see what happened, and weeks of ordinary traffic.
+# compose.test.ts fails if a service is left without it.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+# This is the production stack. Local development adds to it through
+# docker-compose.override.yml, which Compose reads automatically — so the
+# droplet deploys with `docker compose -f docker-compose.yml ...`, naming this
+# file explicitly. Without that -f the override publishes a database port that
+# production has no reason to expose.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # depends_on alone waits for the container to start, not for Postgres to
+      # accept connections. On a cold start that gap is enough for the api's
+      # migrate-then-start command to hit a database that is not listening yet.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    networks:
+      - internal
+
+  api:
+    build:
+      # Repo root as context: a pnpm workspace cannot be installed from one
+      # app's subdirectory alone.
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      PORT: 8000
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET}
+      # Seals each login's authenticator secret. Required: the API will not start
+      # without it.
+      TWO_FACTOR_KEY: ${TWO_FACTOR_KEY}
+      # Password-reset email. Optional: unset, reset links go to this
+      # container's log, and `node dist/accounts/password-reset.js <email>`
+      # prints one directly. See apps/api/.env.example.
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-AnalyticsTrend <no-reply@analyticstrend.com>}
+      APP_URL: ${APP_URL:-https://analyticstrend.com}
+      # Our Webflow app. Optional: unset, the Webflow page
+      # says adding from Webflow is not available.
+      WEBFLOW_CLIENT_ID: ${WEBFLOW_CLIENT_ID:-}
+      WEBFLOW_CLIENT_SECRET: ${WEBFLOW_CLIENT_SECRET:-}
+      # open or invite. Unset means invite, so a self-hosted install stays
+      # closed until its operator opens it.
+      SIGNUP: ${SIGNUP:-invite}
+      # analyticstrend.com sets EDITION=hosted and DEMO=on in .env. Left empty, the
+      # copy is self-hosted, and on analyticstrend.com's address the API refuses
+      # to start (apps/api/src/startup-checks.ts) rather than run unbilled.
+      EDITION: ${EDITION:-}
+      DEMO: ${DEMO:-}
+      # One proxy in front of this: the shared Caddy stack. It appends the
+      # address it saw to X-Forwarded-For, and that entry is what resolves a
+      # country. Anything further left in the header was written upstream.
+      TRUST_PROXY_HOPS: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      # at-api on both networks, and everything addresses this container by
+      # that name rather than by `api`. Compose registers a service's name as
+      # an alias on every network the service joins, so on the shared `edge`
+      # network `api` belongs to this project's api AND to every other
+      # project's service called api, and DNS answers with either. From
+      # Sept 14 that sent another site's web server here for its products,
+      # and left this stack's own web server exposed to the mirror image. A
+      # project-prefixed alias exists in one place only. compose.test.ts fails
+      # if anything goes back to the bare name.
+      internal:
+        aliases:
+          - at-api
+      edge:
+        aliases:
+          - at-api
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    # Named, because the demo's copy below runs this same image.
+    image: analytics-trend-web
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Server-side rendering calls the API from inside this container, so this
+      # is an internal name rather than the public hostname — and at-api, never
+      # the bare service name. See the networks note on api.
+      API_BASE_URL: http://at-api:8000
+      # Caddy is the one proxy in front of this too. The signup limit reads the
+      # address it appended to X-Forwarded-For, as the collector does.
+      TRUST_PROXY_HOPS: "1"
+      # The demo's pass: a signed-out request is given a demo
+      # screen only when it carries one, which a person gets by a press. The
+      # key the passes are signed with is 32 bytes in hex. Unset, each
+      # container makes its own when it starts: every pass then stops being
+      # good at the next deploy, and people press "See the live demo" once
+      # more. DEMO_PASS=off takes the pass out, and the door is as it was
+      # before.
+      DEMO_PASS_KEY: ${DEMO_PASS_KEY:-}
+      DEMO_PASS: ${DEMO_PASS:-}
+    depends_on:
+      - api
+    networks:
+      internal:
+      edge:
+        aliases:
+          - at-web
+
+  # The public demo, for anyone not signed in: a second copy of the web server
+  # with a ceiling on what it may use. The proxy sends it /demo and the
+  # projects' screens when a request carries no session (droplet-proxy's
+  # Caddyfile). Everything else, and everyone signed in, stays with web.
+  #
+  # Every filter, range and setting of the demo is in its addresses, so a
+  # crawler following its links never runs out. One took the whole site down
+  # on 2026-11-12 and again on 2026-11-13. The web server now turns such a
+  # flood away at its door (apps/web/app/lib/demo-door.server.ts), and this is
+  # the second line: should that fail too, Docker holds the demo to half a
+  # core and the product's pages keep the rest.
+  #
+  # Start it before the proxy routes to it. Until it is up the proxy answers
+  # 502 for the demo, and for nothing else.
+  demo:
+    # web's image, and never a build of its own: a demo screen's scripts and
+    # styles are asked of web, so they have to be the ones this copy names.
+    # Deploy the two together (`up -d --build` builds web's image first, then
+    # starts both from it); never pulled, because it is in no registry.
+    image: analytics-trend-web
+    pull_policy: never
+    restart: unless-stopped
+    logging: *logging
+    # Half of one of the droplet's two cores. The 60 demo screens a minute the
+    # door lets in take about a tenth of one.
+    cpus: "0.5"
+    # web held 325 MB at the height of the crawl.
+    mem_limit: 512m
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # As web has them: the API by its project-prefixed alias, and the one
+      # proxy in front, whose address for a visitor the door's limits read.
+      API_BASE_URL: http://at-api:8000
+      TRUST_PROXY_HOPS: "1"
+      # The demo's pass, as web has it: the same key, so a pass from one copy
+      # is good at the other.
+      DEMO_PASS_KEY: ${DEMO_PASS_KEY:-}
+      DEMO_PASS: ${DEMO_PASS:-}
+    depends_on:
+      - api
+    networks:
+      internal:
+      edge:
+        aliases:
+          - at-demo
+
+  docs:
+    build:
+      context: .
+      dockerfile: apps/docs/Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      edge:
+        aliases:
+          - at-docs
+
+networks:
+  # This site's own traffic. Postgres is only ever on this one — nothing
+  # outside this stack has any reason to reach the database, including the
+  # proxy and the other site sharing the droplet.
+  internal:
+  # The shared edge, where the droplet's proxy lives. Declared external here
+  # and in every other stack, including the proxy's own, so the name stays
+  # `edge` rather than being prefixed by whichever project created it.
+  # Create it once per machine: docker network create edge
+  edge:
+    external: true
+
+volumes:
+  pgdata:

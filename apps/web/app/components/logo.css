@@ -1,0 +1,55 @@
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.logo-mark {
+    flex: none;
+    display: block;
+}
+
+.logo-word {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+/* A self-hosted copy's own logo (brand-logo.tsx): its height is set where it
+   is drawn, its width follows, and a very wide one is kept in bounds. */
+.brand-logo-image {
+    display: block;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+}
+
+/* A host's dark logo (BRAND_LOGO_DARK), in the dark theme, whether chosen or
+   followed from the system, exactly as tokens.css switches its colours. */
+.brand-logo-dark {
+    display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-light {
+    display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-dark {
+    display: block;
+}
+
+:root[data-theme="light"] .brand-logo-dark {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .brand-logo-light {
+        display: none;
+    }
+
+    :root:not([data-theme]) .brand-logo-dark {
+        display: block;
+    }
+}

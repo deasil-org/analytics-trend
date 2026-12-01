@@ -1,0 +1,226 @@
+/* Mapped onto VitePress's own variables so the docs and the dashboard read as
+   one product rather than two: Signal violet in light, Graphite in dark. Every
+   value is the dashboard's (apps/web/app/styles/tokens.ts), role for role, and
+   tokens.test.ts fails the build if one drifts — change the dashboard first,
+   then here.
+
+   Every rule here is a variable override. No VitePress component is replaced,
+   which is what keeps this working across upgrades. */
+:root {
+    --vp-c-brand-1: #6a4cff;
+    --vp-c-brand-2: #5a3ee6;
+    --vp-c-brand-3: #6a4cff;
+    --vp-c-brand-soft: #efebff;
+
+    --vp-c-bg: #ffffff;
+    --vp-c-bg-alt: #f8f6ff;
+    --vp-c-bg-soft: #f8f6ff;
+    --vp-c-text-1: #1d1640;
+    --vp-c-text-2: #6b6590;
+    --vp-c-divider: #e7e2fb;
+
+    --vp-button-brand-bg: #6a4cff;
+    --vp-button-brand-hover-bg: #5a3ee6;
+    --vp-button-brand-active-bg: #5a3ee6;
+    --vp-button-brand-border: #6a4cff;
+    --vp-button-brand-text: #ffffff;
+
+    /* The tip callout inherits the brand by default, which in VitePress means it
+     inherits whatever was here before rather than the current accent. */
+    --vp-c-tip-1: #6a4cff;
+    --vp-c-tip-soft: #efebff;
+
+    --vp-c-danger-1: #d92d20;
+    /* Popovers and the search dialog sit on the page's own surface, and the
+     sidebar on the page, divided from it by a rule (docs-02). */
+    --vp-c-bg-elv: #ffffff;
+    --vp-sidebar-bg-color: #ffffff;
+
+    /* Inline code is a chip, as the dashboard's identifiers are. */
+    --vp-code-color: #694afd;
+    --vp-code-bg: #efebff;
+
+    /* A code block is a dark panel in both themes, the way a terminal is, in the
+     dashboard's code tokens (code-theme.ts highlights it in the same ones).
+     The same values sit in .dark below. */
+    --vp-code-block-bg: #17152b;
+    --vp-code-block-color: #e9e6ff;
+    --vp-code-lang-color: #8e89ad;
+    --vp-code-copy-code-bg: #221f3d;
+    --vp-code-copy-code-hover-bg: #221f3d;
+    --vp-code-copy-code-border-color: #64618b;
+    --vp-code-copy-code-hover-border-color: #64618b;
+    --vp-code-copy-code-active-text: #e9e6ff;
+
+    /* Dashboard tokens VitePress has no variable for, under the docs' own
+     prefix, for the theme's components and overrides (layout.css). */
+    --at-border-strong: #918bac;
+    --at-surface-sidebar: #f8f6ff;
+    --at-accent-soft-text: #694afd;
+    --at-accent-text: #ffffff;
+    --at-danger: #d92d20;
+    --at-shadow-raised: 0 10px 28px rgb(29 22 64 / 0.16);
+    /* A danger callout's panel: the danger colour thinned into the page, so
+     it follows the theme with no colour of its own. */
+    --at-danger-soft: color-mix(in srgb, var(--at-danger) 7%, var(--vp-c-bg));
+    --at-danger-soft-border: color-mix(in srgb, var(--at-danger) 25%, var(--vp-c-bg));
+
+    --vp-font-family-base:
+        "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, -apple-system,
+        "Segoe UI", sans-serif;
+    --vp-font-family-mono:
+        "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+.dark {
+    /* The dashboard's Graphite theme, not an inverted light one: the light
+     accent on a dark surface fails contrast, which is exactly the "passes in
+     light, fails in dark" bug the token tests exist to catch. */
+    --vp-c-brand-1: #9d86ff;
+    --vp-c-brand-2: #b3a1ff;
+    --vp-c-brand-3: #9d86ff;
+    --vp-c-brand-soft: #262245;
+
+    --vp-c-bg: #111214;
+    --vp-c-bg-alt: #1b1c20;
+    --vp-c-bg-soft: #1b1c20;
+    --vp-c-text-1: #eceef2;
+    --vp-c-text-2: #9a9ea8;
+    --vp-c-divider: #2a2c31;
+
+    --vp-button-brand-bg: #9d86ff;
+    --vp-button-brand-hover-bg: #b3a1ff;
+    --vp-button-brand-active-bg: #b3a1ff;
+    --vp-button-brand-border: #9d86ff;
+    --vp-button-brand-text: #111214;
+
+    --vp-c-tip-1: #9d86ff;
+    --vp-c-tip-soft: #262245;
+
+    --vp-c-danger-1: #f87171;
+    --vp-c-bg-elv: #111214;
+    --vp-sidebar-bg-color: #111214;
+
+    --vp-code-color: #c9bcff;
+    --vp-code-bg: #262245;
+
+    --vp-code-block-bg: #17152b;
+    --vp-code-block-color: #e9e6ff;
+    --vp-code-lang-color: #8e89ad;
+    --vp-code-copy-code-bg: #221f3d;
+    --vp-code-copy-code-hover-bg: #221f3d;
+    --vp-code-copy-code-border-color: #64618b;
+    --vp-code-copy-code-hover-border-color: #64618b;
+    --vp-code-copy-code-active-text: #e9e6ff;
+
+    --at-border-strong: #646771;
+    --at-surface-sidebar: #16171a;
+    --at-accent-soft-text: #c9bcff;
+    --at-accent-text: #111214;
+    --at-danger: #f87171;
+    --at-shadow-raised: 0 10px 28px rgb(0 0 0 / 0.5);
+}
+
+/* Write keys and event names are identifiers a developer retypes, so they are
+   monospace here for the same reason they are in the dashboard: it makes a
+   mistyped character visible. */
+code {
+    font-family: var(--vp-font-family-mono);
+}
+
+/* The home hero's name is gradient-filled by default, which at that size makes
+   the product's own name the least legible text on the page. One flat colour. */
+.VPHero .name .clip,
+.VPHero .name {
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    color: var(--vp-c-brand-1);
+}
+
+/* Diagrams. Every colour is a theme variable, so a diagram
+   changes with the theme as the text does. On a narrow screen the drawing
+   keeps a readable size and scrolls sideways rather than shrinking its
+   labels to nothing. */
+.diagram {
+    margin: 28px 0;
+}
+.diagram-frame {
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 14px;
+    background: var(--vp-c-bg);
+    padding: 20px;
+    overflow-x: auto;
+}
+.diagram svg {
+    display: block;
+    width: 100%;
+    min-width: 560px;
+    height: auto;
+    font-family: var(--vp-font-family-base);
+}
+.diagram figcaption {
+    color: var(--vp-c-text-2);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+.diagram .box {
+    fill: var(--vp-c-bg-soft);
+    stroke: var(--vp-c-divider);
+    stroke-width: 1.5;
+}
+.diagram .box-accent {
+    fill: var(--vp-c-brand-soft);
+    stroke: var(--vp-c-brand-1);
+    stroke-width: 1.5;
+}
+.diagram .box-dashed {
+    fill: none;
+    stroke: var(--vp-c-text-2);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
+}
+.diagram .t {
+    fill: var(--vp-c-text-1);
+    font-size: 15px;
+    font-weight: 600;
+}
+.diagram .t-sm {
+    fill: var(--vp-c-text-2);
+    font-size: 13px;
+}
+.diagram .t-accent {
+    fill: var(--vp-c-brand-1);
+    font-size: 13px;
+    font-weight: 600;
+}
+.diagram .t-mono {
+    fill: var(--vp-c-text-1);
+    font-family: var(--vp-font-family-mono);
+    font-size: 13px;
+}
+.diagram .line {
+    fill: none;
+    stroke: var(--vp-c-text-2);
+    stroke-width: 1.5;
+}
+.diagram .line-accent {
+    fill: none;
+    stroke: var(--vp-c-brand-1);
+    stroke-width: 2;
+}
+.diagram .dashed {
+    stroke-dasharray: 5 5;
+}
+.diagram .head {
+    fill: var(--vp-c-text-2);
+}
+.diagram .head-accent,
+.diagram .dot {
+    fill: var(--vp-c-brand-1);
+}
+.diagram .dot-muted {
+    fill: var(--vp-c-text-2);
+}

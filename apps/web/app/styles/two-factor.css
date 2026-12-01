@@ -1,0 +1,66 @@
+/* Two-factor sign-in: the QR code and key at setup and
+   when moving to a new authenticator, and recovery codes. Shared by the
+   sign-in screens and the panel on Account → General. */
+.auth-steps {
+    display: grid;
+    gap: var(--s5);
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+.auth-steps li > * {
+    margin-top: var(--s3);
+}
+
+.auth-qr-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+    align-items: center;
+}
+
+/* White in both themes, not a theme colour: a QR code needs a light quiet
+   zone around dark modules to scan, whatever the page around it. */
+.auth-qr {
+    width: 136px;
+    height: 136px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+}
+
+.auth-qr svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.auth-key {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+}
+
+.auth-key code,
+.auth-codes {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: var(--font-mono);
+}
+
+.auth-key code {
+    padding: var(--s1) var(--s2);
+    font-size: 14px;
+}
+
+.auth-codes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2) var(--s5);
+    margin: 0;
+    padding: var(--s4);
+    list-style: none;
+    font-size: 15px;
+}

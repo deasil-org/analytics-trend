@@ -1,0 +1,19 @@
+.superpowers/
+node_modules/
+.env
+# The deploy key that once read deasil-components, if a host still has one.
+deasil-components.key
+dist/
+build/
+.worktrees/
+apps/web/build/
+apps/web/.react-router/
+apps/docs/.vitepress/dist/
+apps/docs/.vitepress/cache/
+apps/api/data/
+
+# Storybook's static build, made on demand and never deployed.
+storybook-static/
+
+# What a failed browser test leaves behind (apps/web/e2e).
+apps/web/test-results/

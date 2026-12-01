@@ -1,0 +1,618 @@
+/* The dashboard's own pages, outside the reports: the projects home, new
+   project and account, setup, settings, the account pages and the operator's
+.
+   Colours are tokens only; the shell around these pages is styled elsewhere. */
+
+/* ---------- projects home ---------- */
+
+.project-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: var(--s5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+/* A project still waiting for its first event is drawn as unfinished. */
+.project-card[data-state="waiting"] {
+    border-style: dashed;
+    border-color: var(--border-strong);
+}
+
+.project-card:hover {
+    border-color: var(--border-strong);
+}
+
+.project-card:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.project-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s3);
+}
+
+.project-card h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.project-card h2 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* The one link's hit area stretched over the card. Its own focus ring is
+   dropped because the card draws the ring instead (focus-within above). */
+.stretched::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
+
+.stretched:focus-visible {
+    outline: none;
+}
+
+.project-card-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s4) var(--s5);
+    margin: var(--s2) 0 0;
+}
+
+.project-card-stats dt {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.project-card-stats dd {
+    margin: var(--s1) 0 0;
+    font-size: 28px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The trend runs across the card under a rule, below the two figures. */
+.project-card-trend {
+    grid-column: 1 / -1;
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+}
+
+.project-card-trend dt {
+    font-size: 12px;
+}
+
+.project-card-trend dd {
+    margin-top: var(--s2);
+}
+
+.project-trend {
+    display: block;
+    width: 100%;
+    height: 40px;
+    overflow: visible;
+}
+
+.project-trend path {
+    fill: none;
+    stroke: var(--chart-1);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.project-trend-base {
+    stroke: var(--border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Above the stretched link, so it stays its own click target. */
+.project-card-cta.dc-button {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: var(--s2);
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s3);
+    padding: var(--s6);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.empty-state h2,
+.empty-state p {
+    margin: 0;
+}
+
+/* ---------- the usage strip ---------- */
+
+.usage-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s3) var(--s4);
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+main.workspace > .usage-strip {
+    margin-top: var(--s7);
+}
+
+.usage-strip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.usage-strip-text {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.usage-strip-text p {
+    margin: 0;
+}
+
+.usage-strip-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.usage-strip-note {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* The browser's own meter, drawn as the Meter component's bar. */
+.usage-strip-meter {
+    flex: 0 1 160px;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    appearance: none;
+}
+
+.usage-strip-meter::-webkit-meter-bar {
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-soft);
+}
+
+.usage-strip-meter::-webkit-meter-optimum-value,
+.usage-strip-meter::-webkit-meter-suboptimum-value,
+.usage-strip-meter::-webkit-meter-even-less-good-value {
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.usage-strip-meter::-moz-meter-bar {
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.usage-strip-link.dc-button {
+    flex: none;
+}
+
+/* ---------- panels on these pages ---------- */
+
+.page-panel > .panel-body {
+    padding: var(--s5);
+}
+
+.page-panel :is(.panel-body, .dc-panel-body) .muted {
+    font-size: 14px;
+}
+
+/* ---------- write keys and other values to copy ---------- */
+
+.key-row {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--s3);
+}
+
+.key-row .key-value {
+    flex: 1;
+    margin: 0;
+    padding: var(--s2) var(--s4);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    font-family: var(--font-mono);
+}
+
+/* The copy button beside a value is a secondary button, not a quiet link. */
+.key-row .copy button.button-quiet {
+    min-height: 44px;
+    font-size: 14px;
+    padding-inline: var(--s4);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.key-row .copy button.button-quiet:hover {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+/* ---------- setup ---------- */
+
+.setup-steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+}
+
+/* The number hangs in the left margin, so a step's parts stack beside it
+   however many there are. */
+.setup-steps > li {
+    counter-increment: step;
+    position: relative;
+    display: grid;
+    gap: var(--s3);
+    padding-left: 44px;
+}
+
+.setup-steps > li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.setup-steps h3 {
+    margin: 3px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.setup-steps p {
+    margin: 0;
+}
+
+.setup-alternative {
+    margin-top: var(--s5);
+    font-size: 14px;
+}
+
+/* The last step listens for the first event: a quiet area that pulses while
+   it waits and settles once events arrive. */
+/* base.css draws every status as a note with an accent edge; this one is the
+   listening area inside it instead. */
+.setup-listen[role="status"] {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.setup-listen .dc-empty {
+    min-height: 120px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.setup-listen[data-state="live"] .dc-empty,
+.setup-listen[data-state="quiet"] .dc-empty {
+    border-style: solid;
+    border-color: var(--border);
+}
+
+@media (max-width: 900px) {
+    .key-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* ---------- panel extras ---------- */
+
+/* A note at the end of a panel's title row, such as the month it covers. */
+.page-panel .panel-head-note {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.usage-plan {
+    font-size: 17px;
+    font-weight: 500;
+}
+
+/* ---------- tables on these pages ---------- */
+
+/* The data tables drawn as the Table component draws its own: sentence-case
+   13px headers over a hairline, roomy rows, on the page's surface in a
+   hairline box of their own. */
+.page-panel .table-scroll {
+    overflow-x: auto;
+}
+
+/* A table inside a panel's body sits in a box of its own; one that is the
+   panel's whole body runs to its edges. */
+.page-panel :is(.panel-body, .dc-panel-body) table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: var(--surface);
+    /* The cells that stay put while a table scrolls take this box's colour,
+     not the raised panel's. */
+    --dc-color-surface: var(--surface);
+}
+
+.page-panel caption {
+    padding-bottom: var(--s3);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.page-panel thead th {
+    padding: var(--s3) var(--s4);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+}
+
+.page-panel tbody th,
+.page-panel tbody td {
+    padding: var(--s3) var(--s4);
+}
+
+.page-panel tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.page-panel td.numeric {
+    font-variant-numeric: tabular-nums;
+}
+
+/* A stack lines its parts up at the start; a bar and a table take the full
+   width of the panel. */
+.page-panel .stack > :is(.dc-meter-wrap, .table-scroll, .key-row, form) {
+    align-self: stretch;
+}
+
+/* ---------- settings with a switch ---------- */
+
+/* What the setting does, with its switch at the far end of the row. */
+.page-panel .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+}
+
+.page-panel .setting-row > p {
+    margin: 0;
+}
+
+.setting-row .switch-row {
+    flex: none;
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .page-panel .setting-row {
+        align-items: flex-start;
+    }
+}
+
+/* ---------- what cannot be undone ---------- */
+
+/* ---------- forms on these pages ---------- */
+
+.page-panel form .dc-field {
+    max-width: 420px;
+}
+
+/* base.css labels every field at 13.5px; here they read as TextField's. */
+.page-panel label:not(.checkbox, .dc-checkbox, .dc-radio, .dc-switch) {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.page-panel fieldset {
+    background: var(--surface);
+}
+
+.page-panel form .dc-field,
+.page-panel form .dc-radio-group {
+    width: 100%;
+}
+
+/* ---------- a project's details ---------- */
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--s5);
+    margin: 0;
+}
+
+.details dt {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.details dd {
+    margin: var(--s1) 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.details .inline-form input {
+    max-width: 16rem;
+}
+
+/* Imported history: one import a row, its Delete at the end. */
+.import-list {
+    display: grid;
+    gap: var(--s3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.import-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2) var(--s3);
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--border);
+}
+
+.import-list > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+/* What is shown once and never again: a token that was just made
+   (routes/account-token-new.tsx), or an invitation's link
+   (components/invitation-link.tsx). The secret sits on a line of its own
+   with the button that copies it, then what to do with it. Drawn with the
+   component library's tokens, as the page's other pieces are. */
+.shown-once {
+    display: grid;
+    gap: var(--dc-space-4);
+    min-inline-size: 0;
+}
+
+.shown-once-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dc-space-3);
+    padding: var(--dc-space-3) var(--dc-space-4);
+    border: var(--dc-border-width) solid var(--dc-color-border);
+    border-radius: var(--dc-radius-control);
+    background: var(--dc-color-surface-raised);
+}
+
+/* The secret is long and has no spaces: it breaks anywhere rather than
+   pushing the page sideways on a phone. */
+.shown-once-value code {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--dc-font-mono);
+    font-size: var(--dc-text-sm);
+}
+
+/* Where to go once the link or secret has been copied. */
+.shown-once-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dc-space-3);
+}
+
+/* The question before inviting an address outside the account's domains
+   (routes/account-member-invite.tsx): what it means, then the one button.
+   Announced as an alert, but drawn as a warning: it asks, it has not failed. */
+.invite-external {
+    display: grid;
+    gap: var(--dc-space-3);
+}
+
+.invite-external[role="alert"] {
+    border-left-color: var(--warning);
+}
+
+/* A member's page (routes/account-member-edit.tsx): the access-token switch
+   is for everyone but an Admin, who is told they always have them. Which of
+   the two shows follows the role that is chosen. */
+.member-fields:has(input[name="role"][value="admin"]:checked) .member-tokens-switch,
+.member-fields:not(:has(input[name="role"][value="admin"]:checked)) .member-tokens-always {
+    display: none;
+}
+
+/* A project still waiting for its first event: the empty state's sign
+   breathes, slowly, for people who have not asked for less motion. */
+@keyframes empty-waiting {
+    50% {
+        box-shadow: 0 0 0 8px var(--dc-color-accent-soft);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .empty-waiting .dc-empty-icon {
+        border-radius: 50%;
+        animation: empty-waiting 2s ease-in-out infinite;
+    }
+}
+
+/* A token's last four characters after the ellipsis stay on one line: a line
+   may otherwise break after an ellipsis. */
+.token-end {
+    white-space: nowrap;
+}

@@ -1,0 +1,273 @@
+/* The docs home: the hero beside the search panel,
+   "Start here", the feature grid with its icons, and the newest articles.
+   The hero and the grid are VitePress's own, from index.md's frontmatter,
+   restyled here; the rest are the theme's Home*.vue components in the
+   home's slots, laid out on the same container as the features. */
+
+/* content-box, so the padding sits outside the 1152px, as it does around
+   VitePress's hero and features container. */
+.at-home-section {
+    box-sizing: content-box;
+    margin: 0 auto;
+    padding: 0 24px;
+    max-width: 1152px;
+}
+@media (min-width: 640px) {
+    .at-home-section {
+        padding: 0 48px;
+    }
+}
+@media (min-width: 960px) {
+    .at-home-section {
+        padding: 0 64px;
+    }
+}
+.at-home-eyebrow {
+    margin: 0 0 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-2);
+}
+.VPHome {
+    padding-bottom: 96px;
+}
+
+/* ---- Hero ---------------------------------------------------------------- */
+.VPHome .VPHero {
+    padding-bottom: 64px;
+}
+@media (min-width: 960px) {
+    .VPHome .VPHero {
+        padding-top: calc(var(--vp-nav-height) + 56px);
+    }
+}
+/* Side by side only where the headline keeps a readable measure beside the
+   panel. */
+@media (min-width: 1100px) {
+    .VPHome .VPHero.has-image .container {
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 48px;
+    }
+    .VPHome .VPHero.has-image .main {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 620px;
+    }
+    .VPHome .VPHero .image {
+        order: 2;
+        flex-grow: 0;
+        margin: 0;
+        flex: 0 1 440px;
+        min-width: 320px;
+        min-height: 0;
+    }
+    .VPHome .VPHero .image-container {
+        width: 100%;
+        height: auto;
+        transform: none;
+    }
+}
+@media (max-width: 1099px) {
+    /* Under the hero rather than above it on a narrower screen: the hero says
+     what the product is, and the panel is a way on from there. */
+    .VPHome .VPHero.has-image .container {
+        flex-direction: column;
+    }
+    .VPHome .VPHero .image {
+        order: 2;
+        margin: 40px 0 0;
+        max-width: 560px;
+    }
+    .VPHome .VPHero .image-container {
+        width: 100%;
+        height: auto;
+    }
+}
+.VPHome .VPHero .image-bg {
+    display: none;
+}
+.VPHome .VPHero .main,
+.VPHome .VPHero.has-image .heading,
+.VPHome .VPHero.has-image .tagline {
+    text-align: left;
+}
+.VPHome .VPHero.has-image .actions {
+    justify-content: flex-start;
+}
+/* The product's name as the label above the headline, the headline as the
+   page's real title. */
+/* Not VitePress's centring below 960px (`.VPHero.has-image .name`, scoped,
+   so it needs more than three classes to beat): the label and the headline
+   keep to the left edge, with the rest of the hero. */
+.VPHome .VPHero.has-image .main .name,
+.VPHome .VPHero.has-image .main .text {
+    margin-left: 0;
+    margin-right: 0;
+}
+.VPHome .VPHero .name {
+    display: block;
+    margin-bottom: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-2);
+}
+.VPHome .VPHero .text {
+    max-width: none;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+@media (min-width: 640px) {
+    .VPHome .VPHero .text {
+        font-size: 44px;
+    }
+}
+@media (min-width: 960px) {
+    .VPHome .VPHero .text {
+        font-size: 48px;
+    }
+}
+.VPHome .VPHero .tagline {
+    padding-top: 20px;
+    max-width: none;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--vp-c-text-2);
+}
+@media (min-width: 640px) {
+    .VPHome .VPHero .tagline {
+        font-size: 19px;
+    }
+}
+.VPHome .VPHero .actions {
+    gap: 12px;
+    margin: 0;
+    padding-top: 28px;
+}
+.VPHome .VPHero .action {
+    padding: 0;
+}
+/* The buttons as the website's: 40px, 10px corners, the alternatives as
+   secondary buttons, and the demo as a quiet one. */
+.VPHome .VPHero .VPButton {
+    border-radius: 10px;
+    padding: 0 16px;
+    line-height: 38px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.VPHome .VPHero .VPButton.alt {
+    border-color: var(--vp-c-divider);
+    background: var(--vp-c-bg);
+    color: var(--vp-c-text-1);
+}
+.VPHome .VPHero .VPButton.alt:hover {
+    border-color: var(--at-border-strong);
+    background: var(--vp-c-bg-soft);
+}
+.VPHome .VPHero .VPButton.alt[href="https://analyticstrend.com/demo"] {
+    border-color: transparent;
+    background: transparent;
+    color: var(--vp-c-text-2);
+}
+.VPHome .VPHero .VPButton.alt[href="https://analyticstrend.com/demo"]:hover {
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-text-1);
+}
+.VPHome .VPHero .VPButton:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 2px;
+}
+/* On a phone the buttons stack, full width, as the site's do (mobile design,
+   docs-01), rather than wrapping two, one and one to a line. */
+@media (max-width: 639px) {
+    .VPHome .VPHero .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .VPHome .VPHero .action {
+        width: 100%;
+    }
+    .VPHome .VPHero .VPButton {
+        display: flex;
+        justify-content: center;
+        line-height: 46px;
+    }
+}
+
+/* ---- Features: four to a row, each with its icon in a soft tile -------- */
+.VPHome .VPHomeFeatures {
+    padding-top: 0;
+}
+.VPHome .VPFeatures .items {
+    margin: -8px;
+}
+.VPHome .VPFeatures .item {
+    padding: 8px;
+}
+@media (min-width: 1100px) {
+    .VPHome .VPFeatures .item.grid-6 {
+        width: 25%;
+    }
+}
+.VPHome .VPFeature {
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 14px;
+    background: var(--vp-c-bg-soft);
+    transition: border-color 0.2s;
+}
+.VPHome .VPFeature.link:hover {
+    border-color: var(--vp-c-brand-1);
+}
+.VPHome .VPFeature .box {
+    padding: 20px;
+}
+.VPHome .VPFeature .icon {
+    margin-bottom: 16px;
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    background: var(--vp-c-brand-soft);
+    color: var(--at-accent-soft-text);
+}
+.VPHome .VPFeature .icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.VPHome .VPFeature .title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.VPHome .VPFeature .details {
+    padding-top: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+}
+.VPHome .VPFeature .link-text {
+    padding-top: 14px;
+}
+.VPHome .VPFeature .link-text-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vp-c-brand-1);
+}
+
+/* ---- After the features ---------------------------------------------------- */
+.VPHome .VPHomeFeatures + .at-home-section,
+.VPHome .at-home-section:last-child {
+    margin-top: 64px;
+}

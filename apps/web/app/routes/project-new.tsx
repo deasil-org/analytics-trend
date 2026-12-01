@@ -1,0 +1,124 @@
+import { Button, Radio, RadioGroup, TextField } from "deasil-components";
+import { RouteForm } from "../components/route-form.tsx";
+import { useT, type MetaArgs, metaT } from "../i18n/react.tsx";
+import { redirect, useActionData, useLoaderData } from "react-router";
+import { Shell } from "../components/shell.tsx";
+import { apiFetch } from "../lib/api.ts";
+import { atLeast, projectHref, roleLabel, type AccountContext } from "../lib/dashboard.ts";
+import { loadAccountContext } from "../lib/dashboard.server.ts";
+import { justDoneCookie } from "../lib/just-done.ts";
+import { privateMeta } from "../lib/seo.ts";
+import "../styles/dashboard-pages.css";
+import { pageT } from "../i18n/page-locale.server.ts";
+
+export function meta({ matches = [] }: MetaArgs = {}) {
+    return privateMeta(metaT(matches, "dashboard").t("newProject"));
+}
+
+export function NewProjectView({
+    context,
+    error,
+}: {
+    context: AccountContext;
+    error: string | null;
+}) {
+    const td = useT("dashboard");
+    const tp = useT("projects");
+    const tc = useT("common");
+    return (
+        <Shell context={context} page="new-project">
+            <header className="page-header">
+                <div className="page-header-main">
+                    <nav aria-label={tc("breadcrumb")} className="breadcrumb">
+                        <ol>
+                            <li>
+                                <a href="/projects">{td("projects")}</a>
+                            </li>
+                            <li aria-current="page">{td("newProject")}</li>
+                        </ol>
+                    </nav>
+                    <h1>{td("newProject")}</h1>
+                    <p className="page-header-meta muted">{tp("onePerProduct")}</p>
+                </div>
+            </header>
+
+            {error ? <p role="alert">{error}</p> : null}
+
+            {!atLeast(context.me.account.role, "write") ? (
+                // Said plainly rather than offering a form the API would refuse.
+                <p>
+                    {tp("roleAskAdmin", {
+                        account: context.me.account.name,
+                        role: roleLabel(context.me.account.role, td),
+                    })}
+                </p>
+            ) : (
+                <div className="panel page-panel form-panel">
+                    <div className="panel-body">
+                        <RouteForm>
+                            <TextField
+                                label={tp("projectName")}
+                                name="name"
+                                isRequired
+                                maxLength={80}
+                                autoComplete="off"
+                            />
+
+                            <RadioGroup label={tp("whatMeasuring")} name="kind" defaultValue="web">
+                                <Radio value="web">{tp("aWebsite")}</Radio>
+                                <Radio value="extension">{tp("anExtension")}</Radio>
+                                <Radio value="app">{tp("anApp")}</Radio>
+                            </RadioGroup>
+
+                            <Button type="submit">{tp("createProject")}</Button>
+                        </RouteForm>
+                    </div>
+                </div>
+            )}
+        </Shell>
+    );
+}
+
+export async function loader({ request }: { request: Request }) {
+    return { context: await loadAccountContext(request) };
+}
+
+export async function action({ request }: { request: Request }) {
+    const form = await request.formData();
+    const response = await apiFetch(
+        "/api/projects",
+        {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: form.get("name"), kind: form.get("kind") }),
+        },
+        request,
+    );
+
+    if (response.status === 401) throw redirect("/login");
+    if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        return { error: body.error ?? (await pageT(request, "projects"))("couldNotCreate") };
+    }
+
+    // Straight to setup: the key and the snippet are the only things a new
+    // project is good for until its first event arrives.
+    const project = (await response.json()) as { id: string };
+    // The setup page counts the new project, but only
+    // for a kind this knows; the API has already said yes to it.
+    const kind = form.get("kind");
+    const flag =
+        kind === "web" || kind === "extension" || kind === "app"
+            ? justDoneCookie(`project_created:${kind}`, process.env.NODE_ENV === "production")
+            : null;
+    return redirect(
+        projectHref(project.id, "setup"),
+        flag ? { headers: { "set-cookie": flag } } : undefined,
+    );
+}
+
+export default function NewProject() {
+    const data = useLoaderData<typeof loader>();
+    const result = useActionData<typeof action>();
+    return <NewProjectView {...data} error={result?.error ?? null} />;
+}

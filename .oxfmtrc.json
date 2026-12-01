@@ -1,0 +1,13 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "tabWidth": 4,
+    "ignorePatterns": [
+        "**/*.md",
+        "**/*.mdx",
+        "**/*.generated.ts",
+        "**/translated.lock.json",
+        "**/*.yml",
+        "**/*.yaml",
+        "apps/web/app/maps/**/*.json"
+    ]
+}

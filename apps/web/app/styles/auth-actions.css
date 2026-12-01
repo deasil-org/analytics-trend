@@ -1,0 +1,7 @@
+/* The row of buttons that ends an auth form or panel. Its own file so the
+   approval page and the two-factor panel load one definition. */
+.auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+}

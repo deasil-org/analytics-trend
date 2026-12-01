@@ -1,0 +1,1021 @@
+.chart-frame .chart-body {
+    display: grid;
+    gap: var(--s3);
+}
+
+/* The plot: value labels in a gutter on the left, then the drawing, then the
+   dates. The drawing stretches to its box (preserveAspectRatio="none"), so
+   strokes opt out of scaling and every dot and label is HTML (plot.ts). */
+.chart-plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: var(--s2);
+}
+
+.chart-canvas {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    height: 240px;
+}
+
+/* On a phone the gutter is only as wide as the longest label, so a chart of
+   single digits does not give a fifth of a narrow screen to its axis. */
+@media (max-width: 600px) {
+    .chart-plot {
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: var(--s1);
+    }
+
+    .chart-canvas {
+        height: 200px;
+    }
+}
+
+.chart-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.chart-svg :is(line, path) {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Recessive: a dashed hairline, so the grid is there to read against and
+   never competes with the line. */
+.chart-gridline {
+    stroke: var(--border);
+    stroke-dasharray: 2 4;
+}
+
+.chart-y-labels {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-y-labels li {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+}
+
+/* The labels are placed out of the flow, so the longest is set once more,
+   unseen and with no height, to give the list its width. */
+.chart-y-labels::before {
+    content: attr(data-longest);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
+}
+
+.chart-x-labels {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 2;
+    grid-row: 2;
+    margin: var(--s1) 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Retention's weeks: a number under every week, since a cohort chart has a
+   dozen at most and the reader counts along them, then the axis's name. */
+.retention-x-ticks {
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    height: 1.5em;
+    margin: var(--s1) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.retention-x-ticks li {
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.retention-x-title {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* A dot: round at any width because it is HTML, not part of the drawing. */
+.chart-point {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.chart-point-hollow {
+    border: 2px solid currentColor;
+    background: var(--surface);
+}
+
+.chart-point-partial {
+    border: 2px dashed currentColor;
+    background: var(--surface);
+}
+
+.chart-point-active {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border: 2px solid var(--surface);
+    background: currentColor;
+}
+
+/* LineChart's one series draws in the accent; a multi-line chart's dots carry
+   their line's colour class instead. */
+.chart-canvas > .chart-point:not([class*="chart-color-"]) {
+    color: var(--chart-1);
+}
+
+/* The switch between a chart and its table, in the panel's title bar. */
+.chart-switch {
+    /* Smaller than the 44px every other button keeps, so a title bar stays a
+     title bar; 30px still clears the 24px target size (WCAG 2.5.8). */
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 2px var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: 500 13px var(--font-ui);
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.chart-switch[data-hovered] {
+    border-color: var(--border-strong);
+}
+
+.chart-switch svg {
+    color: var(--text-muted);
+}
+
+.chart-switch[data-selected] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.chart-switch[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.chart-svg:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* One series takes --chart-1, the first of the series colours, as a
+   multi-series chart's first line does; a
+   thin 2px line over a faint area. */
+.chart-line {
+    fill: none;
+    stroke: var(--chart-1);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.chart-area {
+    fill: var(--chart-1);
+    opacity: 0.08;
+}
+
+.chart-baseline {
+    stroke: var(--border);
+}
+
+.chart-crosshair {
+    stroke: var(--border-strong);
+    stroke-dasharray: 3 3;
+}
+
+.chart-single {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.chart-single-value {
+    display: block;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-error p {
+    margin: 0 0 var(--s2);
+    color: var(--text);
+}
+
+.chart-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bar-list {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Rows without rules: each name sits over its bar's track, and the track is
+   what separates one row from the next. */
+.bar-list th,
+.bar-list td {
+    padding: var(--s2) 0 var(--s1);
+    border-bottom: 0;
+    text-align: left;
+    vertical-align: top;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.bar-list thead th {
+    padding-bottom: var(--s2);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.bar-list tbody tr:first-child > * {
+    padding-top: var(--s3);
+}
+
+.bar-list a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.bar-list a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.bar-list .numeric {
+    text-align: right;
+    padding-left: var(--s3);
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-list-track {
+    display: block;
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 3px;
+    background: var(--border);
+}
+
+.bar-list-bar {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.bar-list-share {
+    color: var(--text-muted);
+}
+
+.bar-list-others th {
+    color: var(--text-muted);
+}
+
+.sparkline path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+/* A card per figure: its label, the figure, then its change and note. */
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    min-width: 0;
+    padding: var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.stat-tile dt {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stat-tile dd {
+    margin: 0;
+}
+
+.stat-tile-value {
+    margin-block: var(--s1) 2px;
+    font-size: 26px;
+    /* A figure with words in it ("3 min 49 s") wraps at a space rather than
+     running out of its tile, in whichever language is longest. */
+    overflow-wrap: break-word;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-tile-change {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.stat-tile-change[data-tone="good"] {
+    color: var(--up);
+}
+
+.stat-tile-note {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Seven figures fit one row at the dashboard's width (app-02-overview). */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
+    gap: var(--s3);
+    margin: 0;
+}
+
+/* Two to a row on a phone, and an odd last figure spans the row rather than
+   sitting alone in half of it (mobile design, app-02). */
+@media (max-width: 640px) {
+    .stat-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-tiles > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+.chart-tooltip-value {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Multi-series charts: each line takes the colour of its place in the order
+   it was given, --chart-1 … --chart-5, set as `color` so a line, its dots and
+   its swatch share it. Text beside a swatch keeps the text colours. */
+/* Everything beyond the five: the muted text colour
+   and a dash, never a sixth hue. */
+.chart-color-other {
+    color: var(--text-muted);
+}
+
+.chart-series.chart-color-other {
+    stroke-dasharray: 4 3;
+}
+
+.chart-color-1 {
+    color: var(--chart-1);
+}
+
+.chart-color-2 {
+    color: var(--chart-2);
+}
+
+.chart-color-3 {
+    color: var(--chart-3);
+}
+
+.chart-color-4 {
+    color: var(--chart-4);
+}
+
+.chart-color-5 {
+    color: var(--chart-5);
+}
+
+.chart-series {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.chart-series-dot {
+    fill: var(--surface);
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.chart-series-active {
+    fill: currentColor;
+    stroke: var(--surface);
+    stroke-width: 2;
+}
+
+.chart-swatch {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.chart-legend,
+.chart-single-list,
+.chart-tooltip-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.chart-single-list {
+    display: grid;
+    gap: var(--s2);
+}
+
+.chart-tooltip-rows {
+    display: grid;
+    gap: 2px;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.chart-legend li,
+.chart-single-list li,
+.chart-tooltip-rows li {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.chart-tooltip-rows .chart-tooltip-value {
+    margin-left: auto;
+    padding-left: var(--s3);
+}
+
+/* The report table: a bar behind each name for its size, drawn in the
+   accent's soft tint so the name and figures stay legible over it. */
+.report-table {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+}
+
+.report-table .dc-table-wrap {
+    width: 100%;
+}
+
+.report-name {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 28px;
+}
+
+/* A row's name is the text it is; the link is said by its hover. */
+.report-name a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.report-name a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+/* The share, with a short bar beside it for its size against the largest
+   row. */
+/* A grid, so every row's bar starts at the same place whatever the width
+   of its percentage. */
+.report-share {
+    display: inline-grid;
+    grid-template-columns: auto 3.2em;
+    align-items: center;
+    gap: var(--s3);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-share-track {
+    display: block;
+    flex: none;
+    width: 80px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+}
+
+.report-bar {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+@media (max-width: 640px) {
+    .report-share-track {
+        width: 48px;
+    }
+}
+
+.report-change {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.report-change[data-direction="up"] {
+    color: var(--up);
+}
+
+/* "See all …" after a list: quiet text with an arrow, not a button. */
+.bar-list-more {
+    margin: 0;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+}
+
+.bar-list-more a {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.bar-list-more a::after {
+    content: " →" / "";
+}
+
+.bar-list-more a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+/* A bucket still filling, or cut by the range: the line runs dashed into it
+   and its dot is dashed too, so a smaller figure is not read as a fall. */
+.chart-partial {
+    stroke-dasharray: 4 4;
+}
+
+.chart-partial-dot {
+    stroke-dasharray: 2 2;
+}
+
+/* A legend entry is a button that hides or shows its line. */
+.chart-legend-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 28px;
+    padding: 2px var(--s1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* A hidden line's entry stays readable but reads as off: a hollow swatch and
+   struck text, not colour alone. */
+.chart-legend-button:not([data-selected]) {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.chart-legend-button:not([data-selected]) .chart-swatch {
+    background: none;
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.chart-legend-button[data-disabled] {
+    cursor: default;
+}
+
+.chart-legend-button[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Journey flows: steps and bands in the accent,
+   Other hatched and Drop-off in the neutral; a selected or pointed-at path
+   stays solid while the rest fades. Text keeps the text colours. */
+.flow {
+    position: relative;
+}
+
+.flow svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.flow-band {
+    fill: none;
+    stroke: var(--accent);
+    stroke-opacity: 0.22;
+}
+
+.flow-band[data-other] {
+    stroke: var(--chart-other);
+}
+
+.flow-band[data-lit] {
+    stroke-opacity: 0.55;
+}
+
+.flow [data-faded] {
+    opacity: 0.25;
+}
+
+.flow-step {
+    fill: var(--accent);
+}
+
+.flow-other {
+    fill: var(--chart-other);
+}
+
+.flow-drop {
+    fill: var(--chart-other);
+    opacity: 0.6;
+}
+
+.flow-hatch-ground {
+    fill: var(--surface);
+}
+
+.flow-hatch-line {
+    stroke: var(--chart-other);
+    stroke-width: 2;
+    /* Soft enough that a name and share written over it stay legible. */
+    stroke-opacity: 0.45;
+}
+
+/* A label card in Bars, and a whole step in Cards: the surface, edged. */
+.flow-label,
+.flow-card.flow-step,
+.flow-card.flow-drop {
+    fill: var(--surface);
+    stroke: var(--border);
+}
+
+.flow-card.flow-drop {
+    opacity: 1;
+}
+
+.flow-card.flow-hatched,
+.flow-bar.flow-hatched {
+    stroke: var(--border);
+}
+
+.flow-card[data-chosen],
+.flow-bar[data-chosen] {
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.flow-name {
+    fill: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.flow-share {
+    fill: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+.flow a:focus {
+    outline: none;
+}
+
+/* The focus ring takes the whole step, label card included: a small step's
+   bar alone is too thin to show it. */
+.flow a:focus-visible .flow-bar,
+.flow a:focus-visible .flow-card,
+.flow a:focus-visible .flow-label {
+    stroke: var(--focus);
+    stroke-width: 3;
+}
+
+/* Step headers: placed over their own columns from the layout, so a header
+   names the column under it at any width and depth. */
+.flow-headers {
+    margin-bottom: var(--s2);
+}
+
+.flow-headers ol {
+    display: flex;
+    gap: var(--s1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.flow-headers[data-placed] ol {
+    display: block;
+    position: relative;
+    height: 32px;
+}
+
+.flow-headers[data-placed] li {
+    position: absolute;
+    top: 0;
+    height: 32px;
+}
+
+.flow-header-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flow-header-controls {
+    display: inline-flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.flow-headers li {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    min-width: 0;
+    padding: 6px 14px 6px 10px;
+    background: var(--surface-raised);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+
+/* Both at least 24 pixels, WCAG 2.2's minimum target. */
+.flow-add,
+.flow-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 28px;
+    min-height: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--accent-soft-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.flow-add,
+.flow-remove {
+    min-width: 24px;
+    min-height: 24px;
+    background: var(--surface);
+}
+
+.flow-remove {
+    border: 0;
+}
+
+/* The columns stop being legible on a phone: the same steps as lists. */
+.journey-lists {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .flow,
+    .flow-headers {
+        display: none;
+    }
+
+    .journey-lists {
+        display: block;
+    }
+}
+
+/* Each step a list of plain rows: the page or event on the left, its count
+   and share on the right, never broken across lines (mobile design rules). */
+.journey-lists h3 {
+    margin: var(--s4) 0 var(--s1);
+    font-size: 15px;
+}
+
+.journey-lists ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.journey-lists li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s3);
+    min-height: 40px;
+    padding-block: var(--s2);
+    border-bottom: 1px solid var(--border);
+}
+
+.journey-lists li > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.journey-lists li > .muted {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A chart's own choices in its title bar, before the Table switch. */
+.chart-actions {
+    margin-left: auto;
+}
+
+/* Journeys' tools above the flow: rows per step, Hide events, and a chip for
+   each hidden step that shows it again. They meet at their bottoms, where
+   the select's box is; its label sits above it. */
+.journey-tools {
+    align-items: flex-end;
+    gap: var(--s3);
+}
+
+/* One line: the select and Apply, beside Hide events. */
+.journey-tools form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s2);
+}
+
+.journey-tools form > * + * {
+    margin-top: 0;
+}
+
+.journey-tools select {
+    width: auto;
+    min-width: 80px;
+}
+
+.journey-tools label {
+    margin: 0;
+}
+
+.journey-hide {
+    position: relative;
+}
+
+.journey-hide > summary {
+    display: inline-flex;
+    align-items: center;
+    /* As tall as Apply and the select beside it. */
+    min-height: var(--dc-control-height-md);
+    padding: 0 var(--s3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.journey-hide > div {
+    position: absolute;
+    top: calc(100% + var(--s1));
+    left: 0;
+    z-index: 20;
+    min-width: 220px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: var(--s1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.journey-hide ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.journey-hide a {
+    display: block;
+    padding: var(--s2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.journey-hide a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    min-height: 32px;
+    padding: 0 var(--s3);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+/* Imported history: the days another tool counted, shaded
+   behind the line in the raised surface with a muted hatch, so they never read
+   as the project's own counting, and labelled with where they came from. The
+   label is HTML at the band's top, clipped to the band's width. */
+.chart-imported {
+    fill: var(--surface-raised);
+    stroke: var(--border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.chart-imported-label {
+    position: absolute;
+    top: 0.25rem;
+    overflow: hidden;
+    padding-inline: 0.375rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.chart-tooltip-imported {
+    margin: 0.125rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}

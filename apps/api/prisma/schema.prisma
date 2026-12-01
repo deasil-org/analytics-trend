@@ -1,0 +1,803 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                    String          @id @default(cuid())
+  name                  String
+  // An IANA name such as America/Toronto. Times on screen are shown in it;
+  // report days stay UTC.
+  timeZone              String          @default("UTC")
+  // The plan: "trial" | "starter" | "growth" | "pro"
+  // | "scale". Every account starts on the trial.
+  plan                  String          @default("trial")
+  // When the free trial ends. Null while it lasts until billing starts; the
+  // billing project sets it for accounts created after.
+  trialEndsAt           DateTime?
+  // The first day of the UTC month in which the hourly usage check found the
+  // account over its plan's events, and in which it paused collection. Any other month means neither; a plan change clears both.
+  overLimitFor          DateTime?
+  pausedFor             DateTime?
+  planChanges           PlanChange[]
+  usageNotices          UsageNotice[]
+  // The subscription, written only by the provider's
+  // webhooks: "none" | "active" | "past_due" | "ended". The interval is
+  // "month" | "year"; the currency "usd" | "cad" | "eur".
+  billingStatus         String          @default("none")
+  billingInterval       String?
+  billingCurrency       String?
+  billingCustomerId     String?         @unique
+  billingSubscriptionId String?
+  renewsAt              DateTime?
+  // When its trial or subscription ended with no plan: day 0 of the lifecycle.
+  // Cleared by choosing a plan.
+  lapsedAt              DateTime?
+  // When the lifecycle removed its data at day 60. Cleared by choosing a plan.
+  dataRemovedAt         DateTime?
+  // When the collector last refused its events, at most once a minute, and
+  // when the welcome-back email last went out.
+  refusedAt             DateTime?
+  welcomedAt            DateTime?
+  billingNotices        BillingNotice[]
+  memberships           Membership[]
+  invitations           Invitation[]
+  domains               AccountDomain[]
+  projects              Project[]
+  createdAt             DateTime        @default(now())
+}
+
+// Every change of an account's plan. `by` is a plain
+// column holding the operator's email, so the record outlives their login.
+// The billing project adds the source "billing".
+model PlanChange {
+  id        String   @id @default(cuid())
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+  from      String
+  to        String
+  source    String // "operator"
+  by        String?
+  createdAt DateTime @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+// A usage email sent: one row per account, month and level, so a
+// level is announced once a month however many hourly runs see it.
+model UsageNotice {
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+  month     DateTime
+  level     String // "80" | "100" | "paused"
+  sentAt    DateTime @default(now())
+
+  @@id([accountId, month, level])
+}
+
+// The moment billing was switched on: one row, id 1.
+// No row, or a null openedAt, means billing is off.
+model BillingSettings {
+  id       Int       @id @default(1)
+  openedAt DateTime?
+}
+
+// A billing email sent, keyed by what it was about, such as
+// "stopped:2027-03-03", so each goes out once however many hourly runs see it.
+model BillingNotice {
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+  key       String
+  sentAt    DateTime @default(now())
+
+  @@id([accountId, key])
+}
+
+// A provider event already applied, by the provider's own id, so a webhook
+// delivered twice changes nothing the second time.
+model BillingEvent {
+  id         String   @id
+  receivedAt DateTime @default(now())
+}
+
+model User {
+  id                    String               @id @default(cuid())
+  email                 String               @unique
+  passwordHash          String
+  // The language the dashboard and its emails are in for this login: en, fr,
+  // es, pt or de. The language of the page it signed
+  // up on, and changed from Account → General.
+  locale                String               @default("en")
+  // An AnalyticsTrend operator: gates the operator-only surfaces.
+  // Never an account role, and never settable through signup — an operator is
+  // promoted deliberately, from the CLI. It was called isAdmin until accounts
+  // gained an admin role of their own: two things named admin in access checks
+  // is one typo from handing out operator powers.
+  isOperator            Boolean              @default(false)
+  memberships           Membership[]
+  createdAt             DateTime             @default(now())
+  // Set when the password changes. Sessions carry the time they signed in,
+  // and any session older than this is refused: the cookie is encrypted and
+  // stateless, so there is no session table to delete rows from, and this is
+  // what makes a password reset sign out the person who stole the old one.
+  passwordChangedAt     DateTime?
+  // When this login said yes to occasional product news, by an unticked box at signup or the switch in Notifications;
+  // null without consent. Nothing sends to it until marketing email exists.
+  marketingConsentAt    DateTime?
+  passwordResetTokens   PasswordResetToken[]
+  // When this login proved it reads mail at its address: a confirmation link,
+  // an invitation link, or a completed password reset. Inviting people waits
+  // for it.
+  emailConfirmedAt      DateTime?
+  emailConfirmations    EmailConfirmation[]
+  emailLogs             EmailLog[]
+  // The second factor. The authenticator secret, sealed
+  // with TWO_FACTOR_KEY and never stored in the clear; null until set up.
+  totpSecret            String?
+  totpEnabledAt         DateTime?
+  // The last 30-second step a code was accepted for: each step works once.
+  totpLastStep          Int?
+  // Set whenever the factor is set up, moved or reset. Sessions that began
+  // before it are refused, as with passwordChangedAt.
+  secondFactorChangedAt DateTime?
+  // Trusted-browser cookies issued before this are void: set by a password
+  // change, a factor change or "Forget trusted browsers".
+  trustResetAt          DateTime?
+  recoveryCodes         RecoveryCode[]
+  twoFactorResets       TwoFactorReset[]
+}
+
+// A login's place in an account. One login may belong to any number of
+// accounts, with a role in each.
+model Membership {
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  account       Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId     String
+  role          String // "admin" | "write" | "read"
+  createdAt     DateTime      @default(now())
+  // The member's own email choices for this account.
+  // The report is off until they turn it on. The alert's null means the
+  // role's default: on for admin and write, off for read.
+  weeklyReport  Boolean       @default(false)
+  noEventsAlert Boolean?
+  // The traffic-spike alert: null follows the
+  // role, as the no-events alert does.
+  spikeAlert    Boolean?
+  reportSends   ReportSend[]
+  // Whether an Admin allowed this member personal access tokens. An Admin may always have them, whatever this says.
+  tokensAllowed Boolean       @default(false)
+  accessTokens  AccessToken[]
+  oauthCodes    OAuthCode[]
+
+  @@id([userId, accountId])
+  @@index([accountId])
+}
+
+// A personal access token: one member in one account, reaching
+// that account's projects through /mcp alone. Only the secret's SHA-256 is
+// kept, with its last four characters to recognise it by. Goes with the
+// membership, so removing a member, or the account, removes their tokens.
+model AccessToken {
+  id              String              @id @default(cuid())
+  membership      Membership          @relation(fields: [userId, accountId], references: [userId, accountId], onDelete: Cascade)
+  userId          String
+  accountId       String
+  name            String
+  kind            String // "read" | "manage"
+  secretHash      String              @unique
+  last4           String
+  expiresAt       DateTime
+  lastUsedAt      DateTime?
+  createdAt       DateTime            @default(now())
+  // "pasted" is a token a member made on the page; "oauth" is a connection an
+  // AI assistant made by signing in, whose access secret rotates hourly.
+  source          String              @default("pasted")
+  clientId        String?
+  clientName      String?
+  redirectHost    String?
+  accessExpiresAt DateTime?
+  refreshTokens   OAuthRefreshToken[]
+  usedCodes       OAuthUsedCode[]
+
+  @@index([accountId])
+}
+
+// An AI assistant that registered itself (dynamic client registration).
+model OAuthClient {
+  id           String   @id @default(cuid())
+  name         String
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+}
+
+// A one-use authorization code, kept as a hash, valid for 60 seconds. One
+// never exchanged is deleted by the next approval or exchange after it
+// expires, and with the membership it was issued in. Exchanging it deletes it
+// and leaves an OAuthUsedCode in its place.
+model OAuthCode {
+  id            String     @id @default(cuid())
+  codeHash      String     @unique
+  membership    Membership @relation(fields: [userId, accountId], references: [userId, accountId], onDelete: Cascade)
+  userId        String
+  accountId     String
+  clientId      String
+  clientName    String
+  redirectUri   String
+  codeChallenge String
+  kind          String
+  expiry        String
+  expiresAt     DateTime
+  createdAt     DateTime   @default(now())
+}
+
+// A code already exchanged: its hash, the connection it made, if it made one,
+// and when, and nothing else. A second use ends that connection (RFC 6749
+// §4.1.2). Kept until a few minutes past the code's own expiry, then deleted
+// by the next approval or exchange, as codes are.
+model OAuthUsedCode {
+  codeHash      String       @id
+  accessToken   AccessToken? @relation(fields: [accessTokenId], references: [id], onDelete: SetNull)
+  accessTokenId String?
+  usedAt        DateTime
+  expiresAt     DateTime
+
+  @@index([accessTokenId])
+}
+
+// A connection's refresh secret, kept as a hash; rotated on every use.
+model OAuthRefreshToken {
+  id            String      @id @default(cuid())
+  accessToken   AccessToken @relation(fields: [accessTokenId], references: [id], onDelete: Cascade)
+  accessTokenId String
+  secretHash    String      @unique
+  usedAt        DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([accessTokenId])
+}
+
+// An admin's invitation for one address to join with one role. The link
+// carries a token; only its hash is stored, as for password resets. At most
+// one invitation per address is open in an account: creating one revokes the
+// last under the account's row lock (accounts/invitations.ts), rather than a
+// partial unique index Prisma could only express behind a preview feature.
+model Invitation {
+  id             String    @id @default(cuid())
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId      String
+  email          String // lowercased
+  role           String
+  tokenHash      String    @unique
+  // A plain column, not a relation: the inviter may leave or be deleted, and
+  // the invitation should still say who sent it until it closes.
+  invitedBy      String?
+  invitedByEmail String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  // When a provider took the email for this link. The service-wide daily cap
+  // counts these, not links made, so links made without an email cannot use
+  // up every other account's invitations (review I3).
+  emailedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([accountId])
+  // The service-wide cap counts a day of these across every account.
+  @@index([emailedAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  // SHA-256 of the token in the emailed link, never the token itself. A copy
+  // of this table is then a list of hashes nobody can turn back into working
+  // reset links. Plain SHA-256 rather than bcrypt is enough: the token is 32
+  // random bytes, so there is nothing to brute-force.
+  tokenHash String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  // Rate limiting counts a user's recent requests.
+  @@index([userId, createdAt])
+}
+
+// One-time codes for a lost authenticator: about 40 random
+// bits each, so SHA-256 is enough, as with the other one-time tokens.
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, codeHash])
+}
+
+// Every reset of a second factor, and the record of it: kind is self (the 7-day reset by email), admin or operator. A self
+// reset waits from confirmedAt until dueAt; the others are done at once.
+model TwoFactorReset {
+  id            String    @id @default(cuid())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  kind          String
+  // The Admin or operator who reset it. Not a relation: the record outlives them.
+  byUserId      String?
+  // SHA-256 of the token in the emailed link, for a self reset.
+  tokenHash     String?   @unique
+  linkExpiresAt DateTime?
+  confirmedAt   DateTime?
+  dueAt         DateTime?
+  cancelledAt   DateTime?
+  doneAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model InviteCode {
+  code      String    @id
+  // The User.id that redeemed this code, not a relation: an invite outlives
+  // the account it created, so keeping it a plain column means deleting an
+  // account never erases the record of which code was spent.
+  usedBy    String?
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String // "extension" | "web"
+  writeKey  String   @unique // public; safe to ship inside client code
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+  createdAt DateTime @default(now())
+
+  // Who may send events. Empty accepts anyone, as
+  // before. Web: hostnames or *.wildcards. Extension: Chrome and Edge IDs.
+  allowedOrigins        String[]         @default([])
+  // Firefox and Safari give an extension a new address on every install, so
+  // they cannot be listed; this lets them all in, or none.
+  allowAnyFirefoxSafari Boolean          @default(true)
+  // When the collector last stored events for it, by the server's clock, so a
+  // device whose clock is wrong cannot hide a silence.
+  // Written at most once a minute.
+  lastReceivedAt        DateTime?
+  // The UTC day its last traffic-spike alert went out: at most one a day.
+  spikeAlertedOn        DateTime?
+  // A project of made-up data for the public demo. Set
+  // only by the server's demo setup command; the demo routes read nothing else.
+  isDemo                Boolean          @default(false)
+  // The last whole hour the demo generator has written, so a missed hour is
+  // filled on the next run.
+  demoFilledUntil       DateTime?
+  // When the first batch carrying an appVersion arrived.
+  // A website shows Versions only once this is set; never moved after.
+  versionsSeenAt        DateTime?
+  // The first day visits were counted for this project: set
+  // by the backfill for a project older than the raw events it could read,
+  // null for one created after, whose visits are counted from its start.
+  visitsFrom            DateTime?
+  silences              ProjectSilence[]
+
+  events  Event[]
+  origins ProjectOrigin[]
+  goals   Goal[]
+  funnels Funnel[]
+  imports HistoryImport[]
+}
+
+model Event {
+  // BigInt autoincrement rather than cuid: this is the one high-volume
+  // table, and an 8-byte sequential key beats a 25-character random string
+  // on both storage and index locality. Nothing outside the database ever
+  // references an event by id.
+  id            BigInt   @id @default(autoincrement())
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId     String
+  name          String
+  anonymousId   String
+  ts            DateTime
+  props         Json?
+  client        String // "extension" | "web"
+  clientVersion String
+  appVersion    String?
+  country       String? // resolved from IP, which is then discarded
+  // The SDK's own id for the event, sent unchanged on every delivery attempt.
+  // Null for events from SDKs older than 0.1.2, which never sent one.
+  eventId       String?
+  createdAt     DateTime @default(now())
+
+  // Delivery is at-least-once: a page that unloads before the collector
+  // answers resends its queue. This is what makes the repeat a no-op. Postgres
+  // treats NULLs as distinct, so events without an id are never collapsed.
+  @@unique([projectId, eventId])
+  @@index([projectId, ts])
+  @@index([projectId, name, ts])
+  // The hourly rollup groups this table by ts alone and prunes by ts alone,
+  // and every other index here leads with projectId — which those two
+  // statements never constrain. Without this index the group-by degrades to a
+  // parallel sequential scan of the whole table and the prune to a full scan
+  // of the (projectId, ts) index: two passes over the highest-volume table,
+  // every hour, forever. A leading-ts index turns both into range scans.
+  @@index([ts])
+}
+
+model UserDay {
+  projectId    String
+  anonymousId  String
+  day          DateTime // date only, UTC
+  firstSeen    Boolean   @default(false)
+  // Visitor-scoped dimensions, written at ingest with first-known-wins
+  // semantics. They live here rather than on Event because this table is
+  // never pruned, so COUNT(DISTINCT anonymousId) filtered by one of them is
+  // exact over any range and for all history - no rollup, and no summing of
+  // distinct counts, which does not work anyway.
+  //
+  // country is a move rather than an addition: reading it from Event meant
+  // the country report silently stopped at the 90-day prune.
+  source       String?
+  channel      String?
+  campaign     String?
+  // The tagged link's other tags, as it was tagged, moving with the source
+  // like the campaign.
+  medium       String?
+  content      String?
+  term         String?
+  country      String?
+  // A state, province or territory, by name, as the location database gives
+  // it. Written with country as one unit: see collect/ingest.ts. Nothing
+  // finer is stored — privacy promise 1.3.
+  region       String?
+  // Families only, read from the User-Agent at ingest, which is then
+  // discarded: see collect/device.ts. First known wins, like country. No
+  // index of their own: the Devices panel filters on (projectId, day).
+  browser      String?
+  os           String?
+  device       String?
+  // The browser's primary language, from Accept-Language, which is then
+  // discarded: see collect/language.ts. First known wins, like browser. No
+  // index of its own, as for browser: the report filters on (projectId, day).
+  language     String?
+  // The app's version on this day: the one carried by the day's latest event
+  // that had one, stored as sent. appVersionAt is that
+  // event's time, kept only while a batch for the day can still arrive and
+  // cleared by the hourly rollup after 8 days.
+  appVersion   String?
+  appVersionAt DateTime?
+  // The path of the day's first page view, and the referring hostname that
+  // went with the day's source. One of each per
+  // visitor-day, like source: never the pages a visitor saw.
+  entryPath    String?
+  referrer     String?
+
+  @@id([projectId, anonymousId, day])
+  @@index([projectId, day])
+  @@index([projectId, day, source])
+  @@index([projectId, day, channel])
+  @@index([projectId, day, country])
+  @@index([projectId, day, entryPath])
+  @@index([projectId, day, referrer])
+  // Each version's first day, one probe per version (versions/report.ts).
+  @@index([projectId, appVersion, day])
+  // The hourly clear of version times, across every project, reads only the
+  // rows still holding one (analytics/rollup.ts).
+  @@index([appVersionAt])
+}
+
+model DailyEventCount {
+  projectId String
+  day       DateTime
+  name      String
+  count     Int
+
+  @@id([projectId, day, name])
+}
+
+// Each day's events attributed to their visitor-day's channel, source or
+// campaign, for the Sources report. Written by the rollup and never pruned.
+// `visitors` is the distinct visitors that day, which makes it the day's
+// converting visitor-days; it is null on the "(other)" fold row, because
+// distinct counts do not fold. No relation to Project, for the reason
+// purgeProjectRollups gives — which is also why purge.ts deletes it by hand.
+model DailyDimension {
+  projectId String
+  day       DateTime
+  name      String
+  dimension String
+  value     String
+  events    Int
+  visitors  Int?
+
+  @@id([projectId, day, name, dimension, value])
+  @@index([projectId, dimension, name, day])
+}
+
+// Each day's visits, bounces and visible seconds, for the
+// whole site (dimension "all", value "") and per channel, source, campaign,
+// referring site and landing page. Totals only, never an identifier; written
+// by the rollup and never pruned. No relation to Project, for the reason
+// purgeProjectRollups gives.
+model DailyVisit {
+  projectId String
+  day       DateTime
+  dimension String
+  value     String
+  visits    Int
+  bounces   Int
+  seconds   BigInt
+
+  @@id([projectId, day, dimension, value])
+  @@index([projectId, dimension, day])
+}
+
+// A domain an account claims as its own. Once verified, by a DNS record the
+// account publishes or by an operator approving the request, it labels the
+// account's members inside or outside it. It grants nothing else.
+model AccountDomain {
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId      String
+  domain         String
+  status         String // "unverified" | "pending" | "verified" | "rejected"
+  method         String? // "dns" | "approval", once verified
+  // Published in DNS by design, so stored in the clear: it proves control of
+  // the zone, not knowledge of a secret.
+  dnsToken       String
+  lastCheckedAt  DateTime?
+  requestedBy    String? // User.id that asked for approval
+  requestedAt    DateTime?
+  reviewedAt     DateTime?
+  rejectedReason String?
+  verifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@id([accountId, domain])
+  @@index([status])
+  @@index([domain])
+}
+
+// Domains no account may claim: public email providers, where "inside the
+// domain" would mean nothing. Seeded by the migration that
+// created it; operators add more.
+model ProtectedDomain {
+  domain    String   @id
+  createdAt DateTime @default(now())
+}
+
+// A link that confirms a login's email address. Stored only as a hash, like
+// invitation and reset tokens (privacy promise 1.6), and spent on first use.
+model EmailConfirmation {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  // The resend limit counts a login's recent links.
+  @@index([userId, createdAt])
+}
+
+// One row per email the product tried to send.
+// Never the body or the link: the link carries a token, and tokens are kept
+// only as hashes. Kept 90 days, pruned by the rollup job.
+model EmailLog {
+  id         String   @id @default(cuid())
+  to         String
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String?
+  kind       String // "confirmation" | "reset" | "invitation" | "domain-request" | "domain-decision" | "weekly-report" | "no-events" | "events-resumed" | "usage" | "billing"
+  late       Boolean  @default(false)
+  outcome    String // "sent" | "logged" | "failed"
+  error      String?
+  operatorId String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, kind, createdAt])
+  @@index([to, kind, createdAt])
+  @@index([createdAt])
+}
+
+// Where a project's recent events came from, counted per batch. The customer's own site or extension, never the visitor;
+// a hostname only, never a path. Rows unseen for 30 days are pruned.
+model ProjectOrigin {
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+  origin      String
+  accepted    Int      @default(0)
+  refused     Int      @default(0)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@id([projectId, origin])
+  @@index([lastSeenAt])
+}
+
+// One weekly report sent to one member for one account and week, so a restart
+// never sends it twice. Pruned after 90 days.
+model ReportSend {
+  membership Membership @relation(fields: [userId, accountId], references: [userId, accountId], onDelete: Cascade)
+  userId     String
+  accountId  String
+  week       DateTime // the Monday the week starts on, UTC
+  sentAt     DateTime   @default(now())
+
+  @@id([userId, accountId, week])
+  @@index([sentAt])
+}
+
+// A project that stopped receiving events, alerted once, until events arrive
+// again. Pruned 90 days after recovery.
+model ProjectSilence {
+  id          String    @id @default(cuid())
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+  since       DateTime
+  alertedAt   DateTime
+  recoveredAt DateTime?
+
+  @@index([projectId])
+  @@index([recoveredAt])
+}
+
+// A goal: an event, optionally with one property
+// equal to a value, or a page. filledAt stays null until its daily totals have
+// been counted from the raw events still held.
+model Goal {
+  id              String      @id @default(cuid())
+  project         Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId       String
+  name            String
+  kind            String // "event" | "page"
+  eventName       String?
+  propertyKey     String?
+  propertyValue   String?
+  path            String? // may end in "*"
+  // Revenue: the property holding the amount,
+  // and the one currency it is in. Both or neither, on an event goal only.
+  revenueKey      String?
+  revenueCurrency String?
+  filledAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  daily           DailyGoal[]
+
+  @@unique([projectId, name])
+}
+
+// A goal's daily totals (§2.1): completions and converting visitor-days per
+// dimension value. No visitor identifier.
+model DailyGoal {
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalId      String
+  projectId   String
+  day         DateTime
+  dimension   String // "total" or a breakdown dimension
+  value       String // "" for total
+  completions Int
+  conversions Int
+  // The sum of the revenue property, for a goal with revenue; null without.
+  revenue     Decimal? @db.Decimal(20, 2)
+
+  @@id([goalId, day, dimension, value])
+  @@index([projectId, day])
+}
+
+// A saved funnel (§4.1): 2 to 5 of the project's goals, in order.
+model Funnel {
+  id        String   @id @default(cuid())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  name      String
+  goalIds   String[]
+  window    String // "1h" | "1d" | "7d"
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, name])
+}
+
+// History brought in from another tool: one row per import.
+// Website projects only. status: "connecting" (signed in to Google or
+// Fathom, nothing chosen yet), "queued", "running", "done" or "failed".
+// Its days are firstDay..lastDay in the source's own time zone; reports count
+// only the days before the project's first own day (imports/spans.ts).
+model HistoryImport {
+  id          String           @id @default(cuid())
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+  source      String // "ga4" | "plausible" | "fathom"
+  status      String
+  // What was imported, as the source names it: a GA4 property, a Fathom site.
+  label       String?
+  // The GA4 property id or Fathom site id.
+  externalId  String?
+  // The one site of a GA4 property that saw several.
+  hostname    String?
+  firstDay    DateTime?
+  lastDay     DateTime?
+  // Where a resumable import has got to (imports/job.ts).
+  cursor      Json?
+  progress    Int              @default(0)
+  // An error key, for a failed import.
+  error       String?
+  // Set when the source withheld rows for privacy thresholds (GA4).
+  withheld    Boolean          @default(false)
+  // Set when the source answered a day with all the rows it gives (Fathom: 1,000),
+  // so the smallest values of its busiest days are missing.
+  truncated   Boolean          @default(false)
+  createdById String?
+  createdAt   DateTime         @default(now())
+  startedAt   DateTime?
+  heartbeatAt DateTime?
+  finishedAt  DateTime?
+  days        ImportedDay[]
+  events      ImportedEvent[]
+  credential  ImportCredential?
+
+  @@index([projectId, status])
+}
+
+// An import's daily totals, one dimension at a time, never an identifier.
+// "total" has value "". At most 1,000 values a day and dimension; the rest
+// are folded into "(other)" (imports/store.ts).
+model ImportedDay {
+  import      HistoryImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  importId    String
+  projectId   String
+  day         DateTime
+  dimension   String
+  value       String
+  visitors    Int
+  newVisitors Int?
+  views       Int?
+  visits      Int?
+  bounces     Int?
+  seconds     BigInt?
+
+  @@id([importId, day, dimension, value])
+  @@index([projectId, dimension, day])
+}
+
+// An import's daily event totals.
+model ImportedEvent {
+  import    HistoryImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  importId  String
+  projectId String
+  day       DateTime
+  name      String
+  count     Int
+  visitors  Int?
+
+  @@id([importId, day, name])
+  @@index([projectId, day])
+}
+
+// The Google tokens or Fathom token an import reads with, sealed with the
+// two-factor key, held only while the import needs them (privacy promise 1.6).
+model ImportCredential {
+  import   HistoryImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  importId String        @id
+  sealed   String
+}
+
+// A Webflow site's access while its owner adds AnalyticsTrend through our
+// Webflow app: the token sealed with the two-factor
+// key, deleted as soon as the script is added or removed, or after an hour.
+// Nothing ties it to an AnalyticsTrend login (privacy promise 1.17).
+model WebflowConnection {
+  id        String   @id @default(cuid())
+  sealed    String
+  siteId    String
+  siteName  String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

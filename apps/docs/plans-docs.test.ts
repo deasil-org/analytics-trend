@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { CURRENCIES, formatPrice, PAID_PLANS, pauseAt, priceOf } from "../api/src/plans/plans.ts";
+import type { DocsLocale } from "./.vitepress/i18n/index.ts";
+import { hasHeading, LOCALES, plain, readPage, says, section } from "./docs-pages.ts";
+
+// The docs state the same plans the code enforces,
+// in every language, with numbers and prices as that language writes them.
+const WORDING: Record<
+    DocsLocale,
+    {
+        yearly: string;
+        writeKeys: string;
+        eventsAMonth: string;
+        perSecond: string;
+        daysAfter: string;
+        freeDuringBeta: RegExp;
+    }
+> = {
+    en: {
+        yearly: "yearly",
+        writeKeys: "write keys",
+        eventsAMonth: "Events a month",
+        perSecond: "50 a second",
+        daysAfter: "60 days after",
+        freeDuringBeta: /nothing during the beta|beta is free|trial clock/i,
+    },
+    fr: {
+        yearly: "annuel",
+        writeKeys: "clés d’écriture",
+        eventsAMonth: "Événements par mois",
+        perSecond: "50 par seconde",
+        daysAfter: "60 jours après",
+        freeDuringBeta: /rien pendant la bêta|bêta est gratuite|compteur de l’essai/i,
+    },
+    es: {
+        yearly: "anual",
+        writeKeys: "claves de escritura",
+        eventsAMonth: "Eventos al mes",
+        perSecond: "50 por segundo",
+        daysAfter: "60 días después",
+        freeDuringBeta: /nada durante la beta|beta es gratuita|reloj de la prueba/i,
+    },
+    pt: {
+        yearly: "anual",
+        writeKeys: "chaves de escrita",
+        eventsAMonth: "Eventos por mês",
+        perSecond: "50 por segundo",
+        daysAfter: "60 dias depois",
+        freeDuringBeta: /nada durante a beta|beta é gratuita|relógio do teste/i,
+    },
+    de: {
+        yearly: "jährlich",
+        writeKeys: "Schreibschlüssel",
+        eventsAMonth: "Ereignisse pro Monat",
+        perSecond: "50 pro Sekunde",
+        daysAfter: "60 Tage nach",
+        freeDuringBeta: /nichts während der Beta|Beta ist kostenlos|Testuhr/i,
+    },
+};
+
+describe.each(LOCALES)("in %s", (locale) => {
+    const words = WORDING[locale];
+    const guide = readPage(locale, "guide/plans-and-usage.md");
+    const count = (value: number) =>
+        plain(value.toLocaleString(locale === "en" ? "en-US" : locale));
+    const price = (amount: number, currency: (typeof CURRENCIES)[number]) =>
+        plain(formatPrice(amount, currency, locale));
+    const row = (label: string) =>
+        guide.split("\n").find((line) => line.startsWith(`| ${label} |`)) ?? "";
+
+    describe("the Plans and usage guide", () => {
+        it("lists every plan with its events, its pause point and its price in each currency", () => {
+            for (const plan of PAID_PLANS) {
+                expect(row(plan.name), plan.name).toContain(count(plan.events));
+                expect(row(plan.name), plan.name).toContain(count(pauseAt(plan.id)));
+                for (const currency of CURRENCIES)
+                    expect(row(plan.name), `${plan.name} ${currency}`).toContain(
+                        price(plan.prices[currency], currency),
+                    );
+            }
+        });
+
+        it("covers the trial, the warnings, the pause and the rate limit", () => {
+            for (const id of [
+                "the-free-trial",
+                "what-counts",
+                "warnings",
+                "when-collection-pauses",
+                "the-rate-limit",
+            ]) {
+                expect(hasHeading(guide, id), id).toBe(true);
+            }
+        });
+    });
+
+    describe("yearly prices in the guide", () => {
+        it("list every plan yearly, at ten months, in each currency", () => {
+            for (const plan of PAID_PLANS) {
+                const yearly = row(`${plan.name} ${words.yearly}`);
+                for (const currency of CURRENCIES)
+                    expect(yearly, `${plan.name} ${currency}`).toContain(
+                        price(priceOf(plan.id, "year", currency), currency),
+                    );
+            }
+        });
+    });
+
+    describe("the reference", () => {
+        it("documents the paused filter and the rate limit on the collector page", () => {
+            const api = readPage(locale, "reference/collector-api.md");
+            expect(api).toContain(`"filtered": "paused"`);
+            expect(api).toContain("Retry-After");
+        });
+
+        it("puts the monthly events and the rate limit on the Limits page", () => {
+            const limits = readPage(locale, "reference/limits.md");
+            expect(limits).toMatch(says(words.eventsAMonth));
+            expect(limits).toMatch(says(words.perSecond));
+        });
+    });
+
+    describe("the price words", () => {
+        it("no longer say the product is free during the beta", () => {
+            for (const page of ["guide/what-is-analyticstrend.md", "guide/members-and-roles.md"]) {
+                expect(readPage(locale, page), page).not.toMatch(words.freeDuringBeta);
+            }
+        });
+    });
+
+    // What happens when a trial ends without a plan.
+    describe("the end of a trial", () => {
+        it("is in the guide, day by day", () => {
+            const ending = section(guide, "when-a-trial-ends");
+            for (const day of ["14", "3", "30", "53", "60"])
+                expect(ending).toMatch(new RegExp(`\\b${day}\\b`));
+            expect(ending).toMatch(says(words.writeKeys));
+        });
+
+        it("is on the Limits page and the collector page", () => {
+            expect(readPage(locale, "reference/limits.md")).toMatch(says(words.daysAfter));
+            expect(readPage(locale, "reference/collector-api.md")).toMatch(/\| `402` \|/);
+        });
+    });
+});

@@ -1,0 +1,33 @@
+# Everything here is sent to the Docker daemon on every build. Without this
+# file that includes node_modules and every build output, which is slow and
+# pointless: the images run `pnpm install` themselves.
+node_modules
+**/node_modules
+
+# Build outputs. Each image builds its own; copying a host build in would ship
+# whatever happened to be on a developer's machine.
+dist
+**/dist
+build
+**/build
+.react-router
+**/.react-router
+.vitepress/cache
+**/.vitepress/cache
+.vitepress/dist
+**/.vitepress/dist
+
+# Secrets. These must never reach an image layer.
+.env
+**/.env
+# The deploy key that once read deasil-components, if a host still has one.
+deasil-components.key
+
+# Not needed to build anything.
+.git
+.github
+.worktrees
+.superpowers
+documentation
+**/*.test.ts
+**/*.test.tsx

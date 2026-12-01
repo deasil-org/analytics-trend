@@ -1,0 +1,50 @@
+/* A quiet control that reads as unavailable: muted, no fill, no pointer.
+   base.css draws every button with a border, a fill and 24px of padding. */
+.ui-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 var(--s2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font: 500 13px/1 var(--font-ui);
+    cursor: not-allowed;
+}
+
+.ui-language:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* In the sidebar foot it fills the column, its chevron at the far end. */
+.ui-language[data-placement="sidebar"] {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 var(--s3);
+    border-color: var(--border);
+}
+
+.ui-language[data-placement="sidebar"] .ui-language-chevron {
+    margin-left: auto;
+}
+
+/* On a page every language has, it opens the menu: a working control, not
+   a muted one. */
+.ui-language[data-enabled] {
+    color: var(--text);
+    cursor: pointer;
+}
+
+.ui-language[data-enabled][data-hovered] {
+    border-color: var(--border);
+}
+
+.ui-language-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+}

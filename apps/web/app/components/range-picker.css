@@ -1,0 +1,190 @@
+/* The presets and Custom… as one pill: the library's segmented links, their own
+   outline handed to the wrapper so the calendar's trigger sits inside the
+   same pill, after a divider. */
+.range-picker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.range-picker .dc-segmented {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* On a phone the pill keeps one row and scrolls sideways inside itself,
+   rather than wrapping Custom… onto a line of its own (mobile design,
+   app-02). */
+@media (max-width: 640px) {
+    .range-picker,
+    .range-picker .dc-segmented {
+        flex-wrap: nowrap;
+    }
+
+    .range-picker {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .range-picker-custom {
+        flex: none;
+    }
+}
+
+/* Custom… is the library's plain button, at the pill's end after a divider;
+   it says when a custom range is the one shown. */
+.range-picker-custom {
+    position: relative;
+    margin-inline-start: var(--dc-space-1);
+}
+
+.range-picker-custom::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--dc-space-1) - 1px);
+    inset-block: 6px;
+    inline-size: 1px;
+    background: var(--dc-color-border);
+}
+
+.range-picker-custom[data-active] {
+    background: var(--dc-color-accent-soft);
+    color: var(--dc-color-on-accent-soft);
+}
+
+.range-picker-step[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.range-picker-dialog {
+    padding: var(--s2);
+    outline: none;
+}
+
+.range-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    margin-bottom: var(--s2);
+}
+
+.range-picker-heading {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.range-picker-step {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    outline: none;
+}
+
+.range-picker-step[data-disabled] {
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.range-picker-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+}
+
+.range-picker-grid {
+    width: auto;
+    border-collapse: collapse;
+}
+
+.range-picker-grid th {
+    padding: 0 0 var(--s1);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.range-picker-cell {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+}
+
+.range-picker-cell[data-outside-month] {
+    visibility: hidden;
+}
+
+.range-picker-cell[data-hovered] {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.range-picker-cell[data-selected] {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.range-picker-cell[data-selection-start],
+.range-picker-cell[data-selection-end] {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.range-picker-cell[data-selection-start] {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.range-picker-cell[data-selection-end] {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.range-picker-cell[data-selection-start][data-selection-end] {
+    border-radius: var(--radius-sm);
+}
+
+.range-picker-cell[data-disabled] {
+    color: var(--text-muted);
+    opacity: 0.45;
+    cursor: default;
+}
+
+.range-picker-cell[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+/* The calendar's grids are tables, so they would otherwise take the data
+   tables' full width, row borders and padding from base.css. */
+.range-picker-grid th,
+.range-picker-grid td {
+    border: 0;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.range-picker-grid td {
+    padding: 1px 0;
+}

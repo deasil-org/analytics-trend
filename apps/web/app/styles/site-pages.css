@@ -1,0 +1,661 @@
+/* The site's own pages beyond home and pricing: the four
+   legal documents (site-03), the sign-up and account screens (site-04), the
+   store disclosure helper (site-05) and the 404 and error pages (site-06).
+   Every colour is a token; nothing here is written in a literal. */
+
+/* ---------- shared pieces ---------- */
+
+/* The page container the headers use, for the screens that draw their own. */
+.site-container {
+    width: 100%;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding-inline: var(--s5);
+}
+
+.site-eyebrow {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.site-lede {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 52.7em; /* 72 zeros of Plus Jakarta Sans, in em: see font-fallbacks.css. */
+}
+
+/* The small heading above a side list: "On this page", "Other documents". */
+.site-aside-head {
+    margin: 0 0 var(--s3);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.site-card {
+    display: grid;
+    gap: var(--s3);
+    align-content: start;
+    min-width: 0;
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.site-card-head {
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--border);
+    font-size: 16px;
+    letter-spacing: 0;
+}
+
+/* A notice set apart from the instructions around it, such as the helper's
+   "not legal advice". */
+.site-notice {
+    max-width: none;
+    margin: 0;
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+/* ---------- legal documents (site-03) ---------- */
+
+.legal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: var(--s8);
+    align-items: start;
+}
+
+.legal {
+    max-width: 49.8em; /* 68 zeros of Plus Jakarta Sans, in em: see font-fallbacks.css. */
+    min-width: 0;
+}
+
+.legal-head {
+    display: grid;
+    gap: var(--s2);
+    margin-bottom: var(--s6);
+}
+
+.legal-head h1 {
+    font-size: clamp(32px, 4vw, 40px);
+}
+
+.legal-updated {
+    color: var(--text-muted);
+    font-size: 14.5px;
+}
+
+.legal-body {
+    display: grid;
+    gap: var(--s4);
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+/* The opening paragraph is the document's summary, read before the rest. */
+.legal-body > p:first-child {
+    color: var(--text);
+    font-size: 17px;
+}
+
+.legal-body h2 {
+    margin-top: var(--s5);
+    color: var(--text);
+    font-size: 21px;
+    /* Clear of the window's top edge when a side-list link jumps to it. */
+    scroll-margin-top: var(--s6);
+}
+
+.legal-body ul,
+.legal-body ol {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding-left: var(--s5);
+}
+
+.legal-body li::marker {
+    color: var(--text-muted);
+}
+
+.legal-body strong {
+    color: var(--text);
+}
+
+.legal-aside {
+    position: sticky;
+    top: var(--s6);
+    display: grid;
+    gap: var(--s5);
+}
+
+.legal-aside nav + nav {
+    padding-top: var(--s5);
+    border-top: 1px solid var(--border);
+}
+
+.legal-toc,
+.legal-others {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* base.css gives every nav link 44px; a list this long reads better closer,
+   and each line still clears the 24px target size. */
+.legal-toc a,
+.legal-others a {
+    display: block;
+    min-height: 0;
+    padding: 5px 0 5px var(--s3);
+    border-left: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.legal-toc a:hover,
+.legal-others a:hover {
+    color: var(--text);
+}
+
+.legal-toc a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* On a narrow screen the side list follows the document, unstuck. A
+   container query, so a story drawn at half width shows it too. */
+.legal-frame {
+    container-type: inline-size;
+}
+
+@container (max-width: 900px) {
+    .legal-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s7);
+    }
+
+    .legal-aside {
+        position: static;
+        padding-top: var(--s5);
+        border-top: 1px solid var(--border);
+    }
+
+    /* The sections move up under the title, collapsed; the side list keeps
+     only the other documents, after the text. */
+    .legal-aside nav[aria-labelledby="legal-sections-head"] {
+        display: none;
+    }
+
+    .legal-aside nav + nav {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .legal .legal-toc-compact {
+        display: block;
+    }
+}
+
+/* Shown only where the layout is one column (above). */
+.legal-toc-compact {
+    display: none;
+    margin-block: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+}
+
+.legal-toc-compact summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-inline: var(--s4);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.legal-toc-compact summary::-webkit-details-marker {
+    display: none;
+}
+
+/* A chevron that turns when the list opens, drawn in the text colour. */
+.legal-toc-compact summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.legal-toc-compact[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.legal-toc-compact summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.legal-toc-compact .legal-toc {
+    padding: 0 var(--s4) var(--s3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .legal-toc-compact summary::after {
+        transition: none;
+    }
+}
+
+/* ---------- account screens (site-04) ---------- */
+
+.auth-form {
+    display: grid;
+    gap: var(--s5);
+}
+
+/* The grid gap spaces the form; base.css would add a margin on top of it. */
+.auth-form > * + *,
+.disclosure-form > * + * {
+    margin-top: 0;
+}
+
+/* An answer the component library's FormMessage cannot carry: one with a
+   link in its words, or a warning, which it has no tone for. */
+.auth-message {
+    max-width: none;
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.auth-message[data-tone="danger"] {
+    border-left-color: var(--danger);
+}
+
+.auth-message[data-tone="warning"] {
+    border-left-color: var(--warning);
+}
+
+/* The one thing to do on the screen, across the card. Its height and type
+   are the library's large button. */
+.auth-submit {
+    inline-size: 100%;
+}
+
+/* The invite code is set in monospace, where a mistyped one is visible. */
+.invite-code input {
+    font-family: var(--dc-font-mono);
+}
+
+.auth-after {
+    display: grid;
+    gap: var(--s2);
+    justify-items: center;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.auth-after a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Inside the layout's aside, which is the panel. */
+.auth-reassurance {
+    display: grid;
+    gap: var(--s5);
+}
+
+.auth-claims {
+    display: grid;
+    gap: var(--s5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.auth-claims li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s4);
+}
+
+.auth-claims strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.auth-claim-text {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.auth-claim-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+}
+
+.auth-trial {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    max-width: none;
+    margin-top: var(--s1);
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.auth-trial-icon {
+    flex: none;
+    display: inline-flex;
+    margin-top: 1px;
+    color: var(--accent);
+}
+
+/* ---------- store disclosure helper (site-05) ---------- */
+
+.disclosure {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--s7);
+}
+
+.disclosure-head {
+    display: grid;
+    gap: var(--s3);
+}
+
+.disclosure-head h1 {
+    font-size: clamp(30px, 4vw, 40px);
+}
+
+.disclosure-head .site-notice {
+    margin-top: var(--s3);
+}
+
+.disclosure-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--s6);
+    align-items: start;
+}
+
+.disclosure-form {
+    display: grid;
+    gap: var(--s5);
+    min-width: 0;
+}
+
+.disclosure-form fieldset {
+    display: grid;
+    gap: var(--s3);
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.disclosure-form legend {
+    margin-bottom: var(--s3);
+    padding: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.disclosure-card {
+    display: grid;
+    gap: var(--s2);
+    min-width: 0;
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.disclosure-card[data-on] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.disclosure-card .dc-checkbox {
+    align-items: flex-start;
+    font-weight: 600;
+}
+
+/* The kind's Firefox choice, under it, behind a short rule. */
+.disclosure-sub {
+    margin-left: calc(18px + var(--s3));
+    padding-left: var(--s4);
+    border-left: 1px solid var(--border);
+}
+
+.disclosure-sub .dc-checkbox {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.disclosure-sub-note {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.disclosure-answers {
+    display: grid;
+    gap: var(--s5);
+    min-width: 0;
+}
+
+.disclosure-answer h3 {
+    margin-top: var(--s2);
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.disclosure-answer > p,
+.disclosure-answer > ul {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.disclosure-answer > ul {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding-left: var(--s5);
+}
+
+.disclosure-answer strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Each box to tick, as a row of its own with the store's word beside it. */
+.disclosure-answer > ul.disclosure-boxes {
+    gap: var(--s2);
+    padding: 0;
+    list-style: none;
+}
+
+.disclosure-boxes li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.disclosure-share {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+}
+
+.disclosure-share h2 {
+    font-size: 16px;
+    letter-spacing: 0;
+}
+
+.disclosure-share p {
+    color: var(--text-muted);
+    font-size: 14.5px;
+}
+
+.disclosure-wide {
+    display: grid;
+    gap: var(--s4);
+    min-width: 0;
+}
+
+.disclosure-wide h2 {
+    font-size: 22px;
+}
+
+@container (max-width: 960px) {
+    .disclosure-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- 404 and error pages (site-06) ---------- */
+
+.site-error {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: var(--s8) 0 var(--s9);
+    text-align: center;
+    isolation: isolate;
+}
+
+/* Three soft circles behind the code and the line, in the accent's soft
+   tint, drawn as gradients on one element so they cost no markup. */
+.site-error-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at calc(50% + 160px) 170px,
+            var(--accent-soft) 72px,
+            transparent 73px
+        ),
+        radial-gradient(circle at calc(50% + 0px) 300px, var(--accent-soft) 54px, transparent 55px),
+        radial-gradient(
+            circle at calc(50% - 120px) 390px,
+            var(--accent-soft) 40px,
+            transparent 41px
+        );
+    opacity: 0.85;
+}
+
+.site-error-code {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(88px, 14vw, 132px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+}
+
+.site-error-title {
+    margin-top: var(--s4);
+    font-size: clamp(30px, 4vw, 40px);
+}
+
+.site-error-divider {
+    width: 48px;
+    height: 3px;
+    margin: var(--s5) auto;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.site-error-line {
+    max-width: 30em;
+    margin: 0 auto;
+    color: var(--text-muted);
+    font-size: 19px;
+    font-style: italic;
+    line-height: 1.55;
+}
+
+.site-error-home {
+    margin-top: var(--s6);
+    min-height: 44px;
+    padding-inline: var(--s5);
+    font-size: 15px;
+}
+
+@media (max-width: 520px) {
+    .site-error-art {
+        display: none;
+    }
+}
+
+/* German titles are often one long compound ("Auftragsverarbeitungsvertrag"),
+   wider than a phone at a title's size. Hyphenated as the page's language
+   hyphenates (it is set on <html>), and broken anywhere as a last resort,
+   rather than pushing the page sideways. */
+.legal-head h1,
+.legal-body h2 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}

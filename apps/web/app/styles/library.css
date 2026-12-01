@@ -1,0 +1,16 @@
+/* Where our styles and deasil-components' meet. The library's are in cascade
+   layers and ours are not, so anything here outranks the library whatever its
+   specificity; base.css keeps our element rules off what the library draws
+   (styles/legacy-containment.ts). Loaded after base.css, by root.tsx. */
+
+/* The sign-in screens' one button spans the card. The library keeps a button
+   put straight in a form at its own width. */
+.dc-form > .auth-submit {
+    justify-self: stretch;
+}
+
+/* What acts on a whole report table (its download) sits at the table's end,
+   where every report here has had it. */
+main.workspace .dc-report-toolbar {
+    justify-self: end;
+}

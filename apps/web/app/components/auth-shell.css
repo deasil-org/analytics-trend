@@ -1,0 +1,61 @@
+/* The sign-in frame's own parts, inside the component library's AuthLayout
+   (auth-shell.tsx): the bar across the top and the footer's line. */
+
+/* The logo, then the theme, the language and the one other way in. One row
+   on a phone too (mobile design, site-04), closer together, rather than the
+   controls dropping to a second line. */
+.auth-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dc-space-2) var(--dc-space-4);
+    min-block-size: 40px;
+}
+
+.auth-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--dc-space-3);
+}
+
+.auth-header-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--dc-space-2);
+    font-weight: var(--dc-font-weight-medium);
+    white-space: nowrap;
+}
+
+.auth-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dc-space-3);
+}
+
+.auth-foot p {
+    margin: 0;
+}
+
+.auth-foot ul {
+    display: flex;
+    gap: var(--dc-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 520px) {
+    .auth-header-actions {
+        gap: var(--dc-space-1);
+    }
+
+    /* The language gives way to the link on a phone, as it always has here:
+     the row holds the logo and three controls no wider. The footer of the
+     site's other pages still offers it. */
+    .auth-header-actions .ui-language {
+        display: none;
+    }
+}

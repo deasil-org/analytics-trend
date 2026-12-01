@@ -1,0 +1,18 @@
+packages:
+  - "apps/*"
+# pnpm 11 blocks dependency postinstall/build scripts until approved. These
+# are first-party tooling our build genuinely needs.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  # A web-ext dependency whose install script only polyfills child_process for
+  # Node versions older than this repo supports. Denied explicitly, so the
+  # install neither runs it nor stops to ask.
+  spawn-sync: false
+
+# The SDK packages are published from the public integrations repository and
+# installed from npm. Our own releases need not wait out pnpm's minimum release
+# age before the collector and the sites can use them.
+minimumReleaseAgeExclude:
+  - "@analyticstrend/*"

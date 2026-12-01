@@ -1,0 +1,62 @@
+/* The operator's pages (operator-page.tsx): one column of header, answer and
+   content, spaced with the component library's tokens. */
+.operator-page {
+    display: grid;
+    gap: var(--dc-space-5);
+    min-inline-size: 0;
+}
+
+/* A part of an operator's page under its own heading. */
+.operator-section {
+    display: grid;
+    justify-items: start;
+    gap: var(--dc-space-3);
+}
+
+/* A filter's fields and its button on one line while they fit. */
+.operator-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--dc-space-3) var(--dc-space-4);
+}
+
+/* Paging links, newer then older. */
+.operator-paging {
+    display: flex;
+    gap: var(--dc-space-3);
+}
+
+/* A login's facts, a term above its value. */
+.operator-facts {
+    display: grid;
+    gap: var(--dc-space-3);
+    margin: 0;
+}
+
+.operator-facts dt {
+    font-weight: var(--dc-font-weight-semibold);
+}
+
+.operator-facts dd {
+    margin: 0;
+}
+
+/* An account's projects, one to a line inside its cell. */
+.operator-projects {
+    display: grid;
+    gap: var(--dc-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A question before a change that rejects what accounts have claimed. */
+.operator-question {
+    display: grid;
+    gap: var(--dc-space-3);
+    padding: var(--dc-space-4);
+    border-inline-start: var(--dc-space-1) solid var(--dc-color-warning);
+    background: var(--dc-color-surface-raised);
+    border-radius: var(--dc-radius-panel);
+}
