@@ -49,6 +49,8 @@ export default {
     deleteAccountsFirst: "Delete these accounts first: you are their only admin",
     noSuchMember: "No such member",
     resetOwnOnGeneral: "Reset your own on Account → General",
+    memberOfOtherAccounts:
+        "This person also belongs to an account you don't administer. They can reset their authenticator themselves from the sign-in page.",
     nameRequired: "Name is required, up to {max} characters",
     inviteCodeRequired: "An invite code is required while AnalyticsTrend is in beta",
     chooseTimeZone: "Choose a time zone from the list",

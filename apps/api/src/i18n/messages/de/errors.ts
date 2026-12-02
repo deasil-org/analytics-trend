@@ -48,6 +48,8 @@ export default {
     deleteAccountsFirst: "Löschen Sie zuerst diese Konten: Sie sind ihr einziger Admin",
     noSuchMember: "Mitglied nicht gefunden",
     resetOwnOnGeneral: "Setzen Sie Ihre eigene unter Konto → Allgemein zurück",
+    memberOfOtherAccounts:
+        "Diese Person gehört auch zu einem Konto, das Sie nicht verwalten. Sie kann ihren Authenticator selbst über die Anmeldeseite zurücksetzen.",
     nameRequired: "Ein Name ist erforderlich, bis zu {max} Zeichen",
     inviteCodeRequired:
         "Solange AnalyticsTrend in der Beta ist, ist ein Einladungscode erforderlich",

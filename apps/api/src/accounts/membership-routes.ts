@@ -59,6 +59,20 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                 reply.code(404).send({ error: t(requestLocale(request), "noSuchMember") });
                 return null;
             }
+            // The second factor is the login's, not this account's: removing it,
+            // or cancelling a reset the member asked for, reaches every account
+            // they belong to. So the caller must be an Admin of each of those too.
+            const beyond = await prisma.membership.count({
+                where: {
+                    userId: request.params.userId,
+                    accountId: { not: access.account.id },
+                    account: { memberships: { none: { userId: callerId, role: "admin" } } },
+                },
+            });
+            if (beyond > 0) {
+                reply.code(409).send({ error: t(requestLocale(request), "memberOfOtherAccounts") });
+                return null;
+            }
             return {
                 callerId,
                 account: access.account,
