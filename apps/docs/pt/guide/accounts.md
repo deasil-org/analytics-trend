@@ -1,6 +1,6 @@
 ---
 description: Criar conta, entrar e como logins, contas e projetos se encaixam no AnalyticsTrend.
-source: 11571fa50acbde58
+source: 4ab41ca2422e5085
 ---
 
 # Sua conta
@@ -59,7 +59,8 @@ Admin das suas contas é avisado e pode cancelar, e você também, entrando com 
 é o que impede alguém que só tem a sua senha e a sua caixa de entrada. Se você também não
 consegue mais acessar seu e-mail, recupere primeiro o seu endereço de e-mail.
 
-Uma sessão dura 24 horas.
+Uma sessão dura 24 horas a partir do login, por mais que seja usada. Depois de 10 senhas erradas
+para um mesmo e-mail, ou 30 de um mesmo endereço, entrar fica bloqueado por 15 minutos.
 
 Se você esquecer a senha, escolha **Esqueceu a senha?** na página de login. O e-mail traz um
 link que funciona uma vez, por uma hora. No máximo três links são enviados para um mesmo

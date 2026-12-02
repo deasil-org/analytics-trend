@@ -89,7 +89,7 @@ up to 64 characters. Never a field, a value or the address the form is sent to. 
 | `400` | The batch itself is malformed: no write key, a bad `client`, no events or more than 100. | No |
 | `401` | Unknown write key: wrong, or rotated. | No |
 | `402` | The account has had no plan for 30 days since its trial or subscription ended. Nothing is stored. See [When a trial ends](/guide/plans-and-usage#when-a-trial-ends). | No |
-| `408`, `429`, `5xx` | Try again later, with the same event ids. A `429` means the project sent more than 50 events a second; its `Retry-After` header says how many seconds to wait. | Yes |
+| `408`, `429`, `5xx` | Try again later, with the same event ids. A `429` means the project sent more than 50 events a second, or one address more than 10; its `Retry-After` header says how many seconds to wait. | Yes |
 
 A `202` is not proof every event was kept. One bad event does not reject the batch:
 

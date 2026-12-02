@@ -1,6 +1,6 @@
 ---
 description: "O que o AnalyticsTrend mede para sites, extensões de navegador e aplicativos, com cada número que o limita: metas, funis, jornadas, por quanto tempo os dados são guardados, planos, membros e tokens."
-source: dbd04e46934a6078
+source: 149bb74918e26cbc
 ---
 
 # Recursos e limites
@@ -74,7 +74,7 @@ personalizados, e todo filtro, e compara o período com o anterior.
 | Recursos | Todo plano tem todos os recursos |
 | Avisos | Os Admins recebem um e-mail em 80% e em 100% do plano |
 | Acima do plano | A coleta continua até 120% e depois pausa até o mês seguinte |
-| Taxa | 50 eventos por segundo por projeto, picos de 500 |
+| Taxa | 50 eventos por segundo por projeto, picos de 500; 10 por segundo de um mesmo endereço |
 | Auto-hospedagem | Grátis e de código aberto sob a AGPL-3.0: hospede sua própria cópia, com todos os recursos e sem limites. Veja [Auto-hospedagem](/pt/guide/self-hosting) |
 
 ## Pessoas e acesso {#people-and-access}

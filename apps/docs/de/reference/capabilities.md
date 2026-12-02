@@ -1,6 +1,6 @@
 ---
 description: "Was AnalyticsTrend für Websites, Browsererweiterungen und Apps misst, mit jeder Zahl, die es begrenzt: Ziele, Funnels, Pfade, wie lange Daten aufbewahrt werden, Tarife, Mitglieder und Tokens."
-source: dbd04e46934a6078
+source: 149bb74918e26cbc
 ---
 
 # Funktionen und Limits
@@ -74,7 +74,7 @@ eigenen Tagen und jeden Filter, und vergleicht den Zeitraum mit dem davor.
 | Funktionen | Jeder Tarif hat jede Funktion |
 | Warnungen | Admins bekommen bei 80 % und 100 % des Tarifs eine E-Mail |
 | Über dem Tarif | Die Erfassung läuft bis 120 % weiter und pausiert dann bis zum nächsten Monat |
-| Rate | 50 Ereignisse pro Sekunde und Projekt, Spitzen von 500 |
+| Rate | 50 Ereignisse pro Sekunde und Projekt, Spitzen von 500; 10 pro Sekunde von einer Adresse |
 | Self-Hosting | Kostenlos und Open Source unter der AGPL-3.0: Betreiben Sie Ihre eigene Instanz, mit jeder Funktion und ohne Limits. Siehe [Self-Hosting](/de/guide/self-hosting) |
 
 ## Menschen und Zugriff {#people-and-access}

@@ -54,7 +54,8 @@ told and can cancel it, and so can you, by signing in with a code. The wait is w
 someone who has only your password and your inbox. If you can no longer get into your email
 either, recover your email address first.
 
-A session lasts 24 hours.
+A session lasts 24 hours from signing in, however much it is used. After 10 wrong passwords for
+one email, or 30 from one address, signing in waits 15 minutes.
 
 If you forget your password, choose **Forgot password** on the sign-in page. The email holds a
 link that works once, for an hour. At most three links are sent to one address in an hour, and

@@ -1,6 +1,6 @@
 ---
 description: Registrarse, iniciar sesión y cómo encajan los inicios de sesión, las cuentas y los proyectos en AnalyticsTrend.
-source: 11571fa50acbde58
+source: 4ab41ca2422e5085
 ---
 
 # Tu cuenta
@@ -61,7 +61,8 @@ ellos puede cancelarlo, y tú también, iniciando sesión con un código. La esp
 a alguien que solo tiene tu contraseña y tu bandeja de entrada. Si tampoco puedes entrar en tu
 correo, recupera primero tu dirección de correo.
 
-Una sesión dura 24 horas.
+Una sesión dura 24 horas desde el inicio de sesión, por mucho que se use. Tras 10 contraseñas
+incorrectas para un mismo correo, o 30 desde una misma dirección, iniciar sesión espera 15 minutos.
 
 Si olvidas tu contraseña, elige **¿Olvidaste tu contraseña?** en la página de inicio de sesión.
 El correo trae un enlace que funciona una vez, durante una hora. Se envían como mucho tres

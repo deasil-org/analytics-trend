@@ -1,5 +1,5 @@
 ---
-source: 43dbc0422515ebca
+source: 3a25aa01b48aa649
 ---
 
 # Tarife und Nutzung
@@ -95,3 +95,7 @@ Jedes Projekt darf 50 Ereignisse pro Sekunde senden, mit Spitzen bis 500. Darüb
 Collector `429` mit einem `Retry-After`-Header, und die SDKs senden die Ereignisse etwas später
 mit denselben IDs erneut, sodass eine kurze Spitze nichts verliert. Ein Projekt auf Scale sendet
 im Schnitt etwa 2 Ereignisse pro Sekunde, also kommt kein Tarif auch nur in die Nähe.
+
+Innerhalb dessen darf eine Adresse einem Projekt 10 Ereignisse pro Sekunde senden, mit Spitzen
+bis 200, damit ein einzelner Absender nicht aufbraucht, was die anderen Besucher der Website
+brauchen. Die Adresse wird nur im Speicher gehalten, solange sie sendet, und nie gespeichert.

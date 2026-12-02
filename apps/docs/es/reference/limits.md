@@ -1,5 +1,5 @@
 ---
-source: 1ba0a716790acdc4
+source: 872ed53ab578e4b0
 ---
 
 # Límites del recolector
@@ -14,6 +14,7 @@ definición, así que la cifra documentada y la cifra aplicada no pueden separar
 | Eventos por lote | 100 | El SDK divide automáticamente las colas más largas |
 | Eventos al mes | Según el plan: de 100.000 a 5.000.000 | Avisos al 80 % y al 100 %; la recopilación se pausa por encima del 120 % hasta el mes siguiente. Consulta [Planes y uso](/es/guide/plans-and-usage) |
 | Eventos por segundo, por proyecto | 50 por segundo, picos de 500 | Respuesta `429` con `Retry-After`; los SDK reintentan |
+| Eventos por segundo, desde una misma dirección a un proyecto | 10 por segundo, picos de 200 | Respuesta `429` con `Retry-After`; los SDK reintentan |
 | Nombres de eventos distintos por proyecto | 200 | Los nombres nuevos por encima del tope se rechazan y se informan |
 | Longitud de la clave de escritura | 64 caracteres | Más larga se rechaza |
 | Longitud del identificador anónimo | 64 caracteres | Más largo se rechaza |
