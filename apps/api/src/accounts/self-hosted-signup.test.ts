@@ -62,6 +62,17 @@ describe("a fresh self-hosted copy", () => {
         expect(await ensureSetupCode(loginExists)).toBe(code);
     });
 
+    // Whoever holds the setup code read it on the server, so the address needs
+    // no email to prove it: a copy with no mail provider yet can still invite.
+    it("counts the operator's address as confirmed", async () => {
+        const code = (await ensureSetupCode(loginExists))!;
+        expect((await signup("confirmed", code)).statusCode).toBe(201);
+        const operator = await prisma.user.findUniqueOrThrow({
+            where: { email: `confirmed${DOMAIN}` },
+        });
+        expect(operator.emailConfirmedAt).not.toBeNull();
+    });
+
     it("the setup code makes exactly one operator", async () => {
         const code = (await ensureSetupCode(loginExists))!;
         const first = await signup("first", code);
