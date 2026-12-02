@@ -45,7 +45,9 @@ describe.each(LOCALES)("the self-hosting guide in %s", (locale) => {
     });
 
     it("links the AGPL, the name-and-logo policy and the self-hosting terms", () => {
-        expect(guide).toContain("https://github.com/deasil-org/analytics-trend/blob/master/LICENSE");
+        expect(guide).toContain(
+            "https://github.com/deasil-org/analytics-trend/blob/master/LICENSE",
+        );
         expect(guide).toContain(
             "https://github.com/deasil-org/analytics-trend/blob/master/TRADEMARKS.md",
         );

@@ -87,6 +87,7 @@ export default {
     readingMinutes: { one: "{count} Min. Lesezeit", other: "{count} Min. Lesezeit" },
 
     docsChip: "Docs",
+    sourceCode: "Quellcode auf GitHub",
     signIn: "Anmelden",
     getStarted: "Loslegen",
     footerOwnedBy: "AnalyticsTrend ist ein Dienst von {deasil}.",

@@ -91,6 +91,7 @@ export default {
     },
 
     docsChip: "Docs",
+    sourceCode: "Code source sur GitHub",
     signIn: "Se connecter",
     getStarted: "Commencer",
     footerOwnedBy: "AnalyticsTrend est un service de {deasil}.",

@@ -90,6 +90,7 @@ export default {
     readingMinutes: { one: "{count} min read", other: "{count} min read" },
 
     docsChip: "Docs",
+    sourceCode: "Source code on GitHub",
     signIn: "Sign in",
     getStarted: "Get started",
     footerOwnedBy: "AnalyticsTrend is a service owned by {deasil}.",
