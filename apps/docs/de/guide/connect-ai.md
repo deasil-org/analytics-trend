@@ -1,6 +1,6 @@
 ---
 description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: per Anmeldung in Claude oder ChatGPT, oder mit einem persönlichen Zugriffstoken für Claude Code, Cursor und VS Code."
-source: de3c56da86bb66ce
+source: ab2093ca56fde31c
 ---
 
 # Einen KI-Assistenten verbinden
@@ -216,3 +216,9 @@ widerrufen. Schaltet ein Admin Zugriffstokens für Sie ab oder verlassen Sie das
 Verbindungen und Tokens dort gelöscht.
 
 Jede Verbindung und jedes Token kann 60 Aufrufe pro Minute machen. Darüber hinaus lautet die Antwort, kurz zu warten.
+
+## Auf Ihrer eigenen Instanz {#own-copy}
+
+Eine [selbst gehostete Instanz](/de/guide/self-hosting) hat ihren eigenen MCP-Server: Verwenden Sie
+die Adresse Ihrer Instanz gefolgt von `/mcp`, etwa `https://analytics.example.org/mcp`, überall
+dort, wo diese Seite `https://analyticstrend.com/mcp` nennt. Alles andere funktioniert genauso.

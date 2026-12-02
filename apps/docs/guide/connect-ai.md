@@ -205,3 +205,9 @@ can revoke anyone's. If an Admin turns access tokens off for you, or you leave t
 connections and tokens there are deleted.
 
 Each connection or token can make 60 calls a minute. More than that is answered with a short wait.
+
+## On your own copy {#own-copy}
+
+A [self-hosted copy](/guide/self-hosting) has its own MCP server: use your copy's address
+followed by `/mcp`, such as `https://analytics.example.org/mcp`, wherever this page says
+`https://analyticstrend.com/mcp`. Everything else works the same.

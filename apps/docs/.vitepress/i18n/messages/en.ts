@@ -29,6 +29,8 @@ export default {
     pagePlans: "Plans and usage",
     pageOrganizations: "Organizations and domains",
     pageImport: "Importing history",
+    groupSelfHosting: "Self-hosting",
+    pageSelfHosting: "Run your own copy",
     pageEvents: "Tracking events",
     pageGoals: "Goals",
     pageFunnels: "Funnels",

@@ -22,6 +22,7 @@ const GUIDES: [DocsKey, [DocsKey, string][]][] = [
             ["pageImport", "/guide/import"],
         ],
     ],
+    ["groupSelfHosting", [["pageSelfHosting", "/guide/self-hosting"]]],
     [
         "groupMeasuring",
         [

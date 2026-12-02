@@ -1,6 +1,6 @@
 ---
 description: Como conectar um assistente de IA ao AnalyticsTrend por MCP, entrando pelo Claude ou pelo ChatGPT, ou com um token de acesso pessoal para Claude Code, Cursor e VS Code.
-source: de3c56da86bb66ce
+source: ab2093ca56fde31c
 ---
 
 # Conectar um assistente de IA
@@ -209,3 +209,9 @@ um ali a qualquer momento; um Admin pode revogar o de qualquer pessoa. Se um Adm
 tokens de acesso para você, ou se você sair da conta, as suas conexões e tokens nela são excluídos.
 
 Cada conexão ou token pode fazer 60 chamadas por minuto. Acima disso, a resposta é uma breve espera.
+
+## Na sua própria cópia {#own-copy}
+
+Uma [cópia auto-hospedada](/pt/guide/self-hosting) tem o próprio servidor MCP: use o endereço da
+sua cópia seguido de `/mcp`, como `https://analytics.example.org/mcp`, onde esta página diz
+`https://analyticstrend.com/mcp`. Todo o resto funciona do mesmo jeito.

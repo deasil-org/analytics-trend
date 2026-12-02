@@ -153,6 +153,6 @@ describe("the guard's own reading", () => {
     it("lists every English page", () => {
         expect(englishPages()).toContain("index.md");
         expect(englishPages()).toContain("guide/goals.md");
-        expect(englishPages()).toHaveLength(34);
+        expect(englishPages()).toHaveLength(35);
     });
 });
