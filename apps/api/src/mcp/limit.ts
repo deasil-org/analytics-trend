@@ -67,6 +67,8 @@ export function createLimiter({
         },
         /** How many keys are held, for the test that they are forgotten. */
         size: () => calls.size,
+        /** The keys held, for the test that a limit keeps nothing it should not. */
+        keys: () => [...calls.keys()],
         /** How many keys the sweeps have looked at, for the test that a take does not walk them all. */
         keysLooked: () => looked,
     };
