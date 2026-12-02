@@ -122,6 +122,43 @@ describe("what the repository tracks", () => {
     });
 });
 
+// Contributors sign a licence grant, not a copyright assignment, by a comment
+// the CLA workflow reads; and the name and logo stay with own-use copies only.
+describe("contributing", () => {
+    it("asks every contributor to sign the CLA", () => {
+        expect(text("CONTRIBUTING.md")).toContain("(CLA.md)");
+        const workflow = text(".github/workflows/cla.yml");
+        expect(workflow).toMatch(/^\s*pull_request_target:/m);
+        expect(workflow).toMatch(/^\s*issue_comment:/m);
+        expect(workflow).toMatch(/uses: contributor-assistant\/github-action@[0-9a-f]{40}\b/);
+        expect(workflow).toContain(
+            "path-to-document: https://github.com/deasil-org/analytics-trend/blob/master/CLA.md",
+        );
+        // pull_request_target runs with the repository's token: it must never
+        // check out or run the pull request's code.
+        expect(workflow).not.toMatch(/actions\/checkout|run:/);
+    });
+
+    it("grants Deasil a licence, not the copyright", () => {
+        const cla = text("CLA.md");
+        expect(cla).toContain("Deasil");
+        expect(cla).toContain("licence");
+        expect(cla).toContain("You keep the copyright");
+        expect(cla.toLowerCase()).not.toMatch(/\bassign/);
+    });
+
+    it("keeps the name for own use, not for others' services", () => {
+        const policy = text("TRADEMARKS.md");
+        for (const heading of [
+            "## Running your own copy",
+            "## Offering it to others",
+            "## Saying where it comes from",
+        ])
+            expect(policy).toContain(heading);
+        expect(policy).toContain("based on AnalyticsTrend");
+    });
+});
+
 describe("the licence", () => {
     it("is the GNU AGPL, version 3, as published", () => {
         const licence = text("LICENSE");
