@@ -2,6 +2,7 @@ import {
     Button,
     FormActions,
     FormMessage,
+    LinkButton,
     Radio,
     RadioGroup,
     Select,
@@ -17,7 +18,7 @@ import "../styles/auth-actions.css";
 import { localeOr, type Locale } from "../i18n/locales.ts";
 import { loadMessages } from "../i18n/messages.server.ts";
 import { pageT } from "../i18n/page-locale.server.ts";
-import { metaT, useT, type MetaArgs } from "../i18n/react.tsx";
+import { createTranslator, metaT, useT, type MetaArgs } from "../i18n/react.tsx";
 
 // The approval page: where a signed-in person decides
 // whether an app may connect, in the login's language. The API says what the
@@ -96,26 +97,41 @@ export async function loader({ request }: { request: Request }) {
         redirect?: string;
         error?: string;
     };
-    // The app's own fault, which it is sent back to fix.
-    if (response.status === 400 && typeof body.redirect === "string") throw redirect(body.redirect);
-
     const locale = await loginLocale(request);
     const messages = loadMessages(locale, ["connect", "account"]);
     const params = pick(url.searchParams);
-    if (response.ok) return { described: body as Described, params, error: null, messages };
+
+    // The app's own fault, which it is sent back to fix: by a link the person
+    // follows, never at once. Anyone may register an app and name its return
+    // address, so an automatic redirect would make this page a link that
+    // starts here and lands on anyone's site.
+    if (response.status === 400 && typeof body.redirect === "string") {
+        const t = createTranslator(locale, messages, "connect");
+        return {
+            described: null,
+            params,
+            error: t("appRequestRefused"),
+            back: body.redirect,
+            messages,
+        };
+    }
+    if (response.ok)
+        return { described: body as Described, params, error: null, back: null, messages };
     if (typeof body.error !== "string")
         throw new Error(`/api/oauth/authorize responded ${response.status} without an error`);
-    return { described: null, params, error: body.error, messages };
+    return { described: null, params, error: body.error, back: null, messages };
 }
 
 export function ConnectView({
     described,
     params,
     error,
+    back = null,
 }: {
     described: Described | null;
     params: Params;
     error: string | null;
+    back?: string | null;
 }) {
     const t = useT("connect");
     const ta = useT("account");
@@ -134,6 +150,13 @@ export function ConnectView({
         return (
             <AuthShell title={t("invalidTitle")}>
                 <FormMessage tone="danger" title={error ?? t("invalidTitle")} />
+                {back ? (
+                    <FormActions>
+                        <LinkButton variant="outlined" href={back}>
+                            {t("backTo", { host: new URL(back).host })}
+                        </LinkButton>
+                    </FormActions>
+                ) : null}
             </AuthShell>
         );
     }
@@ -260,7 +283,14 @@ export async function action({ request }: { request: Request }) {
 }
 
 export default function OAuthAuthorize() {
-    const { described, params, error: failure } = useLoaderData<typeof loader>();
+    const { described, params, error: failure, back } = useLoaderData<typeof loader>();
     const data = useActionData<typeof action>();
-    return <ConnectView described={described} params={params} error={data?.error ?? failure} />;
+    return (
+        <ConnectView
+            described={described}
+            params={params}
+            error={data?.error ?? failure}
+            back={back}
+        />
+    );
 }

@@ -559,6 +559,8 @@
   "connect.accessRead": "18d1429754d9d6bc",
   "connect.account": "8a10a023803d51a1",
   "connect.allow": "4fe21c7d57102cf2",
+  "connect.appRequestRefused": "ecf5d78db9238e74",
+  "connect.backTo": "f5c86a2134599e1d",
   "connect.cancel": "c0774c185060fc13",
   "connect.invalidTitle": "f4126e8c93ad0553",
   "connect.localWarning": "90b1d05e9cce067d",
