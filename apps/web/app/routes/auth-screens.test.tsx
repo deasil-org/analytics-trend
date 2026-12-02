@@ -367,3 +367,55 @@ describe("SignupForm's consent", () => {
         );
     });
 });
+
+// The API limits failed sign-ins per address. This server calls it, so the
+// visitor's address is passed on, read as the signup's is; without it every
+// sign-in would share this server's address, and anyone's 30 wrong passwords
+// would lock everyone out. A refusal for too many attempts says so.
+describe("the login action", () => {
+    const before = process.env.TRUST_PROXY_HOPS;
+    beforeEach(() => {
+        process.env.TRUST_PROXY_HOPS = "1";
+    });
+    afterEach(() => {
+        if (before === undefined) delete process.env.TRUST_PROXY_HOPS;
+        else process.env.TRUST_PROXY_HOPS = before;
+    });
+
+    function login(address: string) {
+        const form = new FormData();
+        form.set("email", "ana@example.com");
+        form.set("password", "a-long-enough-password");
+        return new Request("http://localhost/login", {
+            method: "POST",
+            body: form,
+            headers: { "x-forwarded-for": `203.0.113.250, ${address}` },
+        });
+    }
+
+    it("passes the visitor's address on to the API", async () => {
+        let sent: string | null = null;
+        const api = mockApi((_method, _path, init) => {
+            sent = new Headers(init?.headers).get("x-forwarded-for");
+            return new Response(JSON.stringify({ error: "no" }), { status: 401 });
+        });
+        await loginAction({ request: login("198.51.100.7") });
+        api.restore();
+        expect(sent).toBe("198.51.100.7");
+    });
+
+    it("says when there have been too many attempts, not that the password is wrong", async () => {
+        const api = mockApi(
+            () =>
+                new Response(
+                    JSON.stringify({
+                        error: "Too many attempts to sign in. Try again in 15 minutes.",
+                    }),
+                    { status: 429, headers: { "content-type": "application/json" } },
+                ),
+        );
+        const result = (await loginAction({ request: login("198.51.100.8") })) as { error: string };
+        api.restore();
+        expect(result.error).toBe("Too many attempts to sign in. Try again in 15 minutes.");
+    });
+});

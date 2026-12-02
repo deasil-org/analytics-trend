@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { redirect, useActionData, useSearchParams } from "react-router";
 import type { SiteTracker } from "../lib/analytics.ts";
 import { apiFetch, forwardCookies } from "../lib/api.ts";
+import { clientAddress } from "../lib/client-address.server.ts";
 import { justDoneCookie } from "../lib/just-done.ts";
 import { useTrackEvent } from "../lib/page-views.ts";
 import { privateMeta } from "../lib/seo.ts";
@@ -94,11 +95,27 @@ export function LoginForm({
 export async function action({ request }: { request: Request }) {
     const form = await request.formData();
     const locale = requestLocale(request);
+    // The API limits failed sign-ins per address, and this server is the one
+    // calling it: the visitor's address goes with the request, read as the
+    // signup's is, or every sign-in would share this server's own. The API is
+    // reachable only inside the copy, so it trusts what this server writes.
+    const address = clientAddress(request.headers);
     const response = await apiFetch("/api/login", {
         method: "POST",
-        headers: { "content-type": "application/json", "accept-language": locale },
+        headers: {
+            "content-type": "application/json",
+            "accept-language": locale,
+            ...(address ? { "x-forwarded-for": address } : {}),
+        },
         body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
     });
+
+    // Too many failed attempts: the API's own words, in the page's language.
+    // Saying the password is wrong would send someone with the right one to reset it.
+    if (response.status === 429) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        return { error: body.error ?? requestT(request, "auth")("wrongEmailOrPassword") };
+    }
 
     // The API deliberately answers the same way for an unknown email and a wrong
     // password, and this message must not undo that by being more specific.

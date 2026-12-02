@@ -307,6 +307,12 @@ customers themselves, who sign in to the dashboard, are covered in §2.
 - **Customers signing in.** The dashboard keeps a signed session cookie for a signed-in
   customer, which is strictly necessary. It holds only ids. Customers' email addresses are
   stored because they are logins.
+- **Failed sign-ins.** To stop passwords being guessed, the API counts failed sign-ins for 15
+  minutes, per email and per network address (`apps/api/src/accounts/sign-in-limit.ts`). It
+  holds neither: each is a keyed hash, in memory only, under a key made at start and never
+  written down. The dashboard passes the visitor's address to the API for this alone. Guarded
+  by `sign-in-limit.test.ts` (no email or address among the keys) and
+  `apps/web/app/routes/auth-screens.test.tsx`.
 - **The signup flag.** Signing up, signing in or creating a project sets `at_just` for one minute,
   alongside the session cookie, so the next page can count it. It
   holds only the name of what happened, and the page that reads it removes it. The public
