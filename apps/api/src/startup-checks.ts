@@ -25,7 +25,23 @@ function httpUrl(value: string | undefined): URL | null {
     }
 }
 
+// The keys .env.example ships with are public, so a session sealed with one
+// can be forged by anyone, as anyone. In production a key that is one
+// character repeated (the examples are) stops the start, in both editions.
+// A missing key is refused where it is read (accounts/auth.ts, two-factor/crypto.ts).
+function exampleKeyProblems(env: NodeJS.ProcessEnv): string[] {
+    if (env.NODE_ENV !== "production") return [];
+    return (["SESSION_SECRET", "TWO_FACTOR_KEY"] as const)
+        .filter((name) => /^(.)\1*$/.test(env[name]?.trim() ?? ""))
+        .map(
+            (name) =>
+                `${name} is the example value, which anyone can read. Generate your own with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
+        );
+}
+
 export function startupProblems(env: NodeJS.ProcessEnv): string[] {
+    const keys = exampleKeyProblems(env);
+    if (keys.length > 0) return keys;
     if (isHosted(env)) return [];
 
     const appUrl = httpUrl(env.APP_URL);

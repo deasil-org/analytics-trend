@@ -75,8 +75,9 @@ you to run `pnpm --filter api prisma:generate` once the file exists.
 The environment file is gitignored and holds the local Docker credential and the session
 cookie key. Skipping the copy makes `prisma generate` fail with `Cannot resolve environment
 variable: DATABASE_URL`, and every database-backed test then fails to load rather than to
-assert. Leaving `SESSION_SECRET` at its all-zero placeholder lets the API start but makes
-every session cookie forgeable, so replace it before the API is reachable by anyone else.
+assert. Its `SESSION_SECRET` and `TWO_FACTOR_KEY` are placeholders, fine on your own
+machine; with `NODE_ENV=production` (every Compose file sets it) the API refuses to start
+with them, because anyone who read them could forge a session.
 
 ## Commands
 

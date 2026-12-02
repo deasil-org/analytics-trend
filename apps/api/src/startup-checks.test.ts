@@ -75,3 +75,39 @@ describe("startupProblems", () => {
         ).toEqual([]);
     });
 });
+
+// The example keys in .env.example are public: a session sealed with one can
+// be forged by anyone, as any login, the operator included. In production
+// both editions refuse them, and any key that is one character repeated.
+describe("startupProblems and the example keys", () => {
+    const REAL = {
+        NODE_ENV: "production",
+        SESSION_SECRET: "3f9a1c0e7b2d4a6f8e1c3b5d7f9a0c2e4b6d8f1a3c5e7b9d0f2a4c6e8b1d3f5a",
+        TWO_FACTOR_KEY: "a7c1e3b5d9f0a2c4e6b8d1f3a5c7e9b0d2f4a6c8e1b3d5f7a9c0e2b4d6f8a1c3",
+    };
+
+    it.each([
+        ["SESSION_SECRET", "0".repeat(64)],
+        ["TWO_FACTOR_KEY", "1".repeat(64)],
+        ["SESSION_SECRET", "a".repeat(64)],
+    ])("refuses %s = %s in production, in both editions", (name, value) => {
+        for (const edition of [SELF_HOSTED, { EDITION: "hosted" }]) {
+            const problems = startupProblems({ ...edition, ...REAL, [name]: value });
+            expect(problems).toHaveLength(1);
+            expect(problems[0]).toContain(name);
+            expect(problems[0]).toContain("randomBytes(32)");
+        }
+    });
+
+    it("lets real keys start, and leaves development alone", () => {
+        expect(startupProblems({ ...SELF_HOSTED, ...REAL })).toEqual([]);
+        expect(startupProblems({ EDITION: "hosted", ...REAL })).toEqual([]);
+        expect(
+            startupProblems({
+                ...SELF_HOSTED,
+                SESSION_SECRET: "0".repeat(64),
+                TWO_FACTOR_KEY: "1".repeat(64),
+            }),
+        ).toEqual([]);
+    });
+});

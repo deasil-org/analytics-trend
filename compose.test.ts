@@ -338,6 +338,19 @@ describe(".env.example", () => {
         }
     });
 
+    // A key written here is public, and a copy that kept it would seal its
+    // sessions with a key anyone can read. So both are blank and Required.
+    it("ships no key, and marks both keys Required", () => {
+        const lines = text.split("\n");
+        for (const name of ["SESSION_SECRET", "TWO_FACTOR_KEY"]) {
+            const at = lines.findIndex((each) => each.startsWith(`${name}=`));
+            expect(lines[at], name).toBe(`${name}=`);
+            const comment = lines.slice(0, at).reverse();
+            const block = comment.slice(0, comment.findIndex((each) => !each.startsWith("#")));
+            expect(block.join(" "), name).toMatch(/Required/);
+        }
+    });
+
     it("says which settings a self-hosted copy must set", () => {
         for (const name of ["APP_URL", "MAIL_FROM", "ORGANISATION_NAME", "ACCEPT_TERMS"]) {
             const lines = text.split("\n");
