@@ -10,6 +10,7 @@ so the documented number and the enforced number cannot drift apart.
 | Events per batch | 100 | The SDK splits larger queues automatically |
 | Events a month | By plan: 100,000 to 5,000,000 | Warnings at 80% and 100%; collection pauses past 120% until the next month. See [Plans and usage](/guide/plans-and-usage) |
 | Events per second, per project | 50 a second, bursts of 500 | Answered `429` with `Retry-After`; the SDKs retry |
+| Events per second, from one sending address to a project | 10 a second, bursts of 200 | Answered `429` with `Retry-After`; the SDKs retry |
 | Distinct event names per project | 200 | New names beyond the cap are rejected and reported |
 | Write key length | 64 characters | Longer is rejected |
 | Anonymous identifier length | 64 characters | Longer is rejected |

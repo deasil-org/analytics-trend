@@ -1,6 +1,6 @@
 ---
 description: "Ce qu’AnalyticsTrend mesure pour les sites web, les extensions de navigateur et les applications, avec chaque chiffre qui l’encadre : objectifs, entonnoirs, parcours, durée de conservation des données, offres, membres et jetons."
-source: 783eeb13a3f8d862
+source: 9daf60038351d796
 ---
 
 # Fonctionnalités et limites
@@ -74,7 +74,7 @@ choisis, et chaque filtre, et compare la période avec la précédente.
 | Fonctionnalités | Chaque offre a toutes les fonctionnalités |
 | Avertissements | Les Admins reçoivent un e-mail à 80 % et à 100 % de l’offre |
 | Au-delà de l’offre | La collecte continue jusqu’à 120 %, puis s’interrompt jusqu’au mois suivant |
-| Débit | 50 événements par seconde et par projet, pics de 500 |
+| Débit | 50 événements par seconde et par projet, pics de 500 ; 10 par seconde d’une même adresse |
 | Auto-hébergement | Pas encore. L’auto-hébergement arrive. |
 
 ## Personnes et accès {#people-and-access}

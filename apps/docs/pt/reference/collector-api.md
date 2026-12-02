@@ -1,6 +1,6 @@
 ---
 description: A API HTTP do coletor, para enviar eventos de uma plataforma sem SDK.
-source: 34a02e6addafb702
+source: 8528381def1200a8
 ---
 
 # API HTTP do coletor
@@ -91,7 +91,7 @@ enviado. Veja [os envios de formulários](/pt/reference/web-sdk#form-submissions
 | `400` | O próprio lote está malformado: sem chave de escrita, um `client` inválido, nenhum evento ou mais de 100. | Não |
 | `401` | Chave de escrita desconhecida: errada ou trocada. | Não |
 | `402` | A conta está há 30 dias sem plano desde o fim do teste ou da assinatura. Nada é guardado. Veja [Quando um teste termina](/pt/guide/plans-and-usage#when-a-trial-ends). | Não |
-| `408`, `429`, `5xx` | Tente de novo mais tarde, com os mesmos ids de evento. Um `429` significa que o projeto enviou mais de 50 eventos por segundo; o cabeçalho `Retry-After` dele diz quantos segundos esperar. | Sim |
+| `408`, `429`, `5xx` | Tente de novo mais tarde, com os mesmos ids de evento. Um `429` significa que o projeto enviou mais de 50 eventos por segundo, ou um mesmo endereço mais de 10; o cabeçalho `Retry-After` dele diz quantos segundos esperar. | Sim |
 
 Um `202` não prova que todo evento foi guardado. Um evento ruim não faz o lote ser recusado:
 

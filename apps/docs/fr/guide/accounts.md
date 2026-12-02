@@ -1,6 +1,6 @@
 ---
 description: Créer un compte, se connecter, et comment identifiants, comptes et projets s’articulent dans AnalyticsTrend.
-source: 11571fa50acbde58
+source: 4ab41ca2422e5085
 ---
 
 # Votre compte
@@ -65,7 +65,8 @@ vos comptes en est informé et peut l’annuler, et vous aussi, en vous connecta
 C’est ce délai qui arrête quelqu’un qui n’a que votre mot de passe et votre boîte de réception.
 Si vous ne pouvez plus non plus accéder à vos e-mails, récupérez d’abord votre adresse e-mail.
 
-Une session dure 24 heures.
+Une session dure 24 heures à partir de la connexion, quel que soit son usage. Après 10 mauvais mots
+de passe pour un même e-mail, ou 30 depuis une même adresse, la connexion attend 15 minutes.
 
 Si vous oubliez votre mot de passe, choisissez **Mot de passe oublié ?** sur la page de
 connexion. L’e-mail contient un lien qui fonctionne une fois, pendant une heure. Trois liens au
