@@ -92,13 +92,14 @@ customers themselves, who sign in to the dashboard, are covered in §2.
   SHA-256 hashes. Logs mask URLs: the API logs route patterns, and the web server drops the
   query string and masks opaque segments. The site's own analytics records paths as routes,
   so `/invitations/<token>` becomes `/invitations/:token` (`apps/web/app/lib/analytics.ts`).
-  Two-factor sign-in (`apps/api/src/two-factor/`) stores each login's authenticator secret only
+  Without a mail provider, a production server logs only an email's recipient and subject,
+  never its text or link (`apps/api/src/mail/send.ts`). Two-factor sign-in (`apps/api/src/two-factor/`) stores each login's authenticator secret only
   encrypted, with AES-256-GCM under its own key, `TWO_FACTOR_KEY`; recovery codes and the
   links that reset a lost authenticator only as SHA-256 hashes. No code, secret or recovery code
   is ever logged, emailed, put in a URL or sent to the site's own analytics; the trusted-browser
   cookie holds only the login's id and when it was issued, signed.
 - **Guarded by:** `invitations.test.ts`, `password-reset.test.ts`,
-  `email-confirmation.test.ts`, `logging.test.ts`, `apps/web/app/lib/analytics.test.ts`, and
+  `email-confirmation.test.ts`, `logging.test.ts`, `mail/send.test.ts`, `apps/web/app/lib/analytics.test.ts`, and
   in `apps/api/src/two-factor/`: `crypto.test.ts` (the secret opens only with its key),
   `store.test.ts` (sealed secret, hashed codes), `reset.test.ts` (hashed link token, no code in
   any email) and `trust.test.ts` (the cookie cannot be altered or forged).
