@@ -59,7 +59,66 @@ describe("the rate limit", () => {
         expect(refused.statusCode).toBe(429);
         expect(refused.headers["retry-after"]).toBe("1");
     });
+
+    // The uninstall link is a plain GET anyone can repeat: it takes from the
+    // same rate as a batch, so a loop cannot write events without end.
+    it("counts uninstall pings against the project's rate", async () => {
+        const limited = buildApp({
+            sendMail: async () => "sent",
+            collectLimiter: createRateLimiter({ perSecond: 1, burst: 3 }),
+        });
+        try {
+            for (let i = 0; i < 5; i += 1) {
+                const response = await limited.inject({
+                    method: "GET",
+                    url: `/v1/uninstall?k=${writeKey}&u=loop-${i}`,
+                });
+                expect(response.statusCode).toBe(204);
+            }
+            expect(await prisma.event.count({ where: { projectId, name: "uninstall" } })).toBe(3);
+        } finally {
+            await limited.close();
+        }
+    });
+
+    // The project's rate is shared by every visitor of the site, so one sender
+    // that spends it would turn the real visitors away. Each address has a
+    // share of its own, held in memory only, and is refused first.
+    it("refuses one sender past its share without spending the others'", async () => {
+        const shared = buildApp({
+            sendMail: async () => "sent",
+            collectLimiter: createRateLimiter({ perSecond: 1, burst: 100 }),
+            senderLimiter: createRateLimiter({ perSecond: 1, burst: 3 }),
+        });
+        const from = (remoteAddress: string, events: number) =>
+            shared.inject({ ...batchRequest(events), remoteAddress });
+        try {
+            expect((await from("203.0.113.7", 3)).statusCode).toBe(202);
+            expect((await from("203.0.113.7", 1)).statusCode).toBe(429);
+            expect((await from("198.51.100.4", 1)).statusCode).toBe(202);
+        } finally {
+            await shared.close();
+        }
+    });
 });
+
+function batchRequest(events: number) {
+    return {
+        method: "POST" as const,
+        url: "/v1/collect",
+        headers: { "content-type": "application/json" },
+        payload: {
+            writeKey,
+            client: "web",
+            clientVersion: "0.6.1",
+            anonymousId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            events: Array.from({ length: events }, () => ({
+                name: "signup",
+                ts: new Date().toISOString(),
+            })),
+        },
+    };
+}
 
 describe("a paused account", () => {
     it("is answered 202, filtered as paused, with nothing stored", async () => {

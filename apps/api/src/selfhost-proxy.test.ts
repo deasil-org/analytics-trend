@@ -50,7 +50,9 @@ describe("the self-hosted proxy", () => {
     it("keeps browsers on HTTPS, and refuses bodies over 55 MB", () => {
         expect(CADDYFILE).toMatch(/header \{[^}]*Strict-Transport-Security "max-age=31536000"/s);
         expect(CADDYFILE).toMatch(/header \{[^}]*X-Content-Type-Options "nosniff"/s);
-        expect(CADDYFILE).toMatch(/header \{[^}]*Referrer-Policy "strict-origin-when-cross-origin"/s);
+        expect(CADDYFILE).toMatch(
+            /header \{[^}]*Referrer-Policy "strict-origin-when-cross-origin"/s,
+        );
         expect(CADDYFILE).toMatch(/request_body \{\s*max_size 55MB\s*\}/);
     });
 });

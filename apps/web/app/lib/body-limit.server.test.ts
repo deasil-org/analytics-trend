@@ -22,13 +22,17 @@ describe("the dashboard's body limit", () => {
     });
 
     it("passes a body under the limit through whole", async () => {
-        const body = await new Response(Readable.toWeb(limitBody(chunks(4, 256), 2048)) as ReadableStream).text();
+        const body = await new Response(
+            Readable.toWeb(limitBody(chunks(4, 256), 2048)) as ReadableStream,
+        ).text();
         expect(body).toHaveLength(1024);
     });
 
     // A chunked body declares no length, so the count is kept as it arrives.
     it("stops a body that grows past the limit as it arrives", async () => {
-        const read = new Response(Readable.toWeb(limitBody(chunks(10, 256), 1024)) as ReadableStream).text();
+        const read = new Response(
+            Readable.toWeb(limitBody(chunks(10, 256), 1024)) as ReadableStream,
+        ).text();
         await expect(read).rejects.toThrow();
     });
 });
