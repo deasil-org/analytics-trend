@@ -27,11 +27,28 @@ const STARTS = new Set([
     "b96d1612749c4feb5d11e300e04846e3c13f6d98bc9992d80a97615bd8518537",
 ]);
 const text = (file: string) => readFileSync(join(ROOT, file), "utf8");
-const textFiles = tracked.filter(
-    (file) =>
-        !/\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mmdb|pdf|zip|gz)$/i.test(file) &&
-        file !== "pnpm-lock.yaml",
-);
+const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mmdb|pdf|zip|gz)$/i;
+// The lockfile is read for names (a dependency's address could carry one),
+// not for keys or commit hashes, which it holds by the thousand as checksums.
+const withLockfile = tracked.filter((file) => !BINARY.test(file));
+const textFiles = withLockfile.filter((file) => file !== "pnpm-lock.yaml");
+
+/** Every address in a text, each also as its plain form: decoded, unwrapped, without a +tag or a stray %xx before it. */
+function addressesIn(written: string): string[] {
+    const plain = written
+        .toLowerCase()
+        .replace(/%40|&#64;|&#x40;|\\u0040/g, "@")
+        .replace(/\s*@\s*/g, "@");
+    const found = new Set<string>();
+    for (const address of plain.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) ?? []) {
+        found.add(address);
+        const [local = "", domain = ""] = address.replace(/^(%[0-9a-f]{2})+/, "").split("@");
+        found.add(
+            `${local.replace(/\+.*$/, "")}@${domain.replace(/^googlemail\.com$/, "gmail.com")}`,
+        );
+    }
+    return [...found];
+}
 
 describe("what the repository tracks", () => {
     it("tracks no internal note", () => {
@@ -47,6 +64,22 @@ describe("what the repository tracks", () => {
         expect(notes).toEqual([]);
     });
 
+    // An address hides in many spellings; each is read back to one.
+    it.each([
+        "jane.doe@gmail.com",
+        "JANE.DOE@GMAIL.COM",
+        "mailto:jane.doe%40gmail.com",
+        "href=%3Cjane.doe@gmail.com%3E",
+        "jane.doe&#64;gmail.com",
+        "jane.doe&#x40;gmail.com",
+        "jane.doe\\u0040gmail.com",
+        "jane.doe@\n    gmail.com",
+        "jane.doe+news@gmail.com",
+        "jane.doe@googlemail.com",
+    ])("reads an address however it is written: %s", (written) => {
+        expect(addressesIn(written)).toContain("jane.doe@gmail.com");
+    });
+
     // By their SHA-256, so this file does not publish what it keeps out:
     // a private address, two old names, and a company name that is not ours.
     it("names no private address or old name", () => {
@@ -56,10 +89,10 @@ describe("what the repository tracks", () => {
             if (hash === undefined) hashes.set(value, (hash = sha256(value)));
             return hash;
         };
-        const found = textFiles.filter((file) => {
-            const lower = text(file).toLowerCase();
-            const addresses = lower.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) ?? [];
-            if (addresses.some((address) => PRIVATE.has(hashOf(address)))) return true;
+        const found = withLockfile.filter((file) => {
+            const written = text(file);
+            if (addressesIn(written).some((address) => PRIVATE.has(hashOf(address)))) return true;
+            const lower = written.toLowerCase();
             // Words across line breaks too: a name can wrap.
             const words = lower.match(/[a-z0-9]+/g) ?? [];
             return words.some((word, i) => {
@@ -69,7 +102,8 @@ describe("what the repository tracks", () => {
             });
         });
         expect(found).toEqual([]);
-    });
+        // Every tracked file is read; the first, cold read can take a while.
+    }, 60_000);
 
     it("holds no private key but the test fixtures", () => {
         const found = textFiles.filter((file) => /BEGIN [A-Z ]*PRIVATE KEY/.test(text(file)));

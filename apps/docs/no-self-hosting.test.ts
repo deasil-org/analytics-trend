@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import type { DocsLocale } from "./.vitepress/i18n/index.ts";
 import { LOCALES, pagesOf, readPage } from "./docs-pages.ts";
 
-// Self-hosting is not offered yet: nobody outside gets the private repository,
-// and it will come later as a paid, packaged option. A page may say it is
-// coming, in a line that says it is not available yet; none offers it today,
+// Self-hosting is not offered until launch day, when this repository becomes
+// public and these checks give way to ones that say so. Until then a page may
+// say it is coming, in a line that says it is not available yet; none offers it today,
 // has a guide for it, or tells readers to clone the repository. German says
 // Self-Hosting, since "selbst hosten" is also how the web guide says to serve
 // the script file from your own site.
@@ -52,7 +52,8 @@ describe("the sidebar", () => {
     });
 });
 
-// The source repository is private: a link to it is a 404 for every reader.
+// Until launch the source repository is private: a link to it is a 404 for
+// every reader.
 // The public integrations repository and the Tag Manager template's own
 // repository, which the gallery requires to be public,
 // are the GitHub links that work.

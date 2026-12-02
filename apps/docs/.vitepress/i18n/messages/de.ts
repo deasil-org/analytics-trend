@@ -100,7 +100,7 @@ export default {
     homeReadGuide: "Anleitung lesen",
     homeGuidesTitle: "Anleitungen und Funktionen",
     homeSearchTitle: "Die Dokumentation durchsuchen",
-    homeSearchText: "Anleitungen, Referenz und Artikel, durchsucht in Ihrem Browser.",
+    homeSearchText: "Anleitungen und Referenz, durchsucht in Ihrem Browser.",
     homeSearchPlaceholder: "Anleitungen und Referenz durchsuchen",
     homePopular: "Beliebte Seiten",
     homeFromArticles: "Aus den Artikeln",

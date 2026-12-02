@@ -46,7 +46,7 @@ a change made there goes through the same checklist.
 | Path | What it is |
 | --- | --- |
 | `apps/api` | The Fastify collector, the Prisma data model, the rollup job, the analytics query module, and the operator CLIs. |
-| `apps/web` | The React Router app: marketing pages, signup and sign-in, and the dashboard. |
+| `apps/web` | The React Router app: signup and sign-in, the dashboard and the operator pages. |
 | `apps/docs` | The VitePress guides, served under `/docs`. |
 
 ## Getting started

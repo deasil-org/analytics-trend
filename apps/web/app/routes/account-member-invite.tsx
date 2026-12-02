@@ -59,10 +59,13 @@ export function InviteView({ context, result }: { context: AccountContext; resul
         <Shell context={context} page="account-members">
             <ItemPage>
                 <ItemHeader back={{ href: BACK, label: ta("backToMembers") }} title={title} />
+                {/* Without a confirmed address there is no form, which the API
+                    would refuse: inviting waits for one. The notice at the top
+                    of every page says so, with the button for a new link. */}
                 {!atLeast(me.account.role, "admin") ? (
                     // Said plainly rather than offering a form the API would refuse.
                     <Text>{ta("onlyAdminsMembers", { account: me.account.name })}</Text>
-                ) : !me.emailConfirmed ? null : link ? ( // every page says so, with the button for a new link. // confirmed address. The notice at the top of // No form, which the API would refuse: inviting waits for a
+                ) : !me.emailConfirmed ? null : link ? (
                     <InvitationLink link={link}>
                         <div className="shown-once-next">
                             <LinkButton href={BACK}>{ta("backToMembers")}</LinkButton>
