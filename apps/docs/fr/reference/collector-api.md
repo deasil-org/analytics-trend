@@ -1,6 +1,6 @@
 ---
 description: L’API HTTP du collecteur, pour envoyer des événements depuis une plateforme sans SDK.
-source: 34a02e6addafb702
+source: 8528381def1200a8
 ---
 
 # API HTTP du collecteur
@@ -94,7 +94,7 @@ le formulaire est envoyé. Voir [les envois de formulaires](/fr/reference/web-sd
 | `400` | Le lot lui-même est mal formé : pas de clé d’écriture, un `client` invalide, aucun événement ou plus de 100. | Non |
 | `401` | Clé d’écriture inconnue : erronée, ou renouvelée. | Non |
 | `402` | Le compte n’a plus d’offre depuis 30 jours après la fin de son essai ou de son abonnement. Rien n’est stocké. Voir [Quand un essai se termine](/fr/guide/plans-and-usage#when-a-trial-ends). | Non |
-| `408`, `429`, `5xx` | Réessayez plus tard, avec les mêmes identifiants d’événement. Un `429` signifie que le projet a envoyé plus de 50 événements par seconde ; son en-tête `Retry-After` indique combien de secondes attendre. | Oui |
+| `408`, `429`, `5xx` | Réessayez plus tard, avec les mêmes identifiants d’événement. Un `429` signifie que le projet a envoyé plus de 50 événements par seconde, ou une même adresse plus de 10 ; son en-tête `Retry-After` indique combien de secondes attendre. | Oui |
 
 Un `202` ne prouve pas que chaque événement a été conservé. Un mauvais événement ne fait pas
 refuser le lot :

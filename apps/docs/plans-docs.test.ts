@@ -12,6 +12,7 @@ const WORDING: Record<
         writeKeys: string;
         eventsAMonth: string;
         perSecond: string;
+        perSender: string;
         daysAfter: string;
         freeDuringBeta: RegExp;
     }
@@ -21,6 +22,7 @@ const WORDING: Record<
         writeKeys: "write keys",
         eventsAMonth: "Events a month",
         perSecond: "50 a second",
+        perSender: "10 a second",
         daysAfter: "60 days after",
         freeDuringBeta: /nothing during the beta|beta is free|trial clock/i,
     },
@@ -29,6 +31,7 @@ const WORDING: Record<
         writeKeys: "clés d’écriture",
         eventsAMonth: "Événements par mois",
         perSecond: "50 par seconde",
+        perSender: "10 par seconde",
         daysAfter: "60 jours après",
         freeDuringBeta: /rien pendant la bêta|bêta est gratuite|compteur de l’essai/i,
     },
@@ -37,6 +40,7 @@ const WORDING: Record<
         writeKeys: "claves de escritura",
         eventsAMonth: "Eventos al mes",
         perSecond: "50 por segundo",
+        perSender: "10 por segundo",
         daysAfter: "60 días después",
         freeDuringBeta: /nada durante la beta|beta es gratuita|reloj de la prueba/i,
     },
@@ -45,6 +49,7 @@ const WORDING: Record<
         writeKeys: "chaves de escrita",
         eventsAMonth: "Eventos por mês",
         perSecond: "50 por segundo",
+        perSender: "10 por segundo",
         daysAfter: "60 dias depois",
         freeDuringBeta: /nada durante a beta|beta é gratuita|relógio do teste/i,
     },
@@ -53,6 +58,7 @@ const WORDING: Record<
         writeKeys: "Schreibschlüssel",
         eventsAMonth: "Ereignisse pro Monat",
         perSecond: "50 pro Sekunde",
+        perSender: "10 pro Sekunde",
         daysAfter: "60 Tage nach",
         freeDuringBeta: /nichts während der Beta|Beta ist kostenlos|Testuhr/i,
     },
@@ -116,6 +122,7 @@ describe.each(LOCALES)("in %s", (locale) => {
             const limits = readPage(locale, "reference/limits.md");
             expect(limits).toMatch(says(words.eventsAMonth));
             expect(limits).toMatch(says(words.perSecond));
+            expect(limits).toMatch(says(words.perSender));
         });
     });
 

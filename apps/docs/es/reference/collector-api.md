@@ -1,6 +1,6 @@
 ---
 description: La API HTTP del recolector, para enviar eventos desde una plataforma sin SDK.
-source: 34a02e6addafb702
+source: 8528381def1200a8
 ---
 
 # API HTTP del recolector
@@ -91,7 +91,7 @@ Consulta [los envíos de formularios](/es/reference/web-sdk#form-submissions).
 | `400` | El propio lote está mal formado: sin clave de escritura, un `client` incorrecto, sin eventos o más de 100. | No |
 | `401` | Clave de escritura desconocida: incorrecta o renovada. | No |
 | `402` | La cuenta lleva 30 días sin plan desde que terminó su prueba o su suscripción. No se guarda nada. Consulta [Cuando termina una prueba](/es/guide/plans-and-usage#when-a-trial-ends). | No |
-| `408`, `429`, `5xx` | Vuelve a intentarlo más tarde, con los mismos ID de evento. Un `429` significa que el proyecto envió más de 50 eventos por segundo; su cabecera `Retry-After` dice cuántos segundos esperar. | Sí |
+| `408`, `429`, `5xx` | Vuelve a intentarlo más tarde, con los mismos ID de evento. Un `429` significa que el proyecto envió más de 50 eventos por segundo, o una misma dirección más de 10; su cabecera `Retry-After` dice cuántos segundos esperar. | Sí |
 
 Un `202` no demuestra que se guardara cada evento. Un evento incorrecto no hace rechazar el lote:
 

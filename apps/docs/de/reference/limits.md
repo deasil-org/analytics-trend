@@ -1,5 +1,5 @@
 ---
-source: 1ba0a716790acdc4
+source: 872ed53ab578e4b0
 ---
 
 # Limits des Collectors
@@ -14,6 +14,7 @@ Definition, sodass die dokumentierte und die durchgesetzte Zahl nicht auseinande
 | Ereignisse pro Stapel | 100 | Das SDK teilt längere Warteschlangen automatisch auf |
 | Ereignisse pro Monat | Je nach Tarif: 100.000 bis 5.000.000 | Warnungen bei 80 % und 100 %; die Erfassung pausiert über 120 % bis zum nächsten Monat. Siehe [Tarife und Nutzung](/de/guide/plans-and-usage) |
 | Ereignisse pro Sekunde, pro Projekt | 50 pro Sekunde, Spitzen von 500 | Antwort `429` mit `Retry-After`; die SDKs wiederholen |
+| Ereignisse pro Sekunde, von einer Adresse an ein Projekt | 10 pro Sekunde, Spitzen von 200 | Antwort `429` mit `Retry-After`; die SDKs wiederholen |
 | Unterschiedliche Ereignisnamen pro Projekt | 200 | Neue Namen über der Obergrenze werden abgelehnt und gemeldet |
 | Länge des Schreibschlüssels | 64 Zeichen | Länger wird abgelehnt |
 | Länge der anonymen ID | 64 Zeichen | Länger wird abgelehnt |

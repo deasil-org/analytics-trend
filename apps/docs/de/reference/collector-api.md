@@ -1,6 +1,6 @@
 ---
 description: Die HTTP-API des Collectors, um Ereignisse von einer Plattform ohne SDK zu senden.
-source: 34a02e6addafb702
+source: 8528381def1200a8
 ---
 
 # HTTP-API des Collectors
@@ -93,7 +93,7 @@ die das Formular gesendet wird. Siehe [Formularübermittlungen](/de/reference/we
 | `400` | Der Stapel selbst ist fehlerhaft: kein Schreibschlüssel, ein ungültiger `client`, keine Ereignisse oder mehr als 100. | Nein |
 | `401` | Unbekannter Schreibschlüssel: falsch oder erneuert. | Nein |
 | `402` | Das Konto hat seit 30 Tagen nach dem Ende seiner Testphase oder seines Abonnements keinen Tarif. Nichts wird gespeichert. Siehe [Wenn eine Testphase endet](/de/guide/plans-and-usage#when-a-trial-ends). | Nein |
-| `408`, `429`, `5xx` | Später erneut versuchen, mit denselben Ereignis-IDs. Ein `429` bedeutet, dass das Projekt mehr als 50 Ereignisse pro Sekunde gesendet hat; sein Header `Retry-After` sagt, wie viele Sekunden zu warten sind. | Ja |
+| `408`, `429`, `5xx` | Später erneut versuchen, mit denselben Ereignis-IDs. Ein `429` bedeutet, dass das Projekt mehr als 50 Ereignisse pro Sekunde gesendet hat oder eine Adresse mehr als 10; sein Header `Retry-After` sagt, wie viele Sekunden zu warten sind. | Ja |
 
 Ein `202` beweist nicht, dass jedes Ereignis behalten wurde. Ein fehlerhaftes Ereignis lässt den
 Stapel nicht scheitern:

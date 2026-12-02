@@ -87,3 +87,7 @@ Each project may send 50 events a second, with bursts of up to 500. Past that th
 answers `429` with a `Retry-After` header, and the SDKs send the events again a little later
 with the same ids, so a short spike loses nothing. A project on Scale averages about 2 events a
 second, so no plan comes near it.
+
+Within that, one address may send a project 10 events a second, with bursts of 200, so that a
+single sender cannot use up what the site's other visitors need. The address is held in memory
+only while it sends, never stored.

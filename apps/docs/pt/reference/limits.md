@@ -1,5 +1,5 @@
 ---
-source: 1ba0a716790acdc4
+source: 872ed53ab578e4b0
 ---
 
 # Limites do coletor
@@ -14,6 +14,7 @@ Todo limite desta página é aplicado pelo coletor e compartilhado com os dois S
 | Eventos por lote | 100 | O SDK divide filas maiores automaticamente |
 | Eventos por mês | Conforme o plano: de 100.000 a 5.000.000 | Avisos em 80% e 100%; a coleta pausa acima de 120% até o mês seguinte. Veja [Planos e uso](/pt/guide/plans-and-usage) |
 | Eventos por segundo, por projeto | 50 por segundo, picos de 500 | Resposta `429` com `Retry-After`; os SDKs tentam de novo |
+| Eventos por segundo, de um mesmo endereço para um projeto | 10 por segundo, picos de 200 | Resposta `429` com `Retry-After`; os SDKs tentam de novo |
 | Nomes de eventos distintos por projeto | 200 | Nomes novos acima do teto são recusados e informados |
 | Tamanho da chave de escrita | 64 caracteres | Maior é recusado |
 | Tamanho do identificador anônimo | 64 caracteres | Maior é recusado |

@@ -1,5 +1,5 @@
 ---
-source: 1ba0a716790acdc4
+source: 872ed53ab578e4b0
 ---
 
 # Limites du collecteur
@@ -15,6 +15,7 @@ diverger.
 | Événements par lot | 100 | Le SDK découpe automatiquement les files plus longues |
 | Événements par mois | Selon l’offre : de 100 000 à 5 000 000 | Avertissements à 80 % et 100 % ; la collecte s’interrompt au-delà de 120 % jusqu’au mois suivant. Voir [Offres et utilisation](/fr/guide/plans-and-usage) |
 | Événements par seconde, par projet | 50 par seconde, pics de 500 | Réponse `429` avec `Retry-After` ; les SDK retentent |
+| Événements par seconde, d’une même adresse vers un projet | 10 par seconde, pics de 200 | Réponse `429` avec `Retry-After` ; les SDK retentent |
 | Noms d’événements distincts par projet | 200 | Les nouveaux noms au-delà du plafond sont refusés et signalés |
 | Longueur de la clé d’écriture | 64 caractères | Plus long est refusé |
 | Longueur de l’identifiant anonyme | 64 caractères | Plus long est refusé |

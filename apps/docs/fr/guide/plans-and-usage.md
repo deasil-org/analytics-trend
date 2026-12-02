@@ -1,5 +1,5 @@
 ---
-source: 43dbc0422515ebca
+source: 3a25aa01b48aa649
 ---
 
 # Offres et utilisation
@@ -97,3 +97,7 @@ Chaque projet peut envoyer 50 événements par seconde, avec des pointes jusqu�
 collecteur répond `429` avec un en-tête `Retry-After`, et les SDK renvoient les événements un peu
 plus tard avec les mêmes identifiants, si bien qu’une brève pointe ne perd rien. Un projet sur
 Scale envoie en moyenne environ 2 événements par seconde, alors aucune offre n’en approche.
+
+Dans cette limite, une même adresse peut envoyer 10 événements par seconde à un projet, avec des
+pointes jusqu’à 200, pour qu’un seul expéditeur ne puisse pas épuiser ce dont les autres visiteurs
+du site ont besoin. L’adresse n’est gardée en mémoire que pendant qu’elle envoie, jamais enregistrée.

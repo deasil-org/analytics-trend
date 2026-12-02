@@ -1,5 +1,5 @@
 ---
-source: 43dbc0422515ebca
+source: 3a25aa01b48aa649
 ---
 
 # Planos e uso
@@ -94,3 +94,7 @@ Cada projeto pode enviar 50 eventos por segundo, com picos de até 500. Acima di
 responde `429` com um cabeçalho `Retry-After`, e os SDKs enviam os eventos de novo um pouco depois
 com os mesmos ids, então um pico curto não perde nada. Um projeto no Scale envia em média cerca de
 2 eventos por segundo, então nenhum plano chega perto.
+
+Dentro desse limite, um mesmo endereço pode enviar a um projeto 10 eventos por segundo, com picos
+de até 200, para que um único remetente não esgote o que os outros visitantes do site precisam. O
+endereço fica na memória só enquanto envia, nunca é armazenado.

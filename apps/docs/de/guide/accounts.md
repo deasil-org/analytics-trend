@@ -1,6 +1,6 @@
 ---
 description: Registrieren, anmelden und wie Logins, Konten und Projekte in AnalyticsTrend zusammenhängen.
-source: 11571fa50acbde58
+source: 4ab41ca2422e5085
 ---
 
 # Ihr Konto
@@ -63,7 +63,8 @@ Code anmelden. Die Wartezeit ist es, die jemanden aufhält, der nur Ihr Passwort
 Postfach hat. Kommen Sie auch nicht mehr an Ihre E-Mails, stellen Sie zuerst Ihre
 E-Mail-Adresse wieder her.
 
-Eine Sitzung dauert 24 Stunden.
+Eine Sitzung dauert 24 Stunden ab der Anmeldung, egal wie viel sie genutzt wird. Nach 10 falschen
+Passwörtern für eine E-Mail-Adresse oder 30 von einer Adresse wartet die Anmeldung 15 Minuten.
 
 Wenn Sie Ihr Passwort vergessen, wählen Sie auf der Anmeldeseite **Passwort vergessen?**. Die
 E-Mail enthält einen Link, der einmal funktioniert, eine Stunde lang. An eine Adresse werden

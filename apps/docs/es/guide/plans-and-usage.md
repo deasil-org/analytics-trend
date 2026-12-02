@@ -1,5 +1,5 @@
 ---
-source: 43dbc0422515ebca
+source: 3a25aa01b48aa649
 ---
 
 # Planes y uso
@@ -95,3 +95,7 @@ Cada proyecto puede enviar 50 eventos por segundo, con ráfagas de hasta 500. Po
 recolector responde `429` con una cabecera `Retry-After`, y los SDK vuelven a enviar los eventos
 un poco después con los mismos identificadores, así que un pico breve no pierde nada. Un proyecto
 en Scale envía de media unos 2 eventos por segundo, así que ningún plan se acerca.
+
+Dentro de ese límite, una misma dirección puede enviar a un proyecto 10 eventos por segundo, con
+ráfagas de hasta 200, para que un solo remitente no agote lo que necesitan los demás visitantes
+del sitio. La dirección solo se guarda en memoria mientras envía, nunca se almacena.
