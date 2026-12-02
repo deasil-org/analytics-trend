@@ -31,6 +31,7 @@ COPY --from=build /app/apps/web/build ./apps/web/build
 COPY --from=build /app/apps/web/package.json ./apps/web/package.json
 COPY --from=build /app/apps/web/server.ts ./apps/web/server.ts
 COPY --from=build /app/apps/web/app/lib/url.ts ./apps/web/app/lib/url.ts
+COPY --from=build /app/apps/web/app/lib/body-limit.server.ts ./apps/web/app/lib/body-limit.server.ts
 WORKDIR /app/apps/web
 EXPOSE 3000
 # Node 24 strips TypeScript type syntax natively, so server.ts runs directly.
