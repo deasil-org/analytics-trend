@@ -1,13 +1,13 @@
 ---
 description: Como hospedar sua própria cópia do AnalyticsTrend, gratuita e de código aberto sob a AGPL-3.0, com Docker Compose no seu servidor e no seu domínio, da instalação às atualizações.
-source: 9ec5b7cb312d7d6e
+source: 724768751c214e0b
 ---
 
 # Auto-hospedagem
 
 O AnalyticsTrend é de código aberto sob a [GNU AGPL-3.0](https://github.com/deasil-org/analytics-trend/blob/master/LICENSE),
 e você pode hospedar sua própria cópia de graça, no seu servidor e no seu domínio. Uma cópia
-auto-hospedada tem todos os recursos, sem planos, sem limites e sem cobrança, e nunca envia nada
+auto-hospedada tem todos os recursos, sem planos, sem limites mensais e sem cobrança, e nunca envia nada
 para analyticstrend.com.
 
 Este guia vai de um servidor vazio até o seu primeiro evento contado, e depois cobre o e-mail, o
@@ -18,7 +18,9 @@ seu próprio logo, os backups e as atualizações.
 - Um servidor com **Docker Engine**, o plugin **Docker Compose** e **git**.
 - Um **domínio** ou subdomínio, como `analytics.example.org`, cujo DNS aponte para o servidor.
 - As portas **80** e **443** abertas para a internet. O Caddy, que vem com a cópia, obtém e
-  renova sozinho o certificado HTTPS do seu domínio.
+  renova sozinho o certificado HTTPS do seu domínio. Os visitantes chegam a ele diretamente:
+  um balanceador de carga ou uma CDN na frente faria todos os visitantes compartilharem o
+  endereço desse proxy, e com ele a localização e a parte da taxa por endereço.
 - Uma **conta SMTP** para o e-mail, de qualquer provedor. Você pode começar sem ela; veja
   [E-mail](#email).
 
@@ -40,8 +42,7 @@ Abra o `.env` e preencha. Gere cada uma das duas chaves com este comando, uma ve
 openssl rand -hex 32
 ```
 
-Estas configurações são obrigatórias. A API se recusa a iniciar sem elas, e o log dela diz qual
-falta.
+Estas configurações são obrigatórias. Sem elas a cópia não inicia, e diz qual falta.
 
 | Configuração | O que é |
 | --- | --- |
@@ -133,7 +134,8 @@ SMTP_URL=smtp://user:password@smtp.example.org:587
 Envie do seu próprio domínio em `MAIL_FROM`, e configure os registros SPF e DKIM desse domínio
 como o seu provedor pedir, para que o e-mail não seja marcado como spam.
 
-Sem `SMTP_URL`, nenhum e-mail é enviado. O log da API nomeia cada um, sem o link, então nenhum
+Sem `SMTP_URL`, nenhum e-mail é enviado, e você ainda pode convidar: copie o link de cada
+convite quando ele for mostrado. O log da API nomeia cada um, sem o link, então nenhum
 link de login fica num log. Para dar acesso a alguém, você mesmo, por exemplo, depois de perder a
 senha, crie um link válido por uma hora com:
 
@@ -160,10 +162,13 @@ Guarde também uma cópia do `.env` num lugar seguro: sem o `TWO_FACTOR_KEY` del
 entrar com o autenticador, e sem o `SESSION_SECRET` todo mundo é desconectado. Guarde a pasta
 `brand`, se usar uma.
 
-Para restaurar um backup numa cópia vazia:
+Para restaurar um backup, inicie sozinho o banco de dados de uma cópia nova, restaure nele e
+depois inicie o resto:
 
 ```bash
+docker compose -f docker-compose.selfhost.yml up -d postgres
 docker compose -f docker-compose.selfhost.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < analytics-backup.sql
+docker compose -f docker-compose.selfhost.yml up -d --build
 ```
 
 ## Atualizar {#upgrading}
@@ -201,7 +206,8 @@ O nome e o logo AnalyticsTrend seguem
 - Ela nunca envia nada para analyticstrend.com, nem para ninguém além do provedor de e-mail que
   você escolher. Construir as imagens baixa uma vez o banco de localização e as listas de
   referências; a cópia em funcionamento não busca nada.
-- Ela não tem planos, nem limites, nem cobrança.
+- Ela não tem planos, nem limites mensais, nem cobrança. As salvaguardas continuam, como no
+  serviço hospedado: 50 eventos por segundo por projeto e 200 nomes de evento, por exemplo.
 - Ela cumpre cada [promessa de privacidade](/pt/guide/what-is-analyticstrend) do serviço
   hospedado: nenhum cookie nas pessoas medidas, nenhuma impressão digital, e o endereço IP
   descartado assim que dá um país e uma região.

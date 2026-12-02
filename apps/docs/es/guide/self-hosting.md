@@ -1,13 +1,13 @@
 ---
 description: Cómo alojar tu propia copia de AnalyticsTrend, gratuita y de código abierto bajo la AGPL-3.0, con Docker Compose en tu servidor y tu dominio, de la instalación a las actualizaciones.
-source: 9ec5b7cb312d7d6e
+source: 724768751c214e0b
 ---
 
 # Alojamiento propio
 
 AnalyticsTrend es de código abierto bajo la [GNU AGPL-3.0](https://github.com/deasil-org/analytics-trend/blob/master/LICENSE),
 y puedes alojar tu propia copia gratis, en tu servidor y tu dominio. Una copia con alojamiento
-propio tiene todas las funciones, sin planes, sin límites y sin facturación, y nunca envía nada
+propio tiene todas las funciones, sin planes, sin límites mensuales y sin facturación, y nunca envía nada
 a analyticstrend.com.
 
 Esta guía va de un servidor vacío a tu primer evento contado, y luego cubre el correo, tu propio
@@ -18,7 +18,9 @@ logo, las copias de seguridad y las actualizaciones.
 - Un servidor con **Docker Engine**, el complemento **Docker Compose** y **git**.
 - Un **dominio** o subdominio, como `analytics.example.org`, cuyo DNS apunte al servidor.
 - Los puertos **80** y **443** abiertos a internet. Caddy, que viene con la copia, obtiene y
-  renueva por sí mismo el certificado HTTPS de tu dominio.
+  renueva por sí mismo el certificado HTTPS de tu dominio. Los visitantes llegan a él
+  directamente: un balanceador de carga o una CDN delante haría que todos los visitantes
+  compartieran la dirección de ese proxy, y con ella la ubicación y la parte del ritmo por dirección.
 - Una **cuenta SMTP** para el correo, de cualquier proveedor. Puedes empezar sin ella; consulta
   [Correo](#email).
 
@@ -41,8 +43,7 @@ una:
 openssl rand -hex 32
 ```
 
-Estos ajustes son obligatorios. La API se niega a arrancar sin ellos, y su registro dice cuál
-falta.
+Estos ajustes son obligatorios. Sin ellos la copia no arranca, y dice cuál falta.
 
 | Ajuste | Qué es |
 | --- | --- |
@@ -135,7 +136,8 @@ SMTP_URL=smtp://user:password@smtp.example.org:587
 Envía desde tu propio dominio en `MAIL_FROM`, y configura los registros SPF y DKIM de ese dominio
 como te pida tu proveedor, para que el correo no acabe como spam.
 
-Sin `SMTP_URL` no se envía ningún correo. El registro de la API nombra cada uno, sin su enlace,
+Sin `SMTP_URL` no se envía ningún correo, y aun así puedes invitar: copia el enlace de cada
+invitación cuando se muestre. El registro de la API nombra cada uno, sin su enlace,
 así que ningún enlace de inicio de sesión queda en un registro. Para dar acceso a alguien, por
 ejemplo a ti tras perder la contraseña, crea un enlace válido una hora con:
 
@@ -162,10 +164,13 @@ Guarda también una copia de `.env` en un lugar seguro: sin su `TWO_FACTOR_KEY` 
 iniciar sesión con su autenticador, y sin su `SESSION_SECRET` se cierra la sesión de todos.
 Guarda la carpeta `brand` si usas una.
 
-Para restaurar una copia de seguridad en una copia vacía:
+Para restaurar una copia de seguridad, arranca solo la base de datos de una copia nueva, restaura
+en ella y luego arranca el resto:
 
 ```bash
+docker compose -f docker-compose.selfhost.yml up -d postgres
 docker compose -f docker-compose.selfhost.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < analytics-backup.sql
+docker compose -f docker-compose.selfhost.yml up -d --build
 ```
 
 ## Actualizar {#upgrading}
@@ -205,7 +210,8 @@ El nombre y el logo de AnalyticsTrend se rigen por
 - Nunca envía nada a analyticstrend.com, ni a nadie más que al proveedor de correo que elijas.
   Construir las imágenes descarga una vez la base de ubicaciones y las listas de referentes; la
   copia en marcha no descarga nada.
-- No tiene planes, ni límites, ni facturación.
+- No tiene planes, ni límites mensuales, ni facturación. Las salvaguardas siguen, como en el
+  servicio alojado: 50 eventos por segundo por proyecto y 200 nombres de evento, por ejemplo.
 - Cumple cada [promesa de privacidad](/es/guide/what-is-analyticstrend) del servicio alojado:
   ninguna cookie en las personas medidas, ninguna huella digital, y la dirección IP descartada en
   cuanto ha dado un país y una región.

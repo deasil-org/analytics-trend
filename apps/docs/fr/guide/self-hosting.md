@@ -1,13 +1,13 @@
 ---
 description: Comment héberger votre propre copie d’AnalyticsTrend, gratuite et open source sous AGPL-3.0, avec Docker Compose sur votre serveur et votre domaine, de l’installation aux mises à jour.
-source: 9ec5b7cb312d7d6e
+source: 724768751c214e0b
 ---
 
 # Auto-hébergement
 
 AnalyticsTrend est open source sous la [GNU AGPL-3.0](https://github.com/deasil-org/analytics-trend/blob/master/LICENSE),
 et vous pouvez héberger votre propre copie gratuitement, sur votre serveur et votre domaine. Une
-copie auto-hébergée a toutes les fonctionnalités, sans formule, sans limite et sans facturation,
+copie auto-hébergée a toutes les fonctionnalités, sans formule, sans limite mensuelle et sans facturation,
 et elle n’envoie jamais rien à analyticstrend.com.
 
 Ce guide va d’un serveur vide à votre premier événement compté, puis couvre l’e-mail, votre
@@ -18,7 +18,9 @@ propre logo, les sauvegardes et les mises à jour.
 - Un serveur avec **Docker Engine**, l’extension **Docker Compose** et **git**.
 - Un **domaine** ou sous-domaine, comme `analytics.example.org`, dont le DNS pointe vers le serveur.
 - Les ports **80** et **443** ouverts sur Internet. Caddy, fourni avec la copie, obtient et
-  renouvelle lui-même le certificat HTTPS de votre domaine.
+  renouvelle lui-même le certificat HTTPS de votre domaine. Les visiteurs l’atteignent
+  directement : un équilibreur de charge ou un CDN placé devant ferait partager à tous les
+  visiteurs l’adresse de ce proxy, et avec elle la localisation et la part du débit par adresse.
 - Un **compte SMTP** pour l’e-mail, chez n’importe quel fournisseur. Vous pouvez commencer sans ;
   voir [E-mail](#email).
 
@@ -41,8 +43,7 @@ chacune :
 openssl rand -hex 32
 ```
 
-Ces réglages sont obligatoires. L’API refuse de démarrer sans eux, et son journal indique
-lequel manque.
+Ces réglages sont obligatoires. Sans eux, la copie ne démarre pas et indique lequel manque.
 
 | Réglage | Ce que c’est |
 | --- | --- |
@@ -138,7 +139,8 @@ Envoyez depuis votre propre domaine dans `MAIL_FROM`, et configurez les enregist
 DKIM de ce domaine comme votre fournisseur le demande, pour que l’e-mail ne soit pas classé comme
 spam.
 
-Sans `SMTP_URL`, aucun e-mail n’est envoyé. Le journal de l’API nomme chacun, sans son lien :
+Sans `SMTP_URL`, aucun e-mail n’est envoyé, et vous pouvez quand même inviter : copiez le lien
+de chaque invitation quand il est montré. Le journal de l’API nomme chacun, sans son lien :
 aucun lien de connexion ne reste donc dans un journal. Pour connecter quelqu’un, vous-même par
 exemple après un mot de passe perdu, créez un lien valable une heure avec :
 
@@ -165,10 +167,13 @@ Gardez aussi une copie de `.env` en lieu sûr : sans son `TWO_FACTOR_KEY`, perso
 connecter avec son application d’authentification, et sans son `SESSION_SECRET`, tout le monde
 est déconnecté. Gardez le dossier `brand` si vous en avez un.
 
-Pour restaurer une sauvegarde dans une copie vide :
+Pour restaurer une sauvegarde, démarrez seule la base de données d’une nouvelle copie, restaurez-y
+la sauvegarde, puis démarrez le reste :
 
 ```bash
+docker compose -f docker-compose.selfhost.yml up -d postgres
 docker compose -f docker-compose.selfhost.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < analytics-backup.sql
+docker compose -f docker-compose.selfhost.yml up -d --build
 ```
 
 ## Mettre à jour {#upgrading}
@@ -207,7 +212,8 @@ Le nom et le logo AnalyticsTrend relèvent de
 - Elle n’envoie jamais rien à analyticstrend.com, ni à personne d’autre que le fournisseur
   d’e-mail que vous choisissez. La construction des images télécharge une fois la base de
   localisation et les listes de référents ; la copie en marche ne récupère rien.
-- Elle n’a ni formule, ni limite, ni facturation.
+- Elle n’a ni formule, ni limite mensuelle, ni facturation. Les garde-fous restent, comme sur le
+  service hébergé : 50 événements par seconde par projet et 200 noms d’événement, par exemple.
 - Elle tient chaque [engagement de confidentialité](/fr/guide/what-is-analyticstrend) du service
   hébergé : aucun cookie sur les personnes mesurées, aucune empreinte, et l’adresse IP jetée une
   fois qu’elle a donné un pays et une région.

@@ -20,7 +20,7 @@ change goes through are in [documentation/privacy-promises.md](documentation/pri
 - **Hosted**, at [analyticstrend.com](https://analyticstrend.com), run by Deasil: sign up and
   start measuring, with nothing to run yourself.
 - **Self-hosted**, free: this repository, on your own server and domain, with every feature,
-  no plans and no limits. A self-hosted copy never sends anything to analyticstrend.com.
+  no plans and no monthly limits. A self-hosted copy never sends anything to analyticstrend.com.
 
 Both run the same code.
 

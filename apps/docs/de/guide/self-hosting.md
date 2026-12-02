@@ -1,13 +1,13 @@
 ---
 description: Wie Sie Ihre eigene Instanz von AnalyticsTrend betreiben, kostenlos und Open Source unter der AGPL-3.0, mit Docker Compose auf Ihrem Server und Ihrer Domain, von der Installation bis zu Updates.
-source: 9ec5b7cb312d7d6e
+source: 724768751c214e0b
 ---
 
 # Self-Hosting
 
 AnalyticsTrend ist Open Source unter der [GNU AGPL-3.0](https://github.com/deasil-org/analytics-trend/blob/master/LICENSE),
 und Sie können Ihre eigene Instanz kostenlos betreiben, auf Ihrem Server und Ihrer Domain. Eine
-selbst gehostete Instanz hat jede Funktion, ohne Tarife, ohne Limits und ohne Abrechnung, und sie
+selbst gehostete Instanz hat jede Funktion, ohne Tarife, ohne monatliche Limits und ohne Abrechnung, und sie
 sendet nie etwas an analyticstrend.com.
 
 Diese Anleitung führt von einem leeren Server bis zu Ihrem ersten gezählten Ereignis und behandelt
@@ -18,7 +18,9 @@ danach E-Mail, Ihr eigenes Logo, Backups und Updates.
 - Einen Server mit **Docker Engine**, dem **Docker Compose**-Plugin und **git**.
 - Eine **Domain** oder Subdomain, etwa `analytics.example.org`, deren DNS auf den Server zeigt.
 - Die Ports **80** und **443**, offen zum Internet. Caddy, das mit der Instanz kommt, holt und
-  erneuert das HTTPS-Zertifikat Ihrer Domain selbst.
+  erneuert das HTTPS-Zertifikat Ihrer Domain selbst. Besucher erreichen es direkt: Ein
+  Load Balancer oder CDN davor ließe alle Besucher die Adresse dieses Proxys teilen, und mit ihr
+  den Standort und den Anteil an der Ereignisrate pro Adresse.
 - Ein **SMTP-Konto** für E-Mail, bei einem beliebigen Anbieter. Sie können ohne beginnen; siehe
   [E-Mail](#email).
 
@@ -41,7 +43,7 @@ Befehl, einmal für jeden:
 openssl rand -hex 32
 ```
 
-Diese Einstellungen sind Pflicht. Die API startet ohne sie nicht, und ihr Log nennt die fehlende.
+Diese Einstellungen sind Pflicht. Ohne sie startet die Instanz nicht und nennt die fehlende.
 
 | Einstellung | Was sie ist |
 | --- | --- |
@@ -135,7 +137,8 @@ SMTP_URL=smtp://user:password@smtp.example.org:587
 Senden Sie in `MAIL_FROM` von Ihrer eigenen Domain, und richten Sie deren SPF- und DKIM-Einträge
 so ein, wie Ihr Anbieter es verlangt, damit die E-Mails nicht als Spam markiert werden.
 
-Ohne `SMTP_URL` wird keine E-Mail gesendet. Das Log der API nennt jede, ohne ihren Link, sodass
+Ohne `SMTP_URL` wird keine E-Mail gesendet, und Sie können trotzdem einladen: Kopieren Sie den
+Link jeder Einladung, wenn er angezeigt wird. Das Log der API nennt jede, ohne ihren Link, sodass
 nie ein Anmeldelink in einem Log steht. Um jemanden anzumelden, etwa Sie selbst nach einem
 verlorenen Passwort, erzeugen Sie einen eine Stunde gültigen Link mit:
 
@@ -162,10 +165,13 @@ Bewahren Sie auch eine Kopie von `.env` sicher auf: Ohne ihren `TWO_FACTOR_KEY` 
 mit seinem Authenticator anmelden, und ohne ihr `SESSION_SECRET` sind alle abgemeldet. Bewahren
 Sie den Ordner `brand` auf, falls Sie einen verwenden.
 
-Um ein Backup in eine leere Instanz zurückzuspielen:
+Um ein Backup zurückzuspielen, starten Sie die Datenbank einer neuen Instanz allein, spielen das
+Backup ein und starten dann den Rest:
 
 ```bash
+docker compose -f docker-compose.selfhost.yml up -d postgres
 docker compose -f docker-compose.selfhost.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < analytics-backup.sql
+docker compose -f docker-compose.selfhost.yml up -d --build
 ```
 
 ## Aktualisieren {#upgrading}
@@ -204,7 +210,9 @@ Name und Logo AnalyticsTrend fallen unter
 - Sie sendet nie etwas an analyticstrend.com oder an jemand anderen als den E-Mail-Anbieter, den
   Sie wählen. Das Bauen der Images lädt einmal die Standortdatenbank und die Referrer-Listen; die
   laufende Instanz lädt nichts.
-- Sie hat keine Tarife, keine Limits und keine Abrechnung.
+- Sie hat keine Tarife, keine monatlichen Limits und keine Abrechnung. Die Schutzgrenzen bleiben,
+  wie beim gehosteten Dienst: zum Beispiel 50 Ereignisse pro Sekunde und Projekt und 200
+  Ereignisnamen.
 - Sie hält jedes [Datenschutzversprechen](/de/guide/what-is-analyticstrend) des gehosteten
   Dienstes: keine Cookies bei den gemessenen Personen, kein Fingerprinting, und die IP-Adresse
   wird verworfen, sobald sie ein Land und eine Region ergeben hat.

@@ -1,6 +1,6 @@
 ---
 description: "Ce qu’AnalyticsTrend mesure pour les sites web, les extensions de navigateur et les applications, avec chaque chiffre qui l’encadre : objectifs, entonnoirs, parcours, durée de conservation des données, offres, membres et jetons."
-source: 149bb74918e26cbc
+source: 1303d99db6ef98e1
 ---
 
 # Fonctionnalités et limites
@@ -75,7 +75,7 @@ choisis, et chaque filtre, et compare la période avec la précédente.
 | Avertissements | Les Admins reçoivent un e-mail à 80 % et à 100 % de l’offre |
 | Au-delà de l’offre | La collecte continue jusqu’à 120 %, puis s’interrompt jusqu’au mois suivant |
 | Débit | 50 événements par seconde et par projet, pics de 500 ; 10 par seconde d’une même adresse |
-| Auto-hébergement | Gratuit et open source sous AGPL-3.0 : hébergez votre propre copie, avec toutes les fonctionnalités et sans limite. Voir [Auto-hébergement](/fr/guide/self-hosting) |
+| Auto-hébergement | Gratuit et open source sous AGPL-3.0 : hébergez votre propre copie, avec toutes les fonctionnalités et sans limite mensuelle. Voir [Auto-hébergement](/fr/guide/self-hosting) |
 
 ## Personnes et accès {#people-and-access}
 

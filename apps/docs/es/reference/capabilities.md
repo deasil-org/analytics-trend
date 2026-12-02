@@ -1,6 +1,6 @@
 ---
 description: "Lo que AnalyticsTrend mide para sitios web, extensiones de navegador y aplicaciones, con cada cifra que lo limita: objetivos, embudos, recorridos, cuánto tiempo se guardan los datos, planes, miembros y tokens."
-source: 149bb74918e26cbc
+source: 1303d99db6ef98e1
 ---
 
 # Capacidades y límites
@@ -75,7 +75,7 @@ cada filtro, y compara el periodo con el anterior.
 | Avisos | Los Admins reciben un correo al 80 % y al 100 % del plan |
 | Por encima del plan | La recopilación continúa hasta el 120 % y luego se pausa hasta el mes siguiente |
 | Ritmo | 50 eventos por segundo por proyecto, picos de 500; 10 por segundo desde una misma dirección |
-| Alojamiento propio | Gratis y de código abierto bajo la AGPL-3.0: aloja tu propia copia, con todas las funciones y sin límites. Consulta [Alojamiento propio](/es/guide/self-hosting) |
+| Alojamiento propio | Gratis y de código abierto bajo la AGPL-3.0: aloja tu propia copia, con todas las funciones y sin límites mensuales. Consulta [Alojamiento propio](/es/guide/self-hosting) |
 
 ## Personas y acceso {#people-and-access}
 

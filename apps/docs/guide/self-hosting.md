@@ -6,7 +6,7 @@ description: How to run your own copy of AnalyticsTrend, free and open source un
 
 AnalyticsTrend is open source under the [GNU AGPL-3.0](https://github.com/deasil-org/analytics-trend/blob/master/LICENSE),
 and you can run your own copy for free, on your own server and domain. A self-hosted copy has
-every feature, with no plans, no limits and no billing, and it never sends anything to
+every feature, with no plans, no monthly limits and no billing, and it never sends anything to
 analyticstrend.com.
 
 This guide goes from an empty server to your first counted event, then covers email, your own
@@ -17,7 +17,9 @@ logo, backups and upgrades.
 - A server with **Docker Engine** and the **Docker Compose** plugin, and **git**.
 - A **domain** or subdomain, such as `analytics.example.org`, whose DNS points at the server.
 - Ports **80** and **443** open to the internet. Caddy, which comes with the copy, fetches and
-  renews the HTTPS certificate for your domain by itself.
+  renews the HTTPS certificate for your domain by itself. Visitors reach it directly: a load
+  balancer or CDN in front of it would make every visitor share that proxy's address, and with
+  it the location and the per-address share of the event rate.
 - An **SMTP account** for email, from any provider. You can start without one; see
   [Email](#email).
 
@@ -39,8 +41,7 @@ Open `.env` and fill it in. Generate each of the two keys with this command, onc
 openssl rand -hex 32
 ```
 
-These settings are required. The API refuses to start without them, and its log says which is
-missing.
+These settings are required. Without them the copy does not start, and it says which is missing.
 
 | Setting | What it is |
 | --- | --- |
@@ -131,7 +132,8 @@ SMTP_URL=smtp://user:password@smtp.example.org:587
 Send from your own domain in `MAIL_FROM`, and set up that domain's SPF and DKIM records as your
 provider asks, so that the mail is not marked as spam.
 
-Without `SMTP_URL`, no email is sent. The API's log names each one, without its link, so no
+Without `SMTP_URL`, no email is sent, and you can still invite people: copy each invitation's
+link when it is shown. The API's log names each one, without its link, so no
 sign-in link ever sits in a log. To sign someone in, such as yourself after a lost password,
 make a one-hour link with:
 
@@ -157,10 +159,13 @@ Keep a copy of `.env` too, somewhere safe: without its `TWO_FACTOR_KEY` nobody c
 their authenticator, and without its `SESSION_SECRET` everyone is signed out. Keep the `brand`
 folder if you use one.
 
-To restore a backup into an empty copy:
+To restore a backup, start a new copy's database on its own, restore into it, then start the
+rest:
 
 ```bash
+docker compose -f docker-compose.selfhost.yml up -d postgres
 docker compose -f docker-compose.selfhost.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < analytics-backup.sql
+docker compose -f docker-compose.selfhost.yml up -d --build
 ```
 
 ## Upgrading {#upgrading}
@@ -196,7 +201,8 @@ The AnalyticsTrend name and logo are covered by [the name and logo policy](https
 - It never sends anything to analyticstrend.com, or to anyone but the mail provider you choose.
   Building the images downloads the location database and the referrer lists once; the running
   copy fetches nothing.
-- It has no plans, no limits and no billing.
+- It has no plans, no monthly limits and no billing. The safeguards stay, as on the hosted
+  service: 50 events a second per project and 200 event names, for example.
 - It keeps every [privacy promise](/guide/what-is-analyticstrend) the hosted service does: no
   cookies on the people measured, no fingerprinting, and the IP address discarded once it has
   given a country and a region.
