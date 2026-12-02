@@ -4,7 +4,7 @@ import {
     validateEvent,
     type IncomingEvent,
 } from "@analyticstrend/event-schema";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { prisma } from "../db.ts";
 import { filterByCardinality } from "./cardinality.ts";
 import { clientIp } from "./client-ip.ts";
@@ -30,11 +30,18 @@ export async function collectRoutes(
     app: FastifyInstance,
     limits: {
         limiter: RateLimiter;
+        sender: RateLimiter;
         paused: PausedProjects;
         stopped: PausedProjects;
         billingUrl: string;
     },
 ) {
+    // The sending address is a key in the limiter's memory, never stored.
+    const takeForSender = (request: FastifyRequest, projectId: string, count: number) => {
+        const address = clientIp(request);
+        return address ? limits.sender.take(`${projectId} ${address}`, count) : 0;
+    };
+
     // One endpoint, one error semantics: anything wrong with the *envelope* is
     // a 400, because the request as a whole cannot be attributed or stored.
     // Anything wrong with an individual *event* — a bad name, an unparseable
@@ -101,8 +108,17 @@ export async function collectRoutes(
                 .send({ error: `This account has no plan. Choose one at ${limits.billingUrl}` });
         }
 
-        // Per project, so one runaway sender cannot crowd out the rest. The SDKs retry a 429 later with the same event ids, so a
-        // short spike loses nothing.
+        // Per project, so one runaway project cannot crowd out the rest, and
+        // first per sending address within it, so one sender cannot spend the
+        // share the site's other visitors need. The SDKs retry a 429 later with
+        // the same event ids, so a short spike loses nothing.
+        const senderWait = takeForSender(request, project.id, envelope.events.length);
+        if (senderWait > 0) {
+            return reply
+                .code(429)
+                .header("retry-after", String(senderWait))
+                .send({ error: "Too many events from this sender; try again shortly" });
+        }
         const wait = limits.limiter.take(project.id, envelope.events.length);
         if (wait > 0) {
             return reply
@@ -254,6 +270,10 @@ export async function collectRoutes(
         if (!project || project.isDemo) return reply.code(204).send();
         // A paused account stores nothing, an uninstall included.
         if ((await limits.stopped.has(project.id)) || (await limits.paused.has(project.id)))
+            return reply.code(204).send();
+        // A plain GET anyone can repeat: it takes from the same rates as a
+        // batch, and past them is dropped, unanswered as ever.
+        if (takeForSender(request, project.id, 1) > 0 || limits.limiter.take(project.id, 1) > 0)
             return reply.code(204).send();
 
         // countTowardActivity: false — the event is recorded, but it writes no

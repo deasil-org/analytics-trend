@@ -135,6 +135,21 @@ describe("ConnectView", () => {
         expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
     });
 
+    it("offers the way back to the app by its host, as a link the person follows", () => {
+        renderRoute(
+            <ConnectView
+                described={null}
+                params={PARAMS}
+                error="The app's request could not be accepted."
+                back="https://app.example/cb?error=invalid_request"
+            />,
+        );
+        expect(screen.getByRole("link", { name: "Back to app.example" })).toHaveAttribute(
+            "href",
+            "https://app.example/cb?error=invalid_request",
+        );
+    });
+
     it("sends a decision once when Allow is clicked twice", async () => {
         const { sends } = renderSending(view());
         const user = userEvent.setup();
@@ -191,18 +206,23 @@ describe("loader", () => {
         }
     });
 
-    it("follows a redirect the API asks for", async () => {
+    // Anyone may register an app and name its return address, so sending the
+    // browser there at once would make this page a link that starts here and
+    // lands on anyone's site. The app's error is shown here instead, with a
+    // link back that names the host, for the person to follow or not.
+    it("shows an error the app made, with a link back, rather than sending the browser there", async () => {
         const mock = mockApi((_m, path) =>
             path.startsWith("/api/oauth/authorize")
                 ? json({ redirect: "https://app.example/cb?error=invalid_request" }, 400)
                 : undefined,
         );
         try {
-            const response = await caught(get());
-            expect(response?.status).toBe(302);
-            expect(response!.headers.get("location")).toBe(
-                "https://app.example/cb?error=invalid_request",
-            );
+            const data = (await get()) as { described: null; back: string; error: string };
+            expect(data).toMatchObject({
+                described: null,
+                back: "https://app.example/cb?error=invalid_request",
+            });
+            expect(data.error).toBe("The app's request could not be accepted.");
         } finally {
             mock.restore();
         }

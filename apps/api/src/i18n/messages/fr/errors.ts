@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "Ce code de configuration n’est pas le bon. Le serveur l’a affiché dans son journal au démarrage.",
     wrongEmailOrPassword: "L’e-mail ou le mot de passe est incorrect",
+    tooManySignIns: "Trop de tentatives de connexion. Réessayez dans 15 minutes.",
     enterSignupEmail: "Saisissez l’adresse e-mail avec laquelle vous vous êtes inscrit",
     resetLinkExpired:
         "Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
@@ -46,6 +47,8 @@ export default {
     deleteAccountsFirst: "Supprimez d’abord ces comptes : vous en êtes le seul admin",
     noSuchMember: "Membre introuvable",
     resetOwnOnGeneral: "Réinitialisez la vôtre dans Compte → Général",
+    memberOfOtherAccounts:
+        "Cette personne appartient aussi à un compte que vous n’administrez pas. Elle peut réinitialiser elle-même son application d’authentification depuis la page de connexion.",
     nameRequired: "Le nom est obligatoire, jusqu’à {max} caractères",
     inviteCodeRequired: "Un code d’invitation est obligatoire tant qu’AnalyticsTrend est en bêta",
     chooseTimeZone: "Choisissez un fuseau horaire dans la liste",

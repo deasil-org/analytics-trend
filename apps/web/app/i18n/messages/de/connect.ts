@@ -17,4 +17,6 @@ export default {
     cancel: "Abbrechen",
     notAllowed: "Keines Ihrer Konten erlaubt Ihnen bisher, Apps zu verbinden.",
     invalidTitle: "Diese Verbindung kann nicht hergestellt werden",
+    appRequestRefused: "Die Anfrage der App konnte nicht angenommen werden.",
+    backTo: "Zurück zu {host}",
 } satisfies Catalog<typeof en>;

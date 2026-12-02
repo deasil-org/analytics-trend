@@ -14,4 +14,6 @@ export default {
     cancel: "Cancel",
     notAllowed: "None of your accounts lets you connect apps yet.",
     invalidTitle: "This connection cannot be made",
+    appRequestRefused: "The app's request could not be accepted.",
+    backTo: "Back to {host}",
 } as const;

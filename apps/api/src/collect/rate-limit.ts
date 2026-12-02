@@ -11,6 +11,11 @@ export type RateLimiter = {
 
 export const COLLECT_RATE = { perSecond: 50, burst: 500 };
 
+// Each sending address's share of one project's rate, so one sender cannot
+// spend what the site's other visitors need. A visitor's batch is at most 100
+// events. The address is a key in memory only, gone a minute after it stops.
+export const SENDER_RATE = { perSecond: 10, burst: 200 };
+
 const SWEEP_MS = 60_000;
 
 export function createRateLimiter(options: {

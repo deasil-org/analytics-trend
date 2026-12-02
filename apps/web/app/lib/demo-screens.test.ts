@@ -49,10 +49,16 @@ describe("the demo's screens", () => {
             /if \(typeof demoDoor !== "function" \|\| typeof keepDemoPass !== "function"\) \{?\s*throw new Error\(/,
         );
         expect(server).toMatch(/fastify\.addHook\("onRequest"/);
-        // Nothing of app/ beyond what the image copies.
-        expect([...server.matchAll(/from "(\.\/app\/[^"]+)"/g)].map((match) => match[1])).toEqual([
-            "./app/lib/url.ts",
-        ]);
+        // Nothing of app/ beyond what the image copies, and those files import
+        // nothing of app/ themselves.
+        const dockerfile = readFileSync(path.join(APP, "..", "Dockerfile"), "utf8");
+        const imported = [...server.matchAll(/from "\.\/(app\/[^"]+)"/g)].map((match) => match[1]!);
+        expect(imported).toContain("app/lib/url.ts");
+        for (const file of imported) {
+            expect(dockerfile, file).toContain(`/app/apps/web/${file} ./apps/web/${file}`);
+            const source = readFileSync(path.join(APP, "..", file), "utf8");
+            expect(source, file).not.toMatch(/from "\.{1,2}\//);
+        }
     });
 
     // What the door hands back when it lets a request in with a pass in its

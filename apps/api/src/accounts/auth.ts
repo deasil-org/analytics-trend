@@ -26,6 +26,19 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
     return bcrypt.compare(password, hash);
 }
 
+// Compared against when no login has the email, so an unknown email takes as
+// long to refuse as a wrong password: the timing tells nothing either.
+const NO_LOGIN_HASH = bcrypt.hashSync("no login has this email", SALT_ROUNDS);
+
+/** Whether the password is the login's; false, after the same work, when there is no login. */
+export async function verifyLoginPassword(
+    password: string,
+    login: { passwordHash: string } | null,
+): Promise<boolean> {
+    const matches = await bcrypt.compare(password, login?.passwordHash ?? NO_LOGIN_HASH);
+    return login !== null && matches;
+}
+
 // The session cookie's encryption key for @fastify/secure-session, read as a
 // 64-character hex string (32 bytes) from SESSION_SECRET rather than through
 // the package's own file-based genkey CLI. Every other secret in this project

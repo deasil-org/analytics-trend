@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
 import { createRequestHandler, type ServerBuild } from "react-router";
+import { declaredTooLarge, limitBody } from "./app/lib/body-limit.server.ts";
 import { logPath, requestUrl } from "./app/lib/url.ts";
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -86,6 +87,10 @@ fastify.addContentTypeParser("*", (_request, payload, done) => {
 // A request let in with a pass in its address is passed on without it: the
 // app never sees a pass, so no loader reads one and no link is drawn with one.
 fastify.addHook("onRequest", async (request, reply) => {
+    // A body declared over the limit is refused before a byte of it is read;
+    // one that grows past it unannounced is stopped as it arrives (below).
+    if (declaredTooLarge(request.raw.headers))
+        return reply.status(413).type("text/plain").send("Payload Too Large");
     const answer = demoDoor({
         method: request.method,
         url: request.raw.url ?? "/",
@@ -116,7 +121,7 @@ fastify.all("/*", async (request, reply) => {
         headers: new Headers(request.raw.headers as Record<string, string>),
         // @ts-expect-error -- Node's Request accepts a Readable-derived web stream
         // body; the DOM lib types do not yet reflect the Node runtime's interop.
-        body: hasBody ? Readable.toWeb(request.raw) : undefined,
+        body: hasBody ? Readable.toWeb(limitBody(request.raw)) : undefined,
         duplex: hasBody ? "half" : undefined,
     });
 

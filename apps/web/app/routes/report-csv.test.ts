@@ -27,9 +27,14 @@ const GOAL = {
     filling: false,
 };
 
+// A comment is one cell, so one with a comma in it comes quoted
+// (csv.ts): read back as the text it holds.
+const unquoted = (line: string) =>
+    line.startsWith('"# ') && line.endsWith('"') ? line.slice(1, -1).replaceAll('""', '"') : line;
+
 function lines(body: string) {
     expect(body.startsWith("﻿")).toBe(true);
-    const all = body.slice(1).split("\r\n").filter(Boolean);
+    const all = body.slice(1).split("\r\n").filter(Boolean).map(unquoted);
     return {
         comments: all.filter((line) => line.startsWith("# ")),
         table: all.filter((line) => !line.startsWith("# ")),

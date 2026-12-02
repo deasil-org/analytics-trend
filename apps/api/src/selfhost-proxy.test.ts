@@ -42,4 +42,17 @@ describe("the self-hosted proxy", () => {
             [],
         );
     });
+
+    // Without HSTS, someone on the network can strip HTTPS from a first visit
+    // and relay the password and the code. Without a size limit, one huge form
+    // post fills the dashboard's memory (the largest real upload is a 50 MB
+    // import).
+    it("keeps browsers on HTTPS, and refuses bodies over 55 MB", () => {
+        expect(CADDYFILE).toMatch(/header \{[^}]*Strict-Transport-Security "max-age=31536000"/s);
+        expect(CADDYFILE).toMatch(/header \{[^}]*X-Content-Type-Options "nosniff"/s);
+        expect(CADDYFILE).toMatch(
+            /header \{[^}]*Referrer-Policy "strict-origin-when-cross-origin"/s,
+        );
+        expect(CADDYFILE).toMatch(/request_body \{\s*max_size 55MB\s*\}/);
+    });
 });

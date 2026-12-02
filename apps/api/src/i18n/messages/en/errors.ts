@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "That setup code is not right. The server printed it in its log when it started.",
     wrongEmailOrPassword: "Email or password is incorrect",
+    tooManySignIns: "Too many attempts to sign in. Try again in 15 minutes.",
     enterSignupEmail: "Enter the email address you signed up with",
     resetLinkExpired: "This reset link has expired or has already been used. Request a new one.",
     sendOnBoolean: "Send on: true or false",
@@ -48,6 +49,8 @@ export default {
     deleteAccountsFirst: "Delete these accounts first: you are their only admin",
     noSuchMember: "No such member",
     resetOwnOnGeneral: "Reset your own on Account → General",
+    memberOfOtherAccounts:
+        "This person also belongs to an account you don't administer. They can reset their authenticator themselves from the sign-in page.",
     nameRequired: "Name is required, up to {max} characters",
     inviteCodeRequired: "An invite code is required while AnalyticsTrend is in beta",
     chooseTimeZone: "Choose a time zone from the list",

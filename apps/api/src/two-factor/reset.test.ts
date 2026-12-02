@@ -135,6 +135,38 @@ describe("an Admin's reset", () => {
         expect(await factorOf(sam.id)).not.toBeNull();
     });
 
+    // The second factor is the login's, not one account's: removing it, or
+    // cancelling a reset the member asked for, also weakens or locks every
+    // other account they belong to. So an Admin may do it only when they are an
+    // Admin of each of those accounts too.
+    it("refuses a member who also belongs to an account the Admin does not administer", async () => {
+        const { account, ana, sam } = await seed();
+        const other = await prisma.account.findFirstOrThrow({
+            where: { name: "vitest-2fa-reset-other" },
+        });
+        await prisma.membership.create({
+            data: { userId: sam.id, accountId: other.id, role: "admin" },
+        });
+        const app = buildTestApp();
+        const anaSession = await signIn(app, "ana");
+        const url = `/api/accounts/${account.id}/members/${sam.id}/two-factor-reset`;
+
+        const reset = await app.inject({ method: "POST", url, headers: { cookie: anaSession } });
+        expect(reset.statusCode).toBe(409);
+        expect(reset.json().error).toContain("sign-in page");
+        expect(await factorOf(sam.id)).not.toBeNull();
+        const cancel = await app.inject({ method: "DELETE", url, headers: { cookie: anaSession } });
+        expect(cancel.statusCode).toBe(409);
+
+        // An Admin of both accounts may.
+        await prisma.membership.create({
+            data: { userId: ana.id, accountId: other.id, role: "admin" },
+        });
+        const allowed = await app.inject({ method: "POST", url, headers: { cookie: anaSession } });
+        expect(allowed.statusCode).toBe(204);
+        expect(await factorOf(sam.id)).toBeNull();
+    });
+
     it("shows each member's state on the members list", async () => {
         const { account, sam } = await seed();
         const app = buildTestApp();

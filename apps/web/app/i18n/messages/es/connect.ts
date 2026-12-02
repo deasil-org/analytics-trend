@@ -16,4 +16,6 @@ export default {
     cancel: "Cancelar",
     notAllowed: "Ninguna de tus cuentas te permite todavía conectar aplicaciones.",
     invalidTitle: "No se puede hacer esta conexión",
+    appRequestRefused: "No se pudo aceptar la solicitud de la aplicación.",
+    backTo: "Volver a {host}",
 } satisfies Catalog<typeof en>;

@@ -24,6 +24,23 @@ describe("createMailSender", () => {
         expect(delivery).toBe("logged");
         expect(warn.mock.calls[0]![0]).toContain("to: bob@acme.test");
     });
+
+    // Privacy promise 1.6: credentials are never logged in the clear. In
+    // production the log names the email, not its link; the operator mints a
+    // link with the reset-link command instead.
+    it("in production, logs who and what, never the message and its link", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const link = "https://analytics.example.org/reset/9f2c4e6a8b1d3f5a7c9e0b2d4f6a8c1e";
+
+        await createMailSender({ NODE_ENV: "production" })({ ...MAIL, text: `Reset: ${link}` });
+
+        const line = warn.mock.calls[0]![0] as string;
+        expect(line).toContain("to: bob@acme.test");
+        expect(line).toContain("subject: Hello");
+        expect(line).not.toContain(link);
+        expect(line).not.toMatch(/[0-9a-f]{32}/);
+        expect(line).toContain("reset-link");
+    });
 });
 
 describe("sendQuietly", () => {

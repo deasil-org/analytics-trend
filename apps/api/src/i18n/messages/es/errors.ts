@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "Ese código de configuración no es correcto. El servidor lo mostró en su registro al arrancar.",
     wrongEmailOrPassword: "El correo o la contraseña no son correctos",
+    tooManySignIns: "Demasiados intentos de iniciar sesión. Inténtalo dentro de 15 minutos.",
     enterSignupEmail: "Escribe la dirección de correo con la que te registraste",
     resetLinkExpired:
         "Este enlace de restablecimiento ha caducado o ya se ha usado. Pide uno nuevo.",
@@ -46,6 +47,8 @@ export default {
     deleteAccountsFirst: "Elimina primero estas cuentas: eres su único admin",
     noSuchMember: "No existe ese miembro",
     resetOwnOnGeneral: "Restablece el tuyo en Cuenta → General",
+    memberOfOtherAccounts:
+        "Esta persona también pertenece a una cuenta que no administras. Puede restablecer su autenticador desde la página de inicio de sesión.",
     nameRequired: "El nombre es obligatorio, hasta {max} caracteres",
     inviteCodeRequired: "Hace falta un código de invitación mientras AnalyticsTrend esté en beta",
     chooseTimeZone: "Elige una zona horaria de la lista",

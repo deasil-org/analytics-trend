@@ -66,14 +66,22 @@ export function createMailSender(env: NodeJS.ProcessEnv = process.env): MailSend
     const from = env.MAIL_FROM ?? "AnalyticsTrend <no-reply@analyticstrend.com>";
 
     if (!url) {
-        // Without a provider the message goes to the server log. That keeps the
-        // flow usable before mail is configured: an operator can read the link out
-        // of the log, or mint one directly with the reset-link command. It is also
-        // why this logs rather than throws — a missing provider must not turn
-        // "forgot password" into a 500 that tells the requester something failed.
+        // Without a provider the message goes to the server log, so the flow
+        // stays usable before mail is configured. It logs rather than throws: a
+        // missing provider must not turn "forgot password" into a 500 that tells
+        // the requester something failed.
+        //
+        // In production the log names the email but never holds its text, whose
+        // links are credentials (privacy promise 1.6). The operator mints a link
+        // with the reset-link command instead, which also confirms the address.
+        // On a developer's machine the whole message is printed, to follow it.
+        const production = env.NODE_ENV === "production";
         return async (mail) => {
+            const body = production
+                ? "  Its link is not written here. For a sign-in link, run the reset-link command for this address."
+                : mail.text;
             console.warn(
-                `[mail] SMTP_URL is not set, so this was not sent.\n  to: ${mail.to}\n  subject: ${mail.subject}\n${mail.text}`,
+                `[mail] SMTP_URL is not set, so this was not sent.\n  to: ${mail.to}\n  subject: ${mail.subject}\n${body}`,
             );
             return "logged";
         };

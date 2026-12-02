@@ -1,5 +1,5 @@
 import { LIMITS } from "@analyticstrend/event-schema";
-import { ROLLUP_RECOMPUTE_DAYS } from "../analytics/rollup.ts";
+import { RAW_RETENTION_DAYS, ROLLUP_RECOMPUTE_DAYS } from "../analytics/rollup.ts";
 import { prisma } from "../db.ts";
 import { ENGAGEMENT_EVENT } from "../visits/signal.ts";
 
@@ -43,10 +43,16 @@ export async function filterByCardinality(
     // wire and the result is bounded by MAX_DISTINCT_EVENT_NAMES by
     // construction. Same ruling as analytics/queries.ts, where the identical
     // shape became a COUNT(DISTINCT).
+    //
+    // Only names sent in the last RAW_RETENTION_DAYS count, as the naming
+    // guide says: a name nobody sends any more frees its place. Counting the
+    // whole history let anyone who read a site's public write key fill the
+    // list with junk once and refuse every new name the site ever sent.
+    const remembered = new Date(now.getTime() - RAW_RETENTION_DAYS * 86_400_000);
     const [rolledUp, recent] = await Promise.all([
         prisma.dailyEventCount.groupBy({
             by: ["name"],
-            where: { projectId },
+            where: { projectId, day: { gte: remembered } },
         }),
         prisma.event.groupBy({
             by: ["name"],

@@ -218,12 +218,16 @@ export const ORIGIN_RETENTION_DAYS = 30;
 // How long the record of sent email is kept.
 export const EMAIL_LOG_RETENTION_DAYS = 90;
 
+// How long raw events are kept, and how long an event name keeps its place in
+// a project's list of names after it was last sent.
+export const RAW_RETENTION_DAYS = 90;
+
 export async function runRollup(
     options: RollupOptions = {},
 ): Promise<{ daysRecomputed: number; eventsPruned: number }> {
     const now = options.now ?? new Date();
     const recomputeDays = options.recomputeDays ?? ROLLUP_RECOMPUTE_DAYS;
-    const rawRetentionDays = options.rawRetentionDays ?? 90;
+    const rawRetentionDays = options.rawRetentionDays ?? RAW_RETENTION_DAYS;
     const dimensionCap = options.dimensionCap ?? DIMENSION_CAP;
     const { projectIds } = options;
     const inScope = projectIds ? { projectId: { in: projectIds } } : {};

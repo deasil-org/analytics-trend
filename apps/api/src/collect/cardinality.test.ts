@@ -13,7 +13,8 @@ beforeAll(async () => {
     await prisma.dailyEventCount.createMany({
         data: Array.from({ length: LIMITS.MAX_DISTINCT_EVENT_NAMES }, (_, index) => ({
             projectId,
-            day: new Date("2026-09-01T00:00:00.000Z"),
+            // Yesterday: inside the 90 days a name is remembered for.
+            day: new Date(Date.now() - 86_400_000),
             name: `known_${index}`,
             count: 1,
         })),
@@ -109,6 +110,40 @@ describe("filterByCardinality", () => {
         const result = await filterByCardinality(unrolledId, ["raw_0", "brand_new_name"]);
         expect(result.allowed).toEqual(["raw_0"]);
         expect(result.rejected).toEqual(["brand_new_name"]);
+    });
+});
+
+// Names nobody has sent for 90 days free their place, as the naming guide
+// says. Otherwise anyone who read a site's public write key could fill the
+// list with junk once and refuse every new name the site ever sends.
+describe("filterByCardinality and names no longer sent", () => {
+    const now = new Date("2026-12-01T12:00:00.000Z");
+    const seed = async (name: string, daysAgo: number) => {
+        const { projectId: id } = await provisionProject(ACCOUNT, name, "extension");
+        await prisma.dailyEventCount.createMany({
+            data: Array.from({ length: LIMITS.MAX_DISTINCT_EVENT_NAMES }, (_, index) => ({
+                projectId: id,
+                day: new Date(now.getTime() - daysAgo * 86_400_000),
+                name: `junk_${index}`,
+                count: 1,
+            })),
+        });
+        return id;
+    };
+
+    it("frees the place of a name last seen more than 90 days ago", async () => {
+        const id = await seed("aged-project", 100);
+        const result = await filterByCardinality(id, ["checkout_v2"], now);
+        expect(result.allowed).toEqual(["checkout_v2"]);
+        expect(result.rejected).toEqual([]);
+        await prisma.dailyEventCount.deleteMany({ where: { projectId: id } });
+    });
+
+    it("still counts a name last seen 89 days ago", async () => {
+        const id = await seed("recent-project", 89);
+        const result = await filterByCardinality(id, ["checkout_v2"], now);
+        expect(result.rejected).toEqual(["checkout_v2"]);
+        await prisma.dailyEventCount.deleteMany({ where: { projectId: id } });
     });
 });
 

@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "Dieser Einrichtungscode stimmt nicht. Der Server hat ihn beim Start in sein Protokoll geschrieben.",
     wrongEmailOrPassword: "E-Mail oder Passwort ist falsch",
+    tooManySignIns: "Zu viele Anmeldeversuche. Versuchen Sie es in 15 Minuten noch einmal.",
     enterSignupEmail: "Geben Sie die E-Mail-Adresse ein, mit der Sie sich registriert haben",
     resetLinkExpired:
         "Dieser Link zum Zurücksetzen ist abgelaufen oder wurde schon verwendet. Fordern Sie einen neuen an.",
@@ -47,6 +48,8 @@ export default {
     deleteAccountsFirst: "Löschen Sie zuerst diese Konten: Sie sind ihr einziger Admin",
     noSuchMember: "Mitglied nicht gefunden",
     resetOwnOnGeneral: "Setzen Sie Ihre eigene unter Konto → Allgemein zurück",
+    memberOfOtherAccounts:
+        "Diese Person gehört auch zu einem Konto, das Sie nicht verwalten. Sie kann ihren Authenticator selbst über die Anmeldeseite zurücksetzen.",
     nameRequired: "Ein Name ist erforderlich, bis zu {max} Zeichen",
     inviteCodeRequired:
         "Solange AnalyticsTrend in der Beta ist, ist ein Einladungscode erforderlich",

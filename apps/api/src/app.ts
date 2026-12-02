@@ -15,7 +15,12 @@ import { notificationRoutes } from "./accounts/notification-routes.ts";
 import { accountRoutes } from "./accounts/routes.ts";
 import { createPausedProjects, NEVER_PAUSED, type PausedProjects } from "./collect/paused.ts";
 import { isHosted } from "./edition.ts";
-import { COLLECT_RATE, createRateLimiter, type RateLimiter } from "./collect/rate-limit.ts";
+import {
+    COLLECT_RATE,
+    SENDER_RATE,
+    createRateLimiter,
+    type RateLimiter,
+} from "./collect/rate-limit.ts";
 import { collectRoutes } from "./collect/routes.ts";
 import { createDemoGate, type DemoGate } from "./demo/gate.ts";
 import { demoRoutes } from "./demo/routes.ts";
@@ -75,6 +80,8 @@ export type AppOptions = {
     // Injected so tests reach the collector's rate limit in a few events.
     // Defaults to 50 a second with bursts of 500.
     collectLimiter?: RateLimiter;
+    // Each sending address's share of a project's rate. Defaults to SENDER_RATE.
+    senderLimiter?: RateLimiter;
     // Injected so tests can decide which projects are paused. Defaults to this
     // month's paused accounts, loaded once a minute.
     pausedProjects?: PausedProjects;
@@ -176,6 +183,7 @@ export function buildApp(options: AppOptions = {}) {
 
     app.register(collectRoutes, {
         limiter: options.collectLimiter ?? createRateLimiter(COLLECT_RATE),
+        sender: options.senderLimiter ?? createRateLimiter(SENDER_RATE),
         paused:
             options.pausedProjects ??
             (hosted
