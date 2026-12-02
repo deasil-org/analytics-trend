@@ -2,7 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { prisma } from "../db.ts";
 import { countPending } from "../admin/domain-review.ts";
 import { membershipsOf, pickCurrent } from "./access.ts";
-import { MIN_PASSWORD_LENGTH, hashPassword, verifyPassword } from "./auth.ts";
+import { MIN_PASSWORD_LENGTH, hashPassword, verifyLoginPassword } from "./auth.ts";
+import { clientIp } from "../collect/client-ip.ts";
+import { createLimiter } from "../mcp/limit.ts";
 import { redeemInviteCode, anyLogin, isSetupCode } from "./invites.ts";
 import type { MailSender } from "../mail/send.ts";
 import { requestPasswordReset, resetPassword } from "./password-reset.ts";
@@ -62,6 +64,15 @@ declare module "@fastify/secure-session" {
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Failed sign-ins allowed in a window, per email and per address: enough for a
+// person who mistypes, far too few to guess with.
+const SIGN_IN_WINDOW_MS = 15 * 60 * 1000;
+const FAILED_PER_EMAIL = 10;
+const FAILED_PER_ADDRESS = 30;
+
+// How long a session lasts after its sign-in, whatever renews its cookie.
+export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 function asTrimmedString(value: unknown): string {
     return typeof value === "string" ? value.trim() : "";
 }
@@ -99,6 +110,13 @@ export function requireSession(app: FastifyInstance) {
         // delete when a password is reset; this comparison is what signs out
         // whoever was using the old password.
         const authAt = request.session.get("authAt") ?? 0;
+        // Every request renews the cookie, so a copy kept in use would last
+        // for ever, and signing out cannot reach it. A session ends 24 hours
+        // after its sign-in, whatever renewed it since.
+        if (Date.now() - authAt > SESSION_MAX_AGE_MS) {
+            request.session.delete();
+            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
+        }
         if (user.passwordChangedAt && authAt < user.passwordChangedAt.getTime()) {
             request.session.delete();
             return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
@@ -274,18 +292,39 @@ export async function accountRoutes(
         return reply.code(201).send({ accountId: account.id, userId: user.id });
     });
 
+    const failedByEmail = createLimiter({ limit: FAILED_PER_EMAIL, windowMs: SIGN_IN_WINDOW_MS });
+    const failedByAddress = createLimiter({
+        limit: FAILED_PER_ADDRESS,
+        windowMs: SIGN_IN_WINDOW_MS,
+    });
+
     app.post("/api/login", async (request, reply) => {
         const body = (request.body ?? {}) as Record<string, unknown>;
         const email = asTrimmedString(body.email).toLowerCase();
         const password = typeof body.password === "string" ? body.password : "";
 
+        // Failed attempts are limited per email and per address, before any
+        // bcrypt work: each guess costs a quarter-second in the process that
+        // also collects every customer's events. The address is a key in
+        // memory, never logged.
+        const now = Date.now();
+        const address = clientIp(request) ?? "unknown";
+        if (failedByAddress.blocked(address, now) || failedByEmail.blocked(email, now)) {
+            return reply
+                .code(429)
+                .header("retry-after", String(SIGN_IN_WINDOW_MS / 1000))
+                .send({ error: t(requestLocale(request), "tooManySignIns") });
+        }
+
         const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
-        const ok = user ? await verifyPassword(password, user.passwordHash) : false;
+        const ok = await verifyLoginPassword(password, user);
 
         // One status and one message for both "no such email" and "wrong
-        // password". Distinguishing them turns this form into a way to ask which
-        // addresses hold accounts here.
+        // password", after the same work. Distinguishing them turns this form
+        // into a way to ask which addresses hold accounts here.
         if (!user || !ok) {
+            failedByAddress.take(address, now);
+            failedByEmail.take(email, now);
             return reply
                 .code(401)
                 .send({ error: t(requestLocale(request), "wrongEmailOrPassword") });

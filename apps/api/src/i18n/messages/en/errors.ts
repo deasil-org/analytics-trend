@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "That setup code is not right. The server printed it in its log when it started.",
     wrongEmailOrPassword: "Email or password is incorrect",
+    tooManySignIns: "Too many attempts to sign in. Try again in 15 minutes.",
     enterSignupEmail: "Enter the email address you signed up with",
     resetLinkExpired: "This reset link has expired or has already been used. Request a new one.",
     sendOnBoolean: "Send on: true or false",

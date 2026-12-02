@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "Ese código de configuración no es correcto. El servidor lo mostró en su registro al arrancar.",
     wrongEmailOrPassword: "El correo o la contraseña no son correctos",
+    tooManySignIns: "Demasiados intentos de iniciar sesión. Inténtalo dentro de 15 minutos.",
     enterSignupEmail: "Escribe la dirección de correo con la que te registraste",
     resetLinkExpired:
         "Este enlace de restablecimiento ha caducado o ya se ha usado. Pide uno nuevo.",

@@ -14,6 +14,7 @@ export default {
     setupCodeInvalid:
         "Dieser Einrichtungscode stimmt nicht. Der Server hat ihn beim Start in sein Protokoll geschrieben.",
     wrongEmailOrPassword: "E-Mail oder Passwort ist falsch",
+    tooManySignIns: "Zu viele Anmeldeversuche. Versuchen Sie es in 15 Minuten noch einmal.",
     enterSignupEmail: "Geben Sie die E-Mail-Adresse ein, mit der Sie sich registriert haben",
     resetLinkExpired:
         "Dieser Link zum Zurücksetzen ist abgelaufen oder wurde schon verwendet. Fordern Sie einen neuen an.",

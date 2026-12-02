@@ -156,6 +156,7 @@
   "errors.tokensNotAllowed": "8832b88a38a8ebbb",
   "errors.tooManyCodes": "046e75bdc7ec8783",
   "errors.tooManyEmails": "8400877050046744",
+  "errors.tooManySignIns": "5846f9da0a1236be",
   "errors.typeAccountToDelete": "67490b8042e06b78",
   "errors.typeEmailToDelete": "ddf8ab39fc80d3b8",
   "errors.unsubscribeInvalid": "5c17624e0bf79a8b",

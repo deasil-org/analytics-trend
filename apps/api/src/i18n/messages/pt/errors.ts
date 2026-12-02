@@ -13,6 +13,7 @@ export default {
     setupCodeInvalid:
         "Esse código de configuração não está certo. O servidor mostrou-o no seu registo ao arrancar.",
     wrongEmailOrPassword: "O e-mail ou a senha estão incorretos",
+    tooManySignIns: "Tentativas de entrar demais. Tente de novo em 15 minutos.",
     enterSignupEmail: "Digite o endereço de e-mail com que você se cadastrou",
     resetLinkExpired: "Este link de redefinição expirou ou já foi usado. Peça um novo.",
     sendOnBoolean: "Envie on: true ou false",
