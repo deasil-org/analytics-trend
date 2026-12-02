@@ -88,7 +88,7 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      DOMAIN: ${DOMAIN}
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env to the domain this copy is served at, such as analytics.example.org}
     ports:
       - "80:80"
       - "443:443"

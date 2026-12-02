@@ -4,7 +4,7 @@ import { countPending } from "../admin/domain-review.ts";
 import { membershipsOf, pickCurrent } from "./access.ts";
 import { MIN_PASSWORD_LENGTH, hashPassword, verifyLoginPassword } from "./auth.ts";
 import { clientIp } from "../collect/client-ip.ts";
-import { createLimiter } from "../mcp/limit.ts";
+import { createSignInLimit, SIGN_IN_WINDOW_MS } from "./sign-in-limit.ts";
 import { redeemInviteCode, anyLogin, isSetupCode } from "./invites.ts";
 import type { MailSender } from "../mail/send.ts";
 import { requestPasswordReset, resetPassword } from "./password-reset.ts";
@@ -63,12 +63,6 @@ declare module "@fastify/secure-session" {
 }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Failed sign-ins allowed in a window, per email and per address: enough for a
-// person who mistypes, far too few to guess with.
-const SIGN_IN_WINDOW_MS = 15 * 60 * 1000;
-const FAILED_PER_EMAIL = 10;
-const FAILED_PER_ADDRESS = 30;
 
 // How long a session lasts after its sign-in, whatever renews its cookie.
 export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -227,6 +221,10 @@ export async function accountRoutes(
                         data: {
                             ...userData,
                             isOperator: true,
+                            // The setup code is read on the server, so its holder
+                            // needs no email to prove the address: a copy with no
+                            // mail provider yet can still invite.
+                            emailConfirmedAt: new Date(),
                             memberships: { create: { accountId: account.id, role: "admin" } },
                         },
                     });
@@ -278,25 +276,22 @@ export async function accountRoutes(
         // send another. Caught here, because nothing else awaits it: a
         // database error while saving the link, such as the login being deleted
         // in the meantime, would otherwise be an unhandled rejection, and Node
-        // ends the process on one.
-        sendConfirmation({
-            userId: user.id,
-            email,
-            sendMail: options.sendMail,
-            log: request.log,
-            appUrl: options.appUrl,
-        }).catch((error: unknown) =>
-            request.log.error({ err: error }, "confirmation link not sent"),
-        );
+        // ends the process on one. The operator's address is confirmed already.
+        if (gate !== "setup")
+            sendConfirmation({
+                userId: user.id,
+                email,
+                sendMail: options.sendMail,
+                log: request.log,
+                appUrl: options.appUrl,
+            }).catch((error: unknown) =>
+                request.log.error({ err: error }, "confirmation link not sent"),
+            );
 
         return reply.code(201).send({ accountId: account.id, userId: user.id });
     });
 
-    const failedByEmail = createLimiter({ limit: FAILED_PER_EMAIL, windowMs: SIGN_IN_WINDOW_MS });
-    const failedByAddress = createLimiter({
-        limit: FAILED_PER_ADDRESS,
-        windowMs: SIGN_IN_WINDOW_MS,
-    });
+    const failedSignIns = createSignInLimit();
 
     app.post("/api/login", async (request, reply) => {
         const body = (request.body ?? {}) as Record<string, unknown>;
@@ -304,12 +299,12 @@ export async function accountRoutes(
         const password = typeof body.password === "string" ? body.password : "";
 
         // Failed attempts are limited per email and per address, before any
-        // bcrypt work: each guess costs a quarter-second in the process that
-        // also collects every customer's events. The address is a key in
-        // memory, never logged.
+        // bcrypt work (sign-in-limit.ts). The dashboard passes the visitor's
+        // address on; the API is reachable only through the proxy, so the
+        // entry it trusts is one the proxy or the dashboard wrote.
         const now = Date.now();
         const address = clientIp(request) ?? "unknown";
-        if (failedByAddress.blocked(address, now) || failedByEmail.blocked(email, now)) {
+        if (failedSignIns.blocked(email, address, now)) {
             return reply
                 .code(429)
                 .header("retry-after", String(SIGN_IN_WINDOW_MS / 1000))
@@ -323,8 +318,7 @@ export async function accountRoutes(
         // password", after the same work. Distinguishing them turns this form
         // into a way to ask which addresses hold accounts here.
         if (!user || !ok) {
-            failedByAddress.take(address, now);
-            failedByEmail.take(email, now);
+            failedSignIns.fail(email, address, now);
             return reply
                 .code(401)
                 .send({ error: t(requestLocale(request), "wrongEmailOrPassword") });

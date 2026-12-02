@@ -355,10 +355,26 @@ describe(".env.example", () => {
     });
 
     it("says which settings a self-hosted copy must set", () => {
-        for (const name of ["APP_URL", "MAIL_FROM", "ORGANISATION_NAME", "ACCEPT_TERMS"]) {
+        for (const name of [
+            "APP_URL",
+            "MAIL_FROM",
+            "ORGANISATION_NAME",
+            "ACCEPT_TERMS",
+            "DOMAIN",
+        ]) {
             const lines = text.split("\n");
             const at = lines.findIndex((line) => line.startsWith(`${name}=`));
             expect(lines.slice(Math.max(0, at - 4), at).join("\n"), name).toMatch(/Required/);
         }
+    });
+});
+
+describe("docker-compose.selfhost.yml's own checks", () => {
+    const text = readFileSync(join(ROOT, "docker-compose.selfhost.yml"), "utf8");
+
+    // An empty DOMAIN turns Caddy's site block into its global options, and
+    // Caddy then fails with an error that names neither. Compose says it first.
+    it("refuses to start without DOMAIN, and says so", () => {
+        expect(text).toMatch(/DOMAIN: \$\{DOMAIN:\?[^}]+\}/);
     });
 });
