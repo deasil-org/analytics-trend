@@ -346,7 +346,10 @@ describe(".env.example", () => {
             const at = lines.findIndex((each) => each.startsWith(`${name}=`));
             expect(lines[at], name).toBe(`${name}=`);
             const comment = lines.slice(0, at).reverse();
-            const block = comment.slice(0, comment.findIndex((each) => !each.startsWith("#")));
+            const block = comment.slice(
+                0,
+                comment.findIndex((each) => !each.startsWith("#")),
+            );
             expect(block.join(" "), name).toMatch(/Required/);
         }
     });

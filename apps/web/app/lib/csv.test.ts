@@ -78,17 +78,26 @@ function rfc4180(text: string): string[][] {
     const rows: string[][] = [[]];
     let cell = "";
     let quoted = false;
+    const endCell = () => {
+        rows.at(-1)!.push(cell);
+        cell = "";
+    };
     for (let i = 0; i < text.length; i += 1) {
         const char = text[i]!;
-        if (quoted) {
-            if (char === '"' && text[i + 1] === '"') ((cell += '"'), (i += 1));
-            else if (char === '"') quoted = false;
-            else cell += char;
-        } else if (char === '"') quoted = true;
-        else if (char === ",") (rows.at(-1)!.push(cell), (cell = ""));
-        else if (char === "\r" && text[i + 1] === "\n")
-            (rows.at(-1)!.push(cell), (cell = ""), rows.push([]), (i += 1));
-        else cell += char;
+        if (quoted && char === '"' && text[i + 1] === '"') {
+            cell += '"';
+            i += 1;
+        } else if (char === '"') {
+            quoted = !quoted;
+        } else if (!quoted && char === ",") {
+            endCell();
+        } else if (!quoted && char === "\r" && text[i + 1] === "\n") {
+            endCell();
+            rows.push([]);
+            i += 1;
+        } else {
+            cell += char;
+        }
     }
     return rows.filter((row) => row.length > 0);
 }
