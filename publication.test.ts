@@ -159,6 +159,35 @@ describe("contributing", () => {
     });
 });
 
+// Most readers arrive from a search or an AI assistant, as strangers: the
+// README says what this is, how to run it, how to change it and under what
+// terms, in that order, and points to each document that says more.
+describe("the README", () => {
+    it("introduces the project to a stranger", () => {
+        const readme = text("README.md");
+        const order = [
+            "## Self-hosting",
+            "## Development",
+            "## Contributing",
+            "## Security",
+            "## Licence",
+        ].map((heading) => readme.split("\n").indexOf(heading));
+        expect(order.every((at) => at > 0)).toBe(true);
+        expect([...order].sort((a, b) => a - b)).toEqual(order);
+        for (const link of [
+            "https://analyticstrend.com/docs/guide/self-hosting",
+            "(CONTRIBUTING.md)",
+            "(SECURITY.md)",
+            "(TRADEMARKS.md)",
+        ])
+            expect(readme).toContain(link);
+    });
+
+    it("says nothing about one particular server", () => {
+        expect(text("README.md")).not.toMatch(/droplet|analyticstrend\.com\/signup/i);
+    });
+});
+
 describe("the licence", () => {
     it("is the GNU AGPL, version 3, as published", () => {
         const licence = text("LICENSE");

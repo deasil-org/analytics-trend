@@ -1,94 +1,111 @@
 # AnalyticsTrend
 
-Product analytics with no cookies and no personal data. Websites, browser extensions and
-anything else that can send an event share one collector and one dashboard, each with an SDK
-of its own.
+Product analytics with no cookies and no personal data, for websites, browser extensions and
+anything else that can send an event: one collector, one dashboard, and an SDK for each.
+Reports, goals, funnels, journeys, retention and versions; imports from Google Analytics,
+Plausible and Fathom; and an MCP server, so an AI assistant can read the same numbers.
+
+[Website](https://analyticstrend.com) · [Docs](https://analyticstrend.com/docs/) ·
+[Self-hosting guide](https://analyticstrend.com/docs/guide/self-hosting)
 
 ## Privacy promises
 
-What the product does not collect is the product. The promises, the code that keeps each one,
-the tests that guard them, and the checklist every change goes through are in
-[documentation/privacy-promises.md](documentation/privacy-promises.md).
+What the product does not collect is the product: no cookies on the people measured, no
+fingerprinting, and the IP address discarded once it has given a country and a region. The
+promises, the code that keeps each one, the tests that guard them, and the checklist every
+change goes through are in [documentation/privacy-promises.md](documentation/privacy-promises.md).
 
-## Status
+## Two ways to use it
 
-Running at [analyticstrend.com](https://analyticstrend.com): the ingestion pipeline, the
-dashboard with signup (open on the hosted service, by invite code elsewhere unless
-`SIGNUP=open`), the operator pages and the docs. The marketing site and the articles on
-analyticstrend.com are not part of this repository.
+- **Hosted**, at [analyticstrend.com](https://analyticstrend.com), run by Deasil: sign up and
+  start measuring, with nothing to run yourself.
+- **Self-hosted**, free: this repository, on your own server and domain, with every feature,
+  no plans and no limits. A self-hosted copy never sends anything to analyticstrend.com.
 
-Known limits:
+Both run the same code.
 
-- **Firefox analytics are opt-out for the end user.** Mozilla accepts analytics only as an
-  optional data-collection permission, shown as a toggle at install, and leaves honouring it to
-  the extension. The SDK honours it, so Firefox numbers count only people who left it on.
-- **Email needs a mail provider.** Password resets, invitations and domain notices are all
-  built, but until `SMTP_URL` is set on the server they go to the API's log rather than to
-  the person. Invitation links are shown on screen either way, and an operator can pass on a
-  reset link from `reset-link` in the meantime.
+## Self-hosting
+
+You need a server with Docker and the Compose plugin, a domain pointing at it, and ports 80
+and 443 open.
+
+```bash
+git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git
+cd analytics-trend
+cp .env.example .env    # fill in the settings marked Required
+docker compose -f docker-compose.selfhost.yml up -d --build
+docker compose -f docker-compose.selfhost.yml logs api | grep "No login yet"
+```
+
+The last line gives the address of your sign-up page and a one-time setup code; the login you
+make with it is your copy's operator. The
+[self-hosting guide](https://analyticstrend.com/docs/guide/self-hosting) explains every
+setting, email, branding with your own logo and colour, backups and upgrades.
 
 ## The SDKs
 
 The four SDK packages, `@analyticstrend/event-schema`, `sdk-core`, `web` and `extension`,
-live in the public repository
-[deasil-org/analytics-trend-integrations](https://github.com/deasil-org/analytics-trend-integrations)
-(local folder `../analytics-trend-integrations`), MIT-licensed, and are released to npm from
-there. This repository installs them from npm like anyone else: the collector and the docs
-use `event-schema`, the dashboard measures itself with `web`, and the docs tests check the
-guides against the released `web` and `extension`.
+live in [deasil-org/analytics-trend-integrations](https://github.com/deasil-org/analytics-trend-integrations),
+MIT-licensed, and are released to npm from there. This repository installs them from npm like
+anyone else: the collector and the docs use `event-schema`, the dashboard measures itself
+with `web`, and the docs tests check the guides against the released `web` and `extension`.
 
-A change to the wire contract therefore takes two steps: release `event-schema` from the
-public repository, then raise the version here. The privacy promises cover the SDKs too, so
-a change made there goes through the same checklist.
+A change to the wire contract therefore takes two steps: release `event-schema` from that
+repository, then raise the version here. The privacy promises cover the SDKs too.
 
-## Layout
+Firefox analytics are opt-out for the person using the extension: Mozilla accepts analytics
+only as an optional data-collection permission, shown at install, and the SDK honours it, so
+Firefox numbers count only people who left it on.
+
+## Development
+
+### Layout
 
 | Path | What it is |
 | --- | --- |
-| `apps/api` | The Fastify collector, the Prisma data model, the rollup job, the analytics query module, and the operator CLIs. |
-| `apps/web` | The React Router app: signup and sign-in, the dashboard and the operator pages. |
+| `apps/api` | The Fastify collector, the Prisma data model, the rollup job, the analytics query module, the MCP server and the operator commands. |
+| `apps/web` | The React Router app: sign-up and sign-in, the dashboard and the operator pages. |
 | `apps/docs` | The VitePress guides, served under `/docs`. |
 
-## Getting started
+### Getting started
 
 You need **Node 24.22.3** or a later Node 24 (`engines` in `package.json`), pnpm 11 and
 Docker; the images run 24.22.3. Node 24 is required and is often not the default on a
-machine with several installed — check `node --version` first, because an
-older one fails the build and the tests in ways that do not point at the cause.
+machine with several installed: check `node --version` first, because an older one fails the
+build and the tests in ways that do not point at the cause.
 
 ```bash
+cp .env.example .env
 cp apps/api/.env.example apps/api/.env
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-# paste that into SESSION_SECRET in apps/api/.env
 pnpm install
 docker compose up -d postgres
 pnpm --filter api prisma:migrate
 ```
 
-`pnpm install` fetches the web app's components, `deasil-components`, from its public
-repository at the commit `pnpm-lock.yaml` pins.
+`.env` holds the development database's credentials for Docker Compose; `apps/api/.env` is
+the API's own, and already matches them. `pnpm install` fetches the web app's components,
+`deasil-components`, from their public repository at the commit `pnpm-lock.yaml` pins.
 
-The environment file comes first on purpose: installing runs `prisma generate`, which
+The API's environment file comes first on purpose: installing runs `prisma generate`, which
 reads `DATABASE_URL`. Installing before the copy still succeeds, but prints a line telling
-you to run `pnpm --filter api prisma:generate` once the file exists.
+you to run `pnpm --filter api prisma:generate` once the file exists; skipping the copy makes
+every database-backed test fail to load rather than to assert.
 
-The environment file is gitignored and holds the local Docker credential and the session
-cookie key. Skipping the copy makes `prisma generate` fail with `Cannot resolve environment
-variable: DATABASE_URL`, and every database-backed test then fails to load rather than to
-assert. Its `SESSION_SECRET` and `TWO_FACTOR_KEY` are placeholders, fine on your own
-machine; with `NODE_ENV=production` (every Compose file sets it) the API refuses to start
-with them, because anyone who read them could forge a session.
+Its `SESSION_SECRET` and `TWO_FACTOR_KEY` are placeholders, fine on your own machine. With
+`NODE_ENV=production`, which every Compose file sets, the API refuses to start with them,
+because anyone who read them could forge a session.
 
-## Commands
+### Commands
 
 | Command | What it does |
 | --- | --- |
 | `pnpm test` | The whole suite. Postgres must be running. |
 | `pnpm test:browser` | The browser tests: sign-up and two-factor sign-in, in Chromium. See below. |
 | `pnpm typecheck` | Every app. |
-| `pnpm lint` | Correctness rules only. Silent when clean. |
+| `pnpm lint` | Correctness rules, and no prettier anywhere. Silent when clean. |
 | `pnpm lint:all` | Every rule, including style. Noisy by design. |
-| `pnpm dev:api` | The collector, watching for changes. |
+| `pnpm fmt` | Formats with oxfmt, 4 spaces. `pnpm fmt:check` only checks. |
+| `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:docs` | Each app, watching for changes. |
 | `pnpm --filter api provision <account> <project> <extension\|web>` | Creates a project and prints its write key. |
 
 Run the suite on its own. It is not safe against two concurrent whole-suite runs, because
@@ -120,12 +137,12 @@ Or use a browser already installed: `E2E_BROWSER_CHANNEL=chrome pnpm test:browse
 `E2E_POSTGRES_URL` (the server, without a database name) move the rest. A failure names
 every code sent and its answer, and leaves the page as it was in `apps/web/test-results/`.
 
-## Operator commands
+### Operator commands
 
-These change or remove real customer data, so they are CLIs rather than screens. Promotion
-in particular must not be reachable from a signed-in session: the admin surface is gated by
-the `isOperator` flag, and a way to grant it in-product would let the gate open itself. Run
-them from the API container on the droplet, or against a local database in development.
+These change or remove real customer data, so they are commands rather than screens.
+Promotion in particular must not be reachable from a signed-in session: the operator pages
+are gated by the `isOperator` flag, and a way to grant it in the product would let the gate
+open itself. Run them in the API container, or against a local database in development.
 
 | Command | What it does |
 | --- | --- |
@@ -135,36 +152,39 @@ them from the API container on the droplet, or against a local database in devel
 | `pnpm --filter api reset-link <email>` | Prints a one-hour, single-use password-reset link, for when mail is not configured or did not arrive. |
 | `pnpm --filter api geoip` | Downloads the DB-IP country database the collector reads. The Docker build runs it too. |
 | `pnpm --filter api referrers` | Downloads the referrer spam blocklist and source mapping the collector reads. The Docker build runs it too. |
-| `pnpm --filter api repair-sources [projectId ...]` | Recomputes visitors' sources from the raw events still held (the last 90 days) and rebuilds the Sources report for that window. Idempotent. In the container: `docker compose exec api node dist/analytics/repair-sources.js`. |
+| `pnpm --filter api repair-sources [projectId ...]` | Recomputes visitors' sources from the raw events still held (the last 90 days) and rebuilds the Sources report for that window. Idempotent. |
 | `pnpm --filter api delete-account --list` | Every account with its id, its members and their roles, and its project count. |
 | `pnpm --filter api delete-account <accountId>` | Names that account. Deletes nothing. |
 | `pnpm --filter api delete-account <accountId> "<account name>"` | Deletes that account with every project, event and rollup it owns, and any login left with no account. |
 
-Deletion takes the account name as a second argument and refuses without an exact match —
-the same guard the settings screen puts on deleting one project, for a much larger blast
-radius. There is no undo and no soft delete. Run it with the account id alone first: that
-names the account and deletes nothing, and `--list` finds the id before you have an operator
-account to view it with.
+Deletion takes the account name as a second argument and refuses without an exact match:
+there is no undo and no soft delete. Run it with the account id alone first, which names the
+account and deletes nothing.
 
-Creating the first operator takes all three, in order: mint a code, sign up through the web
-form with it, then promote the address you signed up with. Where `SIGNUP=open`, skip the code. The first operator has to come
-from outside the product, and that outside is shell access to the server.
+The container runs the built JavaScript, not the TypeScript sources, so there the commands
+are `node dist/...`:
 
 ```bash
-docker compose exec api node dist/accounts/invites.js 1
-# sign up at https://analyticstrend.com/signup with the printed code
-docker compose exec api node dist/admin/promote.js you@example.com
+docker compose -f docker-compose.selfhost.yml exec api node dist/accounts/password-reset.js you@example.org
+docker compose -f docker-compose.selfhost.yml exec api node dist/admin/promote.js you@example.org
+docker compose -f docker-compose.selfhost.yml exec api node dist/accounts/purge.js --list
 ```
 
-Removing an account is the same two steps, look then delete:
+A self-hosted copy makes its first operator with the setup code (see
+[Self-hosting](#self-hosting)); `promote` adds more.
 
-```bash
-docker compose exec api node dist/accounts/purge.js --list
-docker compose exec api node dist/accounts/purge.js cmabc123 "Their Account"
-```
+## Contributing
 
-The container runs the built JavaScript, not the TypeScript sources, which is why these are
-`node dist/...` rather than the `pnpm --filter api ...` forms above.
+Bug reports, fixes and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains
+how to set up, the privacy checklist every change goes through, and the five languages every
+piece of text ships in. Before your first pull request is merged you sign the
+[Contributor Licence Agreement](CLA.md): you keep the copyright, and Deasil receives a
+licence.
+
+## Security
+
+Report a vulnerability privately, never in a public issue: [SECURITY.md](SECURITY.md) says
+how.
 
 ## Licence
 
@@ -177,3 +197,6 @@ Software Foundation. See [LICENSE](LICENSE). It comes with no warranty.
 The SDKs in
 [deasil-org/analytics-trend-integrations](https://github.com/deasil-org/analytics-trend-integrations)
 are MIT-licensed, so the code you add to your own site or app carries no AGPL obligation.
+
+The AnalyticsTrend name and logo are not covered by the licence: [TRADEMARKS.md](TRADEMARKS.md)
+says when a copy may keep them.
