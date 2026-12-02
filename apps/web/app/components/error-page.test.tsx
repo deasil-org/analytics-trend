@@ -8,9 +8,38 @@ import { loader as notFound } from "../routes/not-found.tsx";
 import { ErrorPage } from "./error-page.tsx";
 import { LOCALES } from "../i18n/locales.ts";
 import { allMessages } from "../i18n/messages.server.ts";
+import { SiteProvider } from "../lib/site.tsx";
+import { SELF_HOSTED_SITE } from "../lib/test-fixtures.ts";
 
 // The site's own 404 and error pages, in the docs' 404 layout: the code, a
 // title, a divider, a line, and the way home.
+
+// A self-hosted copy is its host's, not Deasil's: its error pages carry no
+// Deasil address and no link to analyticstrend.com's marketing pages, only
+// "Powered by AnalyticsTrend".
+describe("ErrorPage on a self-hosted copy", () => {
+    it("names no Deasil address and no marketing page, only Powered by", () => {
+        const { container } = renderRoute(
+            <SiteProvider site={SELF_HOSTED_SITE}>
+                <ErrorPage status={404} />
+            </SiteProvider>,
+        );
+        const hrefs = [...container.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+        expect(hrefs).not.toContain("https://deasil.dev");
+        expect(
+            hrefs.filter((href) => /\/(pricing|terms|privacy|docs\/articles)/.test(href ?? "")),
+        ).toEqual([]);
+        expect(container.textContent).not.toMatch(/info@analyticstrend\.com|Deasil/);
+        expect(container.querySelector(".powered-by")?.textContent).toBe(
+            "Powered by AnalyticsTrend",
+        );
+        expect(container.querySelector(".powered-by a")).toHaveAttribute(
+            "href",
+            "https://analyticstrend.com",
+        );
+        expect(screen.getByRole("link", { name: "Take me home" })).toHaveAttribute("href", "/");
+    });
+});
 
 describe("ErrorPage", () => {
     it("shows a 404 as the docs do, with the way home", () => {

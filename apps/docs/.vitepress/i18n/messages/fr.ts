@@ -104,7 +104,7 @@ export default {
     homeReadGuide: "Lire le guide",
     homeGuidesTitle: "Guides et fonctionnalités",
     homeSearchTitle: "Rechercher dans la documentation",
-    homeSearchText: "Les guides, la référence et les articles, recherchés dans votre navigateur.",
+    homeSearchText: "Les guides et la référence, recherchés dans votre navigateur.",
     homeSearchPlaceholder: "Rechercher dans les guides et la référence",
     homePopular: "Pages populaires",
     homeFromArticles: "Dans les articles",

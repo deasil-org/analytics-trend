@@ -11,11 +11,9 @@
         "test": "vitest run",
         "test:browser": "playwright test",
         "brand-images": "node scripts/brand-images.mjs",
-        "article-covers": "node scripts/article-covers.mjs",
         "maps": "node scripts/maps.mjs",
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build",
-        "indexnow": "node scripts/indexnow.ts",
         "i18n:lock": "node scripts/i18n-lock.ts"
     },
     "dependencies": {

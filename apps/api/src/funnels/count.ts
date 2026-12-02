@@ -3,8 +3,7 @@ import { coverageStart, filterWhere, isoDay, type Scope } from "../analytics/sco
 import { prisma } from "../db.ts";
 import { ruleCondition, ruleOf } from "../goals/rule.ts";
 
-// Funnels, within the limits the roadmap
-// sets in its §4: counted from the raw events already held, at most 90 days
+// Funnels, within these limits: counted from the raw events already held, at most 90 days
 // of them, within a window of at most 7 days of the first step, and answered
 // as one count per step. No visitor, identifier or path ever leaves this
 // file, and a step reached by fewer than 5 visitors is withheld, so a small
