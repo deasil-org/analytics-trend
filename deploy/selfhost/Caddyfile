@@ -10,6 +10,20 @@
 {$DOMAIN} {
 	encode zstd gzip
 
+	# Browsers stay on HTTPS for a year once they have seen this copy, so a
+	# first visit cannot be stripped to plain HTTP and relayed.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# The largest real body is a 50 MB import; anything bigger is refused here,
+	# before it can fill the dashboard's memory.
+	request_body {
+		max_size 55MB
+	}
+
 	@api path /api/* /v1/* /mcp /mcp/* /.well-known/* /oauth/token /oauth/register /oauth/revoke /health
 	reverse_proxy @api api:8000
 
