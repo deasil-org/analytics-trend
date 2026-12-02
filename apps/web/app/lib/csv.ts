@@ -34,7 +34,10 @@ export function csvDocument({
     rows: Cell[][];
 }): string {
     const lines = [
-        ...comments.map((comment) => `# ${comment}`),
+        // One cell each: a comment holds a project's name and the filters, which
+        // come from the address, so a comma or a line break in one is quoted,
+        // never the start of a cell a spreadsheet would run.
+        ...comments.map((comment) => csvCell(`# ${comment}`)),
         csvLine(header),
         ...rows.map(csvLine),
     ];
