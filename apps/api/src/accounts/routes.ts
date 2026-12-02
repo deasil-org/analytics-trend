@@ -221,6 +221,10 @@ export async function accountRoutes(
                         data: {
                             ...userData,
                             isOperator: true,
+                            // The setup code is read on the server, so its holder
+                            // needs no email to prove the address: a copy with no
+                            // mail provider yet can still invite.
+                            emailConfirmedAt: new Date(),
                             memberships: { create: { accountId: account.id, role: "admin" } },
                         },
                     });
@@ -272,16 +276,17 @@ export async function accountRoutes(
         // send another. Caught here, because nothing else awaits it: a
         // database error while saving the link, such as the login being deleted
         // in the meantime, would otherwise be an unhandled rejection, and Node
-        // ends the process on one.
-        sendConfirmation({
-            userId: user.id,
-            email,
-            sendMail: options.sendMail,
-            log: request.log,
-            appUrl: options.appUrl,
-        }).catch((error: unknown) =>
-            request.log.error({ err: error }, "confirmation link not sent"),
-        );
+        // ends the process on one. The operator's address is confirmed already.
+        if (gate !== "setup")
+            sendConfirmation({
+                userId: user.id,
+                email,
+                sendMail: options.sendMail,
+                log: request.log,
+                appUrl: options.appUrl,
+            }).catch((error: unknown) =>
+                request.log.error({ err: error }, "confirmation link not sent"),
+            );
 
         return reply.code(201).send({ accountId: account.id, userId: user.id });
     });
