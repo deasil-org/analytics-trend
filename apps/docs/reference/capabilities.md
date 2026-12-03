@@ -74,7 +74,7 @@ filter, and compares the range with the one before it.
 | Warnings | Admins are emailed at 80% and 100% of the plan |
 | Over the plan | Collection carries on to 120%, then pauses until the next month |
 | Rate | 50 events a second per project, bursts of 500; 10 a second from any one address |
-| Self-hosting | Not yet. Self-hosting is coming. |
+| Self-hosting | Free and open source under the AGPL-3.0: run your own copy, with every feature and no monthly limits. See [Self-hosting](/guide/self-hosting) |
 
 ## People and access
 

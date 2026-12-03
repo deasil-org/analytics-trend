@@ -29,6 +29,8 @@ export default {
     pagePlans: "Plans and usage",
     pageOrganizations: "Organizations and domains",
     pageImport: "Importing history",
+    groupSelfHosting: "Self-hosting",
+    pageSelfHosting: "Run your own copy",
     pageEvents: "Tracking events",
     pageGoals: "Goals",
     pageFunnels: "Funnels",
@@ -88,6 +90,7 @@ export default {
     readingMinutes: { one: "{count} min read", other: "{count} min read" },
 
     docsChip: "Docs",
+    sourceCode: "Source code on GitHub",
     signIn: "Sign in",
     getStarted: "Get started",
     footerOwnedBy: "AnalyticsTrend is a service owned by {deasil}.",

@@ -27,6 +27,8 @@ export default {
     pagePlans: "Offres et utilisation",
     pageOrganizations: "Organisations et domaines",
     pageImport: "Importer un historique",
+    groupSelfHosting: "Auto-hébergement",
+    pageSelfHosting: "Héberger votre propre copie",
     pageEvents: "Suivre des événements",
     pageGoals: "Objectifs",
     pageFunnels: "Entonnoirs",
@@ -89,6 +91,7 @@ export default {
     },
 
     docsChip: "Docs",
+    sourceCode: "Code source sur GitHub",
     signIn: "Se connecter",
     getStarted: "Commencer",
     footerOwnedBy: "AnalyticsTrend est un service de {deasil}.",

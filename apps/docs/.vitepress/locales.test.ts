@@ -39,6 +39,7 @@ const ENGLISH_GUIDES = [
             ["Importing history", "/guide/import"],
         ],
     ],
+    ["Self-hosting", [["Run your own copy", "/guide/self-hosting"]]],
     [
         "Measuring",
         [
