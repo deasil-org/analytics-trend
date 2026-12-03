@@ -115,9 +115,9 @@ Your copy can show your logo and your colour in place of AnalyticsTrend's:
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Logos are files only: the dashboard loads images from itself alone. The "Powered by
-AnalyticsTrend" line stays; [the name and logo policy](https://github.com/deasil-org/analytics-trend/blob/master/TRADEMARKS.md)
-says when a copy may keep the AnalyticsTrend name.
+Logos are files only: the dashboard loads images from itself alone. A copy that keeps
+the AnalyticsTrend name keeps its "Powered by AnalyticsTrend" line;
+[the name and logo policy](https://github.com/deasil-org/analytics-trend/blob/master/TRADEMARKS.md) says when a copy may keep the name.
 
 ## Email {#email}
 

@@ -1,6 +1,6 @@
 ---
 description: Wie Sie Ihre eigene Instanz von AnalyticsTrend betreiben, kostenlos und Open Source unter der AGPL-3.0, mit Docker Compose auf Ihrem Server und Ihrer Domain, von der Installation bis zu Updates.
-source: 724768751c214e0b
+source: f317df81b38fe363
 ---
 
 # Self-Hosting
@@ -119,10 +119,10 @@ Ihre Instanz kann Ihr Logo und Ihre Farbe statt der von AnalyticsTrend zeigen:
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Logos sind nur Dateien: Das Dashboard lädt Bilder ausschließlich von sich selbst. Die Zeile
-„Powered by AnalyticsTrend“ bleibt;
+Logos sind nur Dateien: Das Dashboard lädt Bilder ausschließlich von sich selbst. Eine Instanz,
+die den Namen AnalyticsTrend behält, behält auch ihre Zeile „Powered by AnalyticsTrend“;
 [die Richtlinie zu Name und Logo](https://github.com/deasil-org/analytics-trend/blob/master/TRADEMARKS.md)
-sagt, wann eine Instanz den Namen AnalyticsTrend behalten darf.
+sagt, wann eine Instanz den Namen behalten darf.
 
 ## E-Mail {#email}
 

@@ -19,6 +19,9 @@ version of it (a fork, an image, a package), give it another name and another lo
 confusingly similar to AnalyticsTrend's: not "AnalyticsTrend Cloud", "AnalyticTrends" or the
 same mark in another colour.
 
+A fork made to contribute changes back, such as the one a pull request comes from, is not
+distributing a changed version: it may keep the name.
+
 Redistributing the code unchanged, such as a mirror or an image built from a release as it is,
 may keep the name.
 
