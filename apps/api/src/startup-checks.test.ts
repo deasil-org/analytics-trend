@@ -95,7 +95,7 @@ describe("startupProblems and the example keys", () => {
             const problems = startupProblems({ ...edition, ...REAL, [name]: value });
             expect(problems).toHaveLength(1);
             expect(problems[0]).toContain(name);
-            expect(problems[0]).toContain("randomBytes(32)");
+            expect(problems[0]).toContain("openssl rand -hex 32");
         }
     });
 

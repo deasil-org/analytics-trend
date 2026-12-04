@@ -35,7 +35,7 @@ function exampleKeyProblems(env: NodeJS.ProcessEnv): string[] {
         .filter((name) => /^(.)\1*$/.test(env[name]?.trim() ?? ""))
         .map(
             (name) =>
-                `${name} is the example value, which anyone can read. Generate your own with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
+                `${name} is the example value, which anyone can read. Generate your own with: openssl rand -hex 32`,
         );
 }
 

@@ -130,6 +130,8 @@ describe("contributing", () => {
         const workflow = text(".github/workflows/cla.yml");
         expect(workflow).toMatch(/^\s*pull_request_target:/m);
         expect(workflow).toMatch(/^\s*issue_comment:/m);
+        // A reopened pull request is checked again, like a new one.
+        expect(workflow).toMatch(/types: \[opened, reopened, closed, synchronize\]/);
         expect(workflow).toMatch(/uses: contributor-assistant\/github-action@[0-9a-f]{40}\b/);
         expect(workflow).toContain(
             "path-to-document: https://github.com/deasil-org/analytics-trend/blob/master/CLA.md",
@@ -156,6 +158,8 @@ describe("contributing", () => {
         ])
             expect(policy).toContain(heading);
         expect(policy).toContain("based on AnalyticsTrend");
+        // A fork made to send changes back is a contributor's, not a rival product.
+        expect(policy).toContain("A fork made to contribute changes back");
     });
 });
 

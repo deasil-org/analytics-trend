@@ -1,6 +1,6 @@
 ---
 description: Comment héberger votre propre copie d’AnalyticsTrend, gratuite et open source sous AGPL-3.0, avec Docker Compose sur votre serveur et votre domaine, de l’installation aux mises à jour.
-source: 724768751c214e0b
+source: f317df81b38fe363
 ---
 
 # Auto-hébergement
@@ -120,9 +120,9 @@ docker compose -f docker-compose.selfhost.yml up -d
 ```
 
 Les logos ne sont que des fichiers : le tableau de bord ne charge des images que depuis lui-même.
-La ligne « Powered by AnalyticsTrend » reste ;
+Une copie qui garde le nom AnalyticsTrend garde sa ligne « Powered by AnalyticsTrend » ;
 [la politique sur le nom et le logo](https://github.com/deasil-org/analytics-trend/blob/master/TRADEMARKS.md)
-indique quand une copie peut garder le nom AnalyticsTrend.
+indique quand une copie peut garder ce nom.
 
 ## E-mail {#email}
 
