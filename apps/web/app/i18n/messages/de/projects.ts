@@ -153,9 +153,7 @@ export default {
     gtmTag: "Gehen Sie zu Tags → Neu und wählen Sie AnalyticsTrend. Fügen Sie diesen Schlüssel ein, setzen Sie den Trigger auf Initialisierung – Alle Seiten und senden Sie den Container.",
     addWebflowApp: "AnalyticsTrend-App hinzufügen",
     webflowFromApp:
-        "Öffnen Sie in Webflow das Apps-Panel, suchen Sie AnalyticsTrend im Marketplace und installieren Sie die App auf Ihrer Website. Sie fragt nach diesem Schlüssel, fügt das Script jeder Seite hinzu und vergisst danach ihren Zugriff auf Ihre Website.",
-    webflowHead:
-        "Gehen Sie in Webflow zu Site settings → Custom code, fügen Sie dies unter Head code ein und speichern Sie.",
+        "Öffnen Sie in Webflow das Apps-Panel, suchen Sie AnalyticsTrend im Marketplace und installieren Sie die App auf Ihrer Website. Sie fragt nach diesem Schlüssel, fügt das Script jeder Seite hinzu und entfernt es wieder, wenn Sie die App deinstallieren.",
     webflowPaidPlan:
         "Eigener Code braucht bei Webflow einen kostenpflichtigen Site-Plan oder Workspace-Plan.",
     publishSite: "Website veröffentlichen",
@@ -250,17 +248,17 @@ export default {
     webflowRemove: "Entfernen",
     webflowDoneTitle: "Jeder Seite hinzugefügt",
     webflowDoneLead:
-        "Veröffentlichen Sie Ihre Website in Webflow, damit gezählt wird: Eigener Code läuft nur auf der veröffentlichten Website. AnalyticsTrend hat keinen Zugriff mehr auf Ihre Website.",
+        "Veröffentlichen Sie Ihre Website in Webflow, damit gezählt wird: Eigener Code läuft nur auf der veröffentlichten Website. Um es später zu ändern oder zu entfernen, öffnen Sie die App erneut im Apps-Panel Ihrer Website.",
     webflowRemovedTitle: "Von jeder Seite entfernt",
     webflowRemovedLead:
         "Veröffentlichen Sie Ihre Website in Webflow, damit das Script von der Live-Website verschwindet. AnalyticsTrend hat keinen Zugriff mehr auf Ihre Website.",
     webflowExpiredTitle: "Öffnen Sie die App erneut in Webflow",
     webflowExpiredLead:
-        "AnalyticsTrend behält den Zugriff auf Ihre Website nur, bis das Script hinzugefügt oder entfernt ist, und höchstens eine Stunde.",
-    webflowOffTitle: "Fügen Sie das Tag von Hand ein",
+        "Diese Seite kann Ihre Website eine Stunde lang ändern, nachdem Webflow Sie hierher geschickt hat. Öffnen Sie die App im Apps-Panel Ihrer Website, um zurückzukehren.",
+    webflowOffTitle: "Hinzufügen über Webflow ist nicht verfügbar",
     webflowRefusedTitle: "Keine Verbindung zu Webflow",
     webflowOffRefusal:
-        "AnalyticsTrend lässt sich gerade nicht über Webflow hinzufügen. Fügen Sie das Tag stattdessen in den eigenen Code Ihrer Website ein.",
+        "AnalyticsTrend lässt sich gerade nicht über Webflow hinzufügen. Versuchen Sie es später erneut oder schreiben Sie an info@analyticstrend.com.",
     webflowRefusedRefusal:
         "Webflow hat keinen Zugriff auf Ihre Website gegeben. Öffnen Sie die AnalyticsTrend-App in Webflow erneut und erlauben Sie den Zugriff.",
     webflowOneSiteRefusal:

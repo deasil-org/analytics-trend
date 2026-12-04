@@ -290,8 +290,11 @@ describe("the Webflow page", () => {
 
     it("says when adding from Webflow is off", () => {
         page({ state: { view: "refused", code: "webflowOff" } });
-        expect(screen.getByRole("heading", { name: "Add the tag by hand" })).toBeTruthy();
-        expect(screen.getByText(/Paste the tag into your site’s custom code instead/)).toBeTruthy();
+        expect(
+            screen.getByRole("heading", { name: "Adding from Webflow isn’t available" }),
+        ).toBeTruthy();
+        // Never the tag by hand: Webflow asks that no guide of ours have it pasted.
+        expect(screen.queryByText(/[Pp]aste the tag/)).toBeNull();
     });
 
     it("links the Webflow guide and names the paid plan", () => {

@@ -280,16 +280,24 @@ customers themselves, who sign in to the dashboard, are covered in §2.
   `imports/labels.test.ts` (an unlisted region is dropped) and `apps/web/app/routes/legal.test.tsx`
   (the privacy policy and the DPA in every language).
 
-### 1.17 Webflow access is held only until the script is added
+### 1.17 Webflow access is held only while the script is on the site
+
+Changed on 2026-12-03, at Webflow's Marketplace review: an app must keep the access it needs to
+take its code off a site when it is uninstalled, so the token is no longer revoked once the
+script is added.
 
 - **Stated in:** the Webflow guide (`apps/docs/guide/install-webflow.md`), the Webflow page
   (`apps/web/app/routes/webflow.tsx`), the privacy policy (what is held) and the DPA (what is
   processed), in every language.
 - **Kept by:** the token Webflow gives our app is sealed with the two-factor key in
-  `WebflowConnection`, with only the site's id and name beside it, never tied to an AnalyticsTrend
-  login, never logged or sent back. It is revoked at Webflow and deleted as soon as the script is
-  added or removed, and a connection an hour old is deleted unread
-  (`apps/api/src/webflow/routes.ts`). Nothing about the site's visitors passes through it: the
+  `WebflowSite`, one per site, with only the site's id and name beside it, never tied to an
+  AnalyticsTrend login, never logged or sent back. It is used only to add, change or remove our
+  script, when the site's owner comes from Webflow, and to ask Webflow once a day whether it
+  still holds. It is revoked and deleted on **Remove**; deleted once Webflow refuses it (the app
+  uninstalled or its access revoked); replaced, and the old one revoked, when the owner allows
+  access again; and revoked and deleted after an hour if the script was never added
+  (`apps/api/src/webflow/routes.ts`, `sweep.ts`). A browser Webflow sent may act on the site
+  for an hour. Nothing about the site's visitors passes through it: the
   script it adds is the same one the tag gives. Link clicks and downloads are off on it until
   the site's owner ticks them; then it carries the tag's own two attributes for them, as the
   WordPress plugin does, and they send only what 1.5 lists. When a call to Webflow fails, the log
@@ -297,8 +305,8 @@ customers themselves, who sign in to the dashboard, are covered in §2.
   to which call, with Webflow's ids masked. Webflow's reason can quote only what we sent it: the
   script's address, its hash, the public write key and those two attributes.
 - **Guarded by:** `webflow/routes.test.ts` (no token in any response or log line, a failure's log
-  line holding only Webflow's answer, none held after an install or a removal, none after an
-  hour, link events only when asked), `webflow/client.test.ts` (their attributes only when
+  line holding only Webflow's answer, one per site, none after a removal, none an hour old
+  without the script, none once Webflow refuses it, link events only when asked), `webflow/client.test.ts` (their attributes only when
   ticked, and read back for Change) and `apps/web/app/routes/legal.test.tsx` (the privacy policy
   and the DPA in every language).
 

@@ -151,8 +151,7 @@ export default {
     gtmTag: "Vá em Tags → Nova e escolha AnalyticsTrend. Cole esta chave, defina o acionador Inicialização - Todas as páginas e envie o contêiner.",
     addWebflowApp: "Adicione o app do AnalyticsTrend",
     webflowFromApp:
-        "No Webflow, abra o painel Apps, encontre o AnalyticsTrend no Marketplace e instale no seu site. Ele pede esta chave, adiciona o script a todas as páginas e depois esquece o acesso ao seu site.",
-    webflowHead: "No Webflow, vá em Site settings → Custom code, cole isto em Head code e salve.",
+        "No Webflow, abra o painel Apps, encontre o AnalyticsTrend no Marketplace e instale no seu site. Ele pede esta chave, adiciona o script a todas as páginas e o remove se você desinstalar o app.",
     webflowPaidPlan:
         "No Webflow, o código personalizado exige um plano de site pago ou um plano de workspace pago.",
     publishSite: "Publique o seu site",
@@ -244,17 +243,17 @@ export default {
     webflowRemove: "Remover",
     webflowDoneTitle: "Adicionado a todas as páginas",
     webflowDoneLead:
-        "Publique seu site no Webflow para começar a contar: o código personalizado só roda no site publicado. O AnalyticsTrend não tem mais acesso ao seu site.",
+        "Publique seu site no Webflow para começar a contar: o código personalizado só roda no site publicado. Para alterar ou remover depois, abra o app de novo pelo painel Apps do seu site.",
     webflowRemovedTitle: "Removido de todas as páginas",
     webflowRemovedLead:
         "Publique seu site no Webflow para tirar o script do site no ar. O AnalyticsTrend não tem mais acesso ao seu site.",
     webflowExpiredTitle: "Abra o app de novo no Webflow",
     webflowExpiredLead:
-        "O AnalyticsTrend só mantém o acesso ao seu site até o script ser adicionado ou removido, e por uma hora no máximo.",
-    webflowOffTitle: "Adicione a tag manualmente",
+        "Esta página pode alterar seu site por uma hora depois que o Webflow envia você para cá. Abra o app pelo painel Apps do seu site para voltar.",
+    webflowOffTitle: "Não é possível adicionar pelo Webflow",
     webflowRefusedTitle: "Não foi possível conectar ao Webflow",
     webflowOffRefusal:
-        "No momento não é possível adicionar o AnalyticsTrend pelo Webflow. Cole a tag no código personalizado do seu site.",
+        "No momento não é possível adicionar o AnalyticsTrend pelo Webflow. Tente de novo mais tarde ou escreva para info@analyticstrend.com.",
     webflowRefusedRefusal:
         "O Webflow não deu acesso ao seu site. Abra de novo o app do AnalyticsTrend no Webflow e permita o acesso.",
     webflowOneSiteRefusal:

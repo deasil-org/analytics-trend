@@ -2,7 +2,6 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
-import { scriptTag } from "../lib/script-tag.ts";
 import { APP, EXTENSION, SITE, projectContext } from "../lib/test-fixtures.ts";
 import { SetupGuide, type Install } from "../components/install-snippet.tsx";
 import { SetupView, loader } from "./setup.tsx";
@@ -260,20 +259,16 @@ describe("SetupView, the platform tabs", () => {
         expect(screen.getByRole("link", { name: "template.tpl" })).toBeTruthy();
     });
 
-    it("Webflow by hand says a paid plan is needed and gives the tag", () => {
+    // Webflow's review: no guide of ours has the tag pasted into a site.
+    it("Webflow gives the app, never the tag, even before it is listed", () => {
         view("webflow");
-        expect(screen.getByText(/paid site plan/)).toBeTruthy();
         expect(steps()).toEqual([
-            "Add the tag to every page",
+            "Add the AnalyticsTrend app",
             "Publish your site",
             "Check that it works",
         ]);
-        const tag = screen.getByRole("region", {
-            name: "Add the tag to every page: HTML",
-        }).textContent;
-        expect(tag).toContain(scriptTag(WRITE_KEY).split("\n")[1].trim());
-        expect(tag).toContain(`data-write-key="${WRITE_KEY}"`);
-        expect(screen.getByText(/Site settings → Custom code/)).toBeTruthy();
+        expect(screen.queryByRole("region", { name: /HTML/ })).toBeNull();
+        expect(screen.queryByText(/Site settings → Custom code/)).toBeNull();
         expect(screen.getByRole("link", { name: "Webflow install guide" })).toHaveAttribute(
             "href",
             "https://analyticstrend.com/docs/guide/install-webflow",

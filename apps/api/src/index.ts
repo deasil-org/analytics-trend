@@ -8,6 +8,7 @@ import { resumeImports } from "./imports/job.ts";
 import { recordingSender } from "./mail/record.ts";
 import { createMailSender } from "./mail/send.ts";
 import { runReturnEmails } from "./notifications/run.ts";
+import { checkWebflowAccess } from "./webflow/sweep.ts";
 import { editionOf } from "./edition.ts";
 import { anyLogin, ensureSetupCode, setupCodeMessage } from "./accounts/invites.ts";
 import { startupProblems } from "./startup-checks.ts";
@@ -41,8 +42,19 @@ function triggerImports(): void {
     );
 }
 
+// The Webflow access we hold: deleted once Webflow refuses it (privacy promise 1.17).
+function triggerWebflowCheck(): void {
+    checkWebflowAccess()
+        .then((counts) => {
+            if (counts.dropped || counts.refused || counts.unanswered)
+                app.log.info({ webflow: counts }, "webflow access checked");
+        })
+        .catch((error: unknown) => app.log.error({ err: error }, "webflow check failed"));
+}
+
 function triggerRollup(): void {
     triggerImports();
+    triggerWebflowCheck();
     // The reports read the totals the rollup writes, so they run after it, and
     // after a failed rollup too: the alert must still go out.
     // The demo's made-up hour first, so the rollup counts it; a demo failure never holds up the real rollup.

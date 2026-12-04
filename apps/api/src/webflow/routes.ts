@@ -16,25 +16,28 @@ import {
     webflowConfigured,
     WebflowError,
 } from "./client.ts";
+import { dropUnused } from "./sweep.ts";
 
 // Our Webflow app's routes. Someone adding
 // AnalyticsTrend to a Webflow site signs in to Webflow, not to us: Webflow
-// sends them to /webflow with a code, the web server hands it here, and the
-// connection lives in their session. They paste their write key, the script
-// goes on the site, and the token is revoked and deleted at once. It is held
-// sealed until then, or for an hour, and never logged or sent back
-// (privacy promise 1.17).
+// sends them to /webflow with a code, the web server hands it here, and this
+// browser may act on that site for an hour. They paste their write key and the
+// script goes on the site. The token stays sealed, one per site, while our
+// script is there, so it can be changed or removed and so uninstalling the app
+// takes it off; Remove revokes and deletes it, and so does Webflow refusing it
+// (sweep.ts). It is never logged or sent back (privacy promise 1.17).
 
 declare module "@fastify/secure-session" {
     interface SessionData {
-        // The Webflow connection this browser is adding the script with.
-        webflow: { connectionId: string };
+        // The Webflow site this browser may act on, and since when (ms).
+        webflow: { siteId: string; at: number };
     }
 }
 
 export type WebflowRouteOptions = { appUrl: string; fetch?: typeof fetch };
 
-const CONNECTION_MS = 60 * 60_000;
+// How long a browser may act on a site after Webflow sent it here.
+export const SESSION_MS = 60 * 60_000;
 // Callbacks, installs and removals from one address in an hour.
 const CALLS_AN_HOUR = 30;
 const WRITE_KEY = /^wk_[0-9a-f]{32}$/;
@@ -46,8 +49,6 @@ function refuse(request: FastifyRequest, reply: FastifyReply, status: number, co
         .code(status)
         .send({ error: translateError(requestLocale(request), { error: code }), code });
 }
-
-const expired = () => new Date(Date.now() - CONNECTION_MS);
 
 // Why a Webflow call failed, for the log: what Webflow answered (its status,
 // or how many sites it named), or the kind of error a call that never got an
@@ -70,21 +71,24 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
     const limited = (request: FastifyRequest) =>
         !calls.take(clientIp(request) ?? "unknown", Date.now()).ok;
 
-    /** The session's connection, with its token opened, or null once it is gone or an hour old. */
+    /** The site this browser may act on, with its token opened, or null once that has lapsed. */
     async function connection(request: FastifyRequest) {
-        await prisma.webflowConnection.deleteMany({ where: { createdAt: { lt: expired() } } });
-        const id = request.session.get("webflow")?.connectionId;
-        const row = id ? await prisma.webflowConnection.findUnique({ where: { id } }) : null;
+        await dropUnused(fetchImpl);
+        const held = request.session.get("webflow");
+        const fresh = held && Date.now() - held.at < SESSION_MS;
+        const row = fresh
+            ? await prisma.webflowSite.findUnique({ where: { siteId: held.siteId } })
+            : null;
         if (!row) {
-            if (id) request.session.set("webflow", undefined);
+            if (held) request.session.set("webflow", undefined);
             return null;
         }
         return { ...row, token: openSecret(row.sealed) };
     }
 
-    /** Revokes the token and deletes every trace of the connection. */
-    async function forget(request: FastifyRequest, id: string, token: string) {
-        await prisma.webflowConnection.deleteMany({ where: { id } });
+    /** Revokes the token and deletes every trace of the site's access. */
+    async function forget(request: FastifyRequest, siteId: string, token: string) {
+        await prisma.webflowSite.deleteMany({ where: { siteId } });
         request.session.set("webflow", undefined);
         await revokeWebflow(token, fetchImpl);
     }
@@ -94,7 +98,7 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
         async (request, reply) => {
             if (!webflowConfigured()) return refuse(request, reply, 503, "webflowOff");
             if (limited(request)) return refuse(request, reply, 429, "webflowRate");
-            await prisma.webflowConnection.deleteMany({ where: { createdAt: { lt: expired() } } });
+            await dropUnused(fetchImpl);
             const code = request.body?.code;
             if (typeof code !== "string" || code === "" || request.body?.error !== undefined)
                 return refuse(request, reply, 400, "webflowRefused");
@@ -123,13 +127,25 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
                     ? refuse(request, reply, 400, "webflowOneSite")
                     : refuse(request, reply, 502, "webflowFailed");
             }
-            // One connection per browser: an earlier one it held goes first.
-            const earlier = await connection(request);
-            if (earlier) await forget(request, earlier.id, earlier.token);
-            const row = await prisma.webflowConnection.create({
-                data: { sealed: sealSecret(token), siteId: site.id, siteName: site.name },
+            // One token per site: the newest replaces the one held, which is
+            // revoked, and whether our script is there carries over.
+            const earlier = await prisma.webflowSite.findUnique({ where: { siteId: site.id } });
+            const now = new Date();
+            await prisma.webflowSite.upsert({
+                where: { siteId: site.id },
+                create: { siteId: site.id, siteName: site.name, sealed: sealSecret(token) },
+                update: {
+                    siteName: site.name,
+                    sealed: sealSecret(token),
+                    createdAt: now,
+                    checkedAt: now,
+                },
             });
-            request.session.set("webflow", { connectionId: row.id });
+            if (earlier) {
+                const old = openSecret(earlier.sealed);
+                if (old !== token) await revokeWebflow(old, fetchImpl);
+            }
+            request.session.set("webflow", { siteId: site.id, at: Date.now() });
             return { site: { name: site.name } };
         },
     );
@@ -173,10 +189,13 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
                 });
             } catch (error) {
                 logFailure(request, error);
-                // Kept, so the person can try again within the hour.
                 return refuse(request, reply, 502, "webflowFailed");
             }
-            await forget(request, held.id, held.token);
+            // Kept while the script is there, so uninstalling the app takes it off.
+            await prisma.webflowSite.update({
+                where: { siteId: held.siteId },
+                data: { installed: true },
+            });
             return {};
         },
     );
@@ -191,7 +210,7 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
             logFailure(request, error);
             return refuse(request, reply, 502, "webflowFailed");
         }
-        await forget(request, held.id, held.token);
+        await forget(request, held.siteId, held.token);
         return {};
     });
 }

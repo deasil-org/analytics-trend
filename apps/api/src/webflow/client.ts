@@ -302,6 +302,21 @@ export async function installedScript(
     };
 }
 
+/**
+ * Whether Webflow still takes the token: false once it refuses it, as it does
+ * when the app is uninstalled or its access revoked. Any other failure throws,
+ * so a Webflow outage never ends anyone's access.
+ */
+export async function tokenHolds(token: string, fetchImpl: typeof fetch): Promise<boolean> {
+    try {
+        await request(token, "GET", "/token/introspect", fetchImpl);
+        return true;
+    } catch (error) {
+        if (error instanceof WebflowError && error.kind === "auth") return false;
+        throw error;
+    }
+}
+
 /** Ends the token at Webflow. Best effort: the row holding it is deleted either way. */
 export async function revokeWebflow(
     token: string,

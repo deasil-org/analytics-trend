@@ -788,16 +788,22 @@ model ImportCredential {
   sealed   String
 }
 
-// A Webflow site's access while its owner adds AnalyticsTrend through our
-// Webflow app: the token sealed with the two-factor
-// key, deleted as soon as the script is added or removed, or after an hour.
-// Nothing ties it to an AnalyticsTrend login (privacy promise 1.17).
-model WebflowConnection {
+// A Webflow site's access through our Webflow app: the token sealed with the
+// two-factor key, one per site. Held while our script is on the site, so the
+// script can be changed or removed, and so uninstalling the app takes it off;
+// deleted on Remove, once Webflow refuses it (the app uninstalled or its
+// access revoked), or after an hour if the script was never added. Nothing
+// ties it to an AnalyticsTrend login (privacy promise 1.17).
+model WebflowSite {
   id        String   @id @default(cuid())
-  sealed    String
-  siteId    String
+  siteId    String   @unique
   siteName  String
+  sealed    String
+  // Our script was added with it; until then it is held an hour at most.
+  installed Boolean  @default(false)
   createdAt DateTime @default(now())
+  // When Webflow last answered that it still holds.
+  checkedAt DateTime @default(now())
 
-  @@index([createdAt])
+  @@index([checkedAt])
 }
