@@ -1,44 +1,29 @@
 ---
-source: a8d02e8e3e71c25f
+source: 108c1309deb68775
 ---
 
 # Instalar en Webflow
 
-Webflow solo ejecuta código personalizado con un plan de sitio de pago o un plan de espacio de
-trabajo de pago, con la app o a mano. Con un plan gratuito no funciona ninguna de las dos vías.
-Necesitas la clave de escritura de tu proyecto, de su página de instalación en AnalyticsTrend.
+La app AnalyticsTrend añade el script a cada página de un sitio de Webflow, y lo quita cuando lo
+quitas o desinstalas la app. Webflow solo ejecuta el código personalizado de una app con un
+plan de sitio de pago o un plan de espacio de trabajo de pago; con un plan gratuito, la app no
+puede añadirlo. Necesitas la clave de escritura de tu proyecto, de su página de instalación en
+AnalyticsTrend.
 
 ## Instalar {#install}
 
-**Con la app de AnalyticsTrend.** En Webflow, abre el panel **Apps**, busca AnalyticsTrend en el
-Marketplace e instálala. Elige el sitio al que añadirla y permite el acceso. Webflow te envía
-entonces a AnalyticsTrend:
+En Webflow, abre el panel **Apps**, busca AnalyticsTrend en el Marketplace e instálala. Elige
+el sitio donde añadirla y permite el acceso. Webflow te envía entonces a AnalyticsTrend:
 
-1. Pega tu clave de escritura y elige **Añadir a cada página**. El script va en el head de cada
+1. Pega tu clave de escritura y elige **Añadir a cada página**. El script va al head de cada
    página del sitio.
 2. Publica tu sitio. El código personalizado solo se ejecuta en el sitio publicado, y la app
-   nunca publica por ti, así que nada más de lo que tengas en borrador sale publicado.
+   nunca publica por ti, así que nada más de lo que tengas en borrador sale en línea.
 
-AnalyticsTrend no necesita una cuenta para esto. El acceso que Webflow da a la app solo se guarda
-hasta que se añade el script, y una hora como máximo, y luego se elimina. Por eso, cambiar o
-quitar el script más adelante empieza de nuevo desde la app.
-
-**A mano.** Si el Marketplace no encuentra la app, ve a **Site settings → Custom code**, pega
-esto en **Head code** con tu propia clave, guarda y publica:
-
-```html
-<script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
-  crossorigin="anonymous"
-  data-write-key="wk_your_key_here"
-  defer
-></script>
-```
-
-La página de instalación de tu proyecto da la misma etiqueta con la clave ya puesta. Qué
-significa cargarla desde jsDelivr, y cómo alojar el archivo tú mismo, está en la
-[guía para sitios web](/es/guide/install-web#without-a-build-step).
+AnalyticsTrend no necesita una cuenta para esto. El acceso que Webflow da a la app se guarda
+cifrado mientras el script está en tu sitio, y solo se usa cuando vuelves a abrir la app para
+cambiarlo o quitarlo. Se elimina cuando eliges **Quitar**, y en cuanto Webflow lo termina, al
+desinstalar la app o revocar su acceso.
 
 ## Contar los clics en enlaces y las descargas {#count-link-clicks-and-downloads}
 
@@ -48,9 +33,6 @@ nombre del otro sitio y `file_download` con el nombre del archivo; consulta
 [los eventos de enlaces](/es/reference/web-sdk#link-events), y dilo donde tu sitio explique lo
 que mide. Para activarla o desactivarla más tarde, abre de nuevo la app, elige **Cambiar**,
 márcala o desmárcala, añade y después publica.
-
-Una etiqueta puesta a mano los activa con `data-outbound-links="true"` y
-`data-file-downloads="true"`.
 
 ## Dejarte fuera {#leave-yourself-out}
 
@@ -62,24 +44,15 @@ indica solo tu propio dominio en el proyecto; consulta
 Un navegador que envía Global Privacy Control tampoco se cuenta nunca; consulta
 [la opción](/es/reference/web-sdk#global-privacy-control).
 
-## Enviar un evento {#send-an-event}
+## Contar un registro {#send-an-event}
 
-El script da a cada página `window.analyticsTrend`. Para contar un clic en un botón, dale al
-botón un ID en sus **Element settings**, como `signup-button`, y añade esto al código **Before
-`</body>` tag** de los ajustes de la página:
+Cada página vista se cuenta, así que una página a la que solo se llega tras una acción cuenta
+esa acción, sin código que añadir. Para contar los registros de un formulario, abre sus ajustes
+en el Designer, pon en su **Redirect URL** una página como `/gracias` y publica. En
+AnalyticsTrend, crea un [objetivo](/es/guide/goals) que cuente **Una página**, `/gracias`.
 
-```html
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("signup-button")?.addEventListener("click", () => {
-      window.analyticsTrend?.track("signup_click");
-    });
-  });
-</script>
-```
-
-Después crea un [objetivo](/es/guide/goals) con `signup_click`. Los nombres de eventos son
-palabras en minúscula unidas por guiones bajos; consulta [cómo nombrarlos](/es/guide/naming).
+Con los clics en enlaces y las descargas marcados, un objetivo también puede contar
+`file_download` u `outbound_click`, como las descargas de tu lista de precios.
 
 ## Comprobar que funciona {#check-it-works}
 
@@ -89,18 +62,14 @@ recibiendo eventos. No llega nada hasta que el sitio está publicado.
 
 ## Actualizar {#update}
 
-Para cambiar la clave, o pasar el script a la versión actual, abre de nuevo la app de
-AnalyticsTrend desde el panel **Apps** de tu sitio y permite el acceso. La página muestra la clave
-que lleva el script, con **Cambiar** y **Quitar**. Elige **Cambiar**, pega la clave y añádela, y
-después publica.
-
-Una etiqueta puesta a mano se actualiza sustituyéndola por la de la
-[guía para sitios web](/es/guide/install-web#without-a-build-step) y publicando.
+Para cambiar la clave, o pasar el script a la versión actual, abre la app AnalyticsTrend desde
+el panel **Apps** de tu sitio. La página muestra la clave que lleva el script, con **Cambiar** y
+**Quitar**. Elige **Cambiar**, pega la clave y añádela, y luego publica.
 
 ## Quitar {#remove}
 
-Abre de nuevo la app de AnalyticsTrend desde el panel **Apps** de tu sitio, permite el acceso y
-elige **Quitar**, y después publica. El resto de tu código personalizado sigue como está.
+Abre la app AnalyticsTrend desde el panel **Apps** de tu sitio y elige **Quitar**, y luego
+publica. El resto de tu código personalizado no cambia, y AnalyticsTrend elimina el acceso que
+Webflow le dio.
 
-Hazlo antes de desinstalar la app en Webflow, para que el script no se quede en tus páginas sin
-ella. Una etiqueta puesta a mano se quita borrándola de **Head code** y publicando.
+Desinstalar la app en Webflow también quita el script, la próxima vez que publiques.

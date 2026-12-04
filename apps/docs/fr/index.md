@@ -40,7 +40,7 @@ features:
   - title: Une balise script, pour n’importe quel site
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>'
     details: >
-      WordPress, Webflow, Squarespace ou HTML simple : une balise dans le head, depuis jsDelivr,
+      WordPress, Squarespace ou HTML simple : une balise dans le head, depuis jsDelivr,
       figée sur une version. Elle compte les pages vues d’elle-même, applications monopages
       comprises.
     link: /fr/guide/install-web#without-a-build-step
@@ -119,5 +119,5 @@ features:
       la région.
     link: /fr/guide/what-is-analyticstrend#what-it-collects
     linkText: Ce qu’il collecte
-source: 1836a4c7ac8326fb
+source: 6ae277d7ee8e67c5
 ---

@@ -40,7 +40,7 @@ features:
   - title: Ein Script-Tag, für jede Website
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>'
     details: >
-      WordPress, Webflow, Squarespace oder reines HTML: ein Tag im Head, von jsDelivr, auf eine
+      WordPress, Squarespace oder reines HTML: ein Tag im Head, von jsDelivr, auf eine
       Version festgelegt. Es zählt Seitenaufrufe von selbst, Single-Page-Apps eingeschlossen.
     link: /de/guide/install-web#without-a-build-step
     linkText: Das Tag einfügen
@@ -118,5 +118,5 @@ features:
       verworfen.
     link: /de/guide/what-is-analyticstrend#what-it-collects
     linkText: Was es erfasst
-source: 1836a4c7ac8326fb
+source: 6ae277d7ee8e67c5
 ---

@@ -87,7 +87,7 @@ describe.each(LOCALES)("the platform guides in %s", (locale) => {
             for (const [, used] of text.matchAll(/integrity="(sha384-[^"]+)"/g))
                 expect(used, guide).toBe(`sha384-${hash}`);
         }
-        for (const guide of ["webflow", "ghost"] as const) {
+        for (const guide of ["ghost"] as const) {
             expect(read(guide), guide).toContain(
                 `https://cdn.jsdelivr.net/npm/@analyticstrend/web@${version}/dist/script.js`,
             );
@@ -106,10 +106,13 @@ describe.each(LOCALES)("the platform guides in %s", (locale) => {
         expect(gtm).toContain("https://github.com/deasil-org/analytics-trend-gtm");
     });
 
-    it("the Webflow guide gives the app and the tag by hand, and Change and Remove", () => {
+    // Webflow's review: the app delivers every script, so its guide has
+    // nothing pasted into a site, not even an event.
+    it("the Webflow guide gives only the app, with Change and Remove, and no code", () => {
         const text = read("webflow");
         expect(text).toContain("Marketplace");
-        expect(text).toContain("data-write-key=");
+        expect(text).not.toContain("data-write-key=");
+        expect(text).not.toMatch(/<script|```/);
         // The Webflow page's own buttons, as that language's page shows them.
         const page = PAGE[locale];
         expect(section(text, "install")).toContain(`**${page.webflowAdd}**`);

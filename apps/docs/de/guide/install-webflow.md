@@ -1,45 +1,31 @@
 ---
-source: a8d02e8e3e71c25f
+source: 108c1309deb68775
 ---
 
 # Auf Webflow installieren
 
-Webflow führt eigenen Code nur mit einem kostenpflichtigen Website-Tarif oder einem
-kostenpflichtigen Workspace-Tarif aus, über die App wie von Hand. Mit einem kostenlosen Tarif funktioniert keiner der beiden Wege.
-Sie brauchen den Schreibschlüssel Ihres Projekts, von seiner Einrichtungsseite in AnalyticsTrend.
+Die AnalyticsTrend-App fügt das Script jeder Seite einer Webflow-Website hinzu und entfernt es
+wieder, wenn Sie es entfernen oder die App deinstallieren. Webflow führt den eigenen Code einer
+App nur mit einem kostenpflichtigen Website-Tarif oder einem kostenpflichtigen Workspace-Tarif
+aus; mit einem kostenlosen Tarif kann die App ihn nicht hinzufügen. Sie brauchen den
+Schreibschlüssel Ihres Projekts, von seiner Einrichtungsseite in AnalyticsTrend.
 
 ## Installieren {#install}
 
-**Mit der AnalyticsTrend-App.** Öffnen Sie in Webflow das Panel **Apps**, suchen Sie
-AnalyticsTrend im Marketplace und installieren Sie die App. Wählen Sie die Website, der Sie sie
-hinzufügen, und erlauben Sie den Zugriff. Webflow schickt Sie dann zu AnalyticsTrend:
+Öffnen Sie in Webflow das **Apps**-Panel, suchen Sie AnalyticsTrend im Marketplace und
+installieren Sie die App. Wählen Sie die Website, der sie hinzugefügt wird, und erlauben Sie den
+Zugriff. Webflow schickt Sie dann zu AnalyticsTrend:
 
-1. Fügen Sie Ihren Schreibschlüssel ein und wählen Sie **Jeder Seite hinzufügen**. Das Skript
+1. Fügen Sie Ihren Schreibschlüssel ein und wählen Sie **Jeder Seite hinzufügen**. Das Script
    kommt in den Head jeder Seite der Website.
-2. Veröffentlichen Sie Ihre Website. Eigener Code läuft nur auf der veröffentlichten Website, und
-   die App veröffentlicht nie für Sie, sodass nichts anderes aus Ihren Entwürfen online geht.
+2. Veröffentlichen Sie Ihre Website. Eigener Code läuft nur auf der veröffentlichten Website,
+   und die App veröffentlicht nie für Sie, also geht nichts anderes aus Ihren Entwürfen live.
 
-AnalyticsTrend braucht dafür kein Konto. Der Zugriff, den Webflow der App gibt, wird nur
-aufbewahrt, bis das Skript hinzugefügt ist, und höchstens eine Stunde, dann gelöscht. Deshalb
-beginnt ein späteres Ändern oder Entfernen des Skripts wieder bei der App.
-
-**Von Hand.** Findet der Marketplace die App nicht, gehen Sie zu **Site settings → Custom code**,
-fügen Sie dies mit Ihrem eigenen Schlüssel in **Head code** ein, speichern und veröffentlichen
-Sie:
-
-```html
-<script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
-  crossorigin="anonymous"
-  data-write-key="wk_your_key_here"
-  defer
-></script>
-```
-
-Die Einrichtungsseite Ihres Projekts gibt dasselbe Tag mit bereits eingetragenem Schlüssel. Was
-das Laden von jsDelivr bedeutet und wie Sie die Datei selbst hosten, steht in der
-[Anleitung für Websites](/de/guide/install-web#without-a-build-step).
+AnalyticsTrend braucht dafür kein Konto. Der Zugriff, den Webflow der App gibt, wird
+verschlüsselt aufbewahrt, solange das Script auf Ihrer Website ist, und nur genutzt, wenn Sie die
+App erneut öffnen, um es zu ändern oder zu entfernen. Er wird gelöscht, wenn Sie **Entfernen**
+wählen, und sobald Webflow ihn beendet, wenn Sie die App deinstallieren oder ihren Zugriff
+widerrufen.
 
 ## Link-Klicks und Downloads zählen {#count-link-clicks-and-downloads}
 
@@ -49,9 +35,6 @@ Namen der anderen Website und `file_download` mit dem Namen der Datei; siehe
 [Link-Ereignisse](/de/reference/web-sdk#link-events), und erwähnen Sie es dort, wo Ihre Website
 beschreibt, was sie misst. Um es später ein- oder auszuschalten, öffnen Sie die App erneut,
 wählen **Ändern**, setzen oder entfernen das Häkchen, fügen hinzu und veröffentlichen.
-
-Ein von Hand hinzugefügtes Tag schaltet sie mit `data-outbound-links="true"` und
-`data-file-downloads="true"` ein.
 
 ## Sich selbst ausnehmen {#leave-yourself-out}
 
@@ -63,24 +46,16 @@ tragen Sie im Projekt nur Ihre eigene Domain ein; siehe
 Ein Browser, der Global Privacy Control sendet, wird ebenfalls nie gezählt; siehe
 [die Option](/de/reference/web-sdk#global-privacy-control).
 
-## Ein Ereignis senden {#send-an-event}
+## Eine Anmeldung zählen {#send-an-event}
 
-Das Skript gibt jeder Seite `window.analyticsTrend`. Um einen Klick auf einen Button zu zählen,
-geben Sie dem Button in seinen **Element settings** eine ID, etwa `signup-button`, und fügen Sie
-dies dem Code **Before `</body>` tag** in den Seiteneinstellungen hinzu:
+Jeder Seitenaufruf wird gezählt, also zählt eine Seite, die man erst nach einer Aktion
+erreicht, diese Aktion, ohne Code hinzuzufügen. Um die Anmeldungen eines Formulars zu zählen,
+öffnen Sie seine Einstellungen im Designer, setzen Sie seine **Redirect URL** auf eine Seite wie
+`/danke` und veröffentlichen Sie. Legen Sie in AnalyticsTrend ein [Ziel](/de/guide/goals) an,
+das **Eine Seite** zählt, `/danke`.
 
-```html
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("signup-button")?.addEventListener("click", () => {
-      window.analyticsTrend?.track("signup_click");
-    });
-  });
-</script>
-```
-
-Legen Sie dann ein [Ziel](/de/guide/goals) für `signup_click` an. Ereignisnamen sind
-kleingeschriebene Wörter, verbunden durch Unterstriche; siehe [Benennung](/de/guide/naming).
+Mit angehakten Link-Klicks und Downloads kann ein Ziel auch `file_download` oder
+`outbound_click` zählen, etwa die Downloads Ihrer Preisliste.
 
 ## Prüfen, ob es funktioniert {#check-it-works}
 
@@ -90,20 +65,16 @@ dass Ereignisse eintreffen. Bevor die Website veröffentlicht ist, kommt nichts 
 
 ## Aktualisieren {#update}
 
-Um den Schlüssel zu ändern oder das Skript auf die aktuelle Version zu bringen, öffnen Sie die
-AnalyticsTrend-App erneut im Panel **Apps** Ihrer Website und erlauben Sie den Zugriff. Die Seite
-zeigt den Schlüssel, den das Skript trägt, mit **Ändern** und **Entfernen**. Wählen Sie
-**Ändern**, fügen Sie den Schlüssel ein und hinzu, dann veröffentlichen Sie.
-
-Ein von Hand hinzugefügtes Tag aktualisieren Sie, indem Sie es durch das aus der
-[Anleitung für Websites](/de/guide/install-web#without-a-build-step) ersetzen und veröffentlichen.
+Um den Schlüssel zu ändern oder das Script auf die aktuelle Version zu bringen, öffnen Sie die
+AnalyticsTrend-App im **Apps**-Panel Ihrer Website. Die Seite zeigt den Schlüssel, den das Script
+trägt, mit **Ändern** und **Entfernen**. Wählen Sie **Ändern**, fügen Sie den Schlüssel ein und
+fügen Sie ihn hinzu, dann veröffentlichen Sie.
 
 ## Entfernen {#remove}
 
-Öffnen Sie die AnalyticsTrend-App erneut im Panel **Apps** Ihrer Website, erlauben Sie den Zugriff
-und wählen Sie **Entfernen**, dann veröffentlichen Sie. Ihr übriger eigener Code bleibt, wie er
-ist.
+Öffnen Sie die AnalyticsTrend-App im **Apps**-Panel Ihrer Website und wählen Sie
+**Entfernen**, dann veröffentlichen Sie. Ihr übriger eigener Code bleibt, wie er ist, und
+AnalyticsTrend löscht den Zugriff, den Webflow ihm gegeben hat.
 
-Tun Sie das, bevor Sie die App in Webflow deinstallieren, damit das Skript nicht ohne sie in Ihren
-Seiten bleibt. Ein von Hand hinzugefügtes Tag entfernen Sie, indem Sie es aus **Head code** löschen
-und veröffentlichen.
+Die App in Webflow zu deinstallieren entfernt das Script ebenfalls, beim nächsten
+Veröffentlichen.

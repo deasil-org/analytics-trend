@@ -38,7 +38,7 @@ features:
   - title: One script tag, for any website
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>'
     details: >
-      WordPress, Webflow, Squarespace or plain HTML: one tag in the head, from jsDelivr,
+      WordPress, Squarespace or plain HTML: one tag in the head, from jsDelivr,
       pinned to a version. It counts page views by itself, single-page apps included.
     link: /guide/install-web#without-a-build-step
     linkText: Add the tag
