@@ -44,7 +44,7 @@
         "fflate": "^0.8.3",
         "isbot": "^5.1.17",
         "maxmind": "^5.0.7",
-        "nodemailer": "^10.0.10",
+        "nodemailer": "^10.1.4",
         "otpauth": "^9.5.2",
         "pg": "^8.23.0",
         "qrcode": "^1.5.4",
