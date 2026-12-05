@@ -382,21 +382,15 @@ export function SetupGuide({
     } else if (platform === "webflow") {
         steps = (
             <>
-                {listed.webflow ? (
-                    <Step title={tp("addWebflowApp")}>
-                        <p>{tp("webflowFromApp")}</p>
-                        {keyBlock(tp("addWebflowApp"))}
-                        <Text muted>
-                            {tp("webflowPaidPlan")} {guideLinks}
-                        </Text>
-                    </Step>
-                ) : (
-                    tagStep(
-                        <>
-                            {tp("webflowHead")} {tp("webflowPaidPlan")}
-                        </>,
-                    )
-                )}
+                {/* Only the app, listed or not: Webflow's Marketplace rules have every
+                    script on a site come through an app, never pasted by hand. */}
+                <Step title={tp("addWebflowApp")}>
+                    <p>{tp("webflowFromApp")}</p>
+                    {keyBlock(tp("addWebflowApp"))}
+                    <Text muted>
+                        {tp("webflowPaidPlan")} {guideLinks}
+                    </Text>
+                </Step>
                 <Step title={tp("publishSite")}>
                     <p>{tp("webflowPublish")}</p>
                 </Step>

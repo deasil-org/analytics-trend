@@ -202,7 +202,7 @@ export default {
         "No hay nada que importar desde ese primer día: es posterior al último día que este proyecto puede importar",
     // Adding the script from Webflow.
     webflowOff:
-        "Ahora mismo no se puede añadir AnalyticsTrend desde Webflow. Pega la etiqueta en el código personalizado de tu sitio.",
+        "Ahora mismo no se puede añadir AnalyticsTrend desde Webflow. Inténtalo más tarde o escribe a info@analyticstrend.com.",
     webflowRefused:
         "Webflow no dio acceso a tu sitio. Abre de nuevo la app de AnalyticsTrend desde Webflow y permite el acceso.",
     webflowOneSite:

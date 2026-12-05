@@ -1,12 +1,22 @@
 import { Writable } from "node:stream";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { FAKE_TOKEN, fakeWebflow } from "./fake.test-helpers.ts";
+import { checkWebflowAccess, CHECK_EVERY_MS } from "./sweep.ts";
 
-// The Webflow app's routes: no AnalyticsTrend
-// sign-in, a pasted key, and a token held only until the script is added or
-// removed, or for an hour (privacy promise 1.17).
+// The Webflow app's routes: no AnalyticsTrend sign-in, a pasted key, and a
+// token held sealed while our script is on the site, so uninstalling the app
+// takes it off; deleted on Remove, once Webflow refuses it, or after an hour
+// if the script was never added (privacy promise 1.17).
+
+const HOUR_AND_A_MINUTE = 61 * 60_000;
+/** Moves the clock the routes read forward, as if that long had passed. */
+const later = (ms: number) => {
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now + ms);
+};
+afterEach(() => vi.restoreAllMocks());
 
 const ACCOUNT = "vitest-webflow-routes";
 const KEY = "wk_0123456789abcdef0123456789abcdef";
@@ -16,7 +26,7 @@ const apps: ReturnType<typeof buildApp>[] = [];
 const logged: string[] = [];
 
 async function clean() {
-    await prisma.webflowConnection.deleteMany({});
+    await prisma.webflowSite.deleteMany({});
     await prisma.account.deleteMany({ where: { name: { startsWith: ACCOUNT } } });
 }
 
@@ -84,10 +94,10 @@ async function setUp(webflowOptions: Parameters<typeof fakeWebflow>[0] = {}) {
 }
 
 describe("the Webflow routes", () => {
-    it("connects, adds the script, then holds no token", async () => {
+    it("connects, adds the script, and keeps the token sealed for the site", async () => {
         const { webflow, call, connect } = await setUp();
         const cookie = await connect();
-        expect(await prisma.webflowConnection.count()).toBe(1);
+        expect(await prisma.webflowSite.count()).toBe(1);
 
         const connection = await call(cookie, "GET", "/api/webflow/connection");
         expect(connection.json()).toEqual({
@@ -107,17 +117,33 @@ describe("the Webflow routes", () => {
                 attributes: expect.objectContaining({ "data-write-key": KEY }),
             }),
         ]);
-        expect(await prisma.webflowConnection.count()).toBe(0);
-        expect(webflow.state.revoked).toEqual([FAKE_TOKEN]);
+        expect(await prisma.webflowSite.findMany()).toEqual([
+            expect.objectContaining({ siteId: "site-1", installed: true }),
+        ]);
+        expect(webflow.state.revoked).toEqual([]);
 
-        // The session no longer points anywhere.
-        const after = await call(
-            installed.headers["set-cookie"] as string,
-            "GET",
-            "/api/webflow/connection",
-        );
-        expect(after.statusCode).toBe(404);
-        expect(after.json()).toMatchObject({ code: "webflowExpired" });
+        // Within the hour, this browser sees the key it added, for Change and Remove.
+        const after = await call(cookie, "GET", "/api/webflow/connection");
+        expect(after.json()).toMatchObject({ installedKey: KEY });
+
+        // After it, the browser must come from Webflow again; the token stays.
+        later(HOUR_AND_A_MINUTE);
+        const lapsed = await call(cookie, "GET", "/api/webflow/connection");
+        expect([lapsed.statusCode, lapsed.json().code]).toEqual([404, "webflowExpired"]);
+        expect(await prisma.webflowSite.count()).toBe(1);
+    });
+
+    it("a new consent replaces the site's token and revokes the one held", async () => {
+        const { webflow, call, connect } = await setUp({ tokens: ["token-one", "token-two"] });
+        const first = await connect();
+        await call(first, "POST", "/api/webflow/connection/install", { writeKey: KEY });
+        const second = await connect();
+        expect(webflow.state.revoked).toEqual(["token-one"]);
+        const rows = await prisma.webflowSite.findMany();
+        expect(rows).toEqual([expect.objectContaining({ siteId: "site-1", installed: true })]);
+        // The new token is the one used now.
+        const response = await call(second, "GET", "/api/webflow/connection");
+        expect(response.json()).toMatchObject({ installedKey: KEY });
     });
 
     it("trims the key and refuses one that is not a website's", async () => {
@@ -134,7 +160,7 @@ describe("the Webflow routes", () => {
         expect([unknown.statusCode, unknown.json().code]).toEqual([404, "webflowNoProject"]);
         expect(malformed.json().error).toMatch(/wk_/);
         expect(webflow.state.puts).toHaveLength(0);
-        expect(await prisma.webflowConnection.count()).toBe(1);
+        expect(await prisma.webflowSite.count()).toBe(1);
 
         const trimmed = await install(`  ${KEY}\n `);
         expect(trimmed.statusCode).toBe(200);
@@ -153,12 +179,10 @@ describe("the Webflow routes", () => {
         expect(response.json().error).toMatch(/clé d’écriture/);
     });
 
-    it("a connection older than an hour is gone", async () => {
-        const { call, connect } = await setUp();
+    it("access never used to add the script is revoked and gone after an hour", async () => {
+        const { webflow, call, connect } = await setUp();
         const cookie = await connect();
-        await prisma.webflowConnection.updateMany({
-            data: { createdAt: new Date(Date.now() - 61 * 60_000) },
-        });
+        later(HOUR_AND_A_MINUTE);
 
         const response = await call(cookie, "GET", "/api/webflow/connection");
         expect([response.statusCode, response.json().code]).toEqual([404, "webflowExpired"]);
@@ -166,17 +190,19 @@ describe("the Webflow routes", () => {
             writeKey: KEY,
         });
         expect([install.statusCode, install.json().code]).toEqual([404, "webflowExpired"]);
-        expect(await prisma.webflowConnection.count()).toBe(0);
+        expect(await prisma.webflowSite.count()).toBe(0);
+        expect(webflow.state.revoked).toEqual([FAKE_TOKEN]);
     });
 
-    it("drops connections older than an hour when another arrives", async () => {
-        const { connect } = await setUp();
+    it("keeps the access of a site with the script past the hour", async () => {
+        const { call, connect } = await setUp();
+        const cookie = await connect();
+        await call(cookie, "POST", "/api/webflow/connection/install", { writeKey: KEY });
+        later(HOUR_AND_A_MINUTE);
         await connect();
-        await prisma.webflowConnection.updateMany({
-            data: { createdAt: new Date(Date.now() - 61 * 60_000) },
-        });
-        await connect();
-        expect(await prisma.webflowConnection.count()).toBe(1);
+        expect(await prisma.webflowSite.findMany()).toEqual([
+            expect.objectContaining({ installed: true }),
+        ]);
     });
 
     it("keeps the connection when Webflow fails, so the person can retry", async () => {
@@ -186,7 +212,7 @@ describe("the Webflow routes", () => {
             writeKey: KEY,
         });
         expect([response.statusCode, response.json().code]).toEqual([502, "webflowFailed"]);
-        expect(await prisma.webflowConnection.count()).toBe(1);
+        expect(await prisma.webflowSite.count()).toBe(1);
         expect(webflow.state.revoked).toEqual([]);
     });
 
@@ -280,7 +306,7 @@ describe("the Webflow routes", () => {
         const response = await call(cookie, "POST", "/api/webflow/connection/remove");
         expect(response.statusCode).toBe(200);
         expect(webflow.state.applied).toEqual([other]);
-        expect(await prisma.webflowConnection.count()).toBe(0);
+        expect(await prisma.webflowSite.count()).toBe(0);
         expect(webflow.state.revoked).toEqual([FAKE_TOKEN]);
     });
 
@@ -290,7 +316,7 @@ describe("the Webflow routes", () => {
             error: "access_denied",
         });
         expect([refused.statusCode, refused.json().code]).toEqual([400, "webflowRefused"]);
-        expect(await prisma.webflowConnection.count()).toBe(0);
+        expect(await prisma.webflowSite.count()).toBe(0);
 
         await clean();
         const several = await setUp({ siteIds: ["a", "b"] });
@@ -298,7 +324,7 @@ describe("the Webflow routes", () => {
             code: "code-1",
         });
         expect([response.statusCode, response.json().code]).toEqual([400, "webflowOneSite"]);
-        expect(await prisma.webflowConnection.count()).toBe(0);
+        expect(await prisma.webflowSite.count()).toBe(0);
         expect(several.webflow.state.revoked).toEqual([FAKE_TOKEN]);
     });
 
@@ -330,14 +356,14 @@ describe("the Webflow routes", () => {
         await call(cookie, "POST", "/api/webflow/connection/install", { writeKey: KEY });
         expect(logged.length).toBeGreaterThan(0);
         for (const text of [...bodies, ...logged]) expect(text).not.toContain(FAKE_TOKEN);
-        const sealed = await prisma.webflowConnection.findMany();
+        const sealed = await prisma.webflowSite.findMany();
         for (const row of sealed) expect(row.sealed).not.toContain(FAKE_TOKEN);
     });
 
     it("holds the token sealed while connected", async () => {
         const { connect } = await setUp();
         await connect();
-        const [row] = await prisma.webflowConnection.findMany();
+        const [row] = await prisma.webflowSite.findMany();
         expect(row?.sealed).toBeTruthy();
         expect(row?.sealed).not.toContain(FAKE_TOKEN);
         expect(row).toMatchObject({ siteId: "site-1", siteName: "Acme Bakery" });
@@ -354,5 +380,62 @@ describe("the Webflow routes", () => {
         } finally {
             process.env.WEBFLOW_CLIENT_ID = "client-1";
         }
+    });
+});
+
+// Uninstalling the app in Webflow ends its tokens; the hourly check asks
+// Webflow about each one daily and deletes those it refuses.
+describe("the Webflow access check", () => {
+    async function installed(options: Parameters<typeof fakeWebflow>[0] = {}) {
+        const set = await setUp(options);
+        const cookie = await set.connect();
+        await set.call(cookie, "POST", "/api/webflow/connection/install", { writeKey: KEY });
+        return set;
+    }
+
+    it("leaves a token checked within the day alone", async () => {
+        const { webflow } = await installed();
+        const before = webflow.state.calls.length;
+        const counts = await checkWebflowAccess(webflow.fetch);
+        expect(counts).toEqual({ dropped: 0, refused: 0, kept: 0, unanswered: 0 });
+        expect(webflow.state.calls.length).toBe(before);
+    });
+
+    it("keeps a token Webflow still takes, and checks it again a day later", async () => {
+        const { webflow } = await installed();
+        const tomorrow = Date.now() + CHECK_EVERY_MS + 60_000;
+        expect(await checkWebflowAccess(webflow.fetch, tomorrow)).toEqual({
+            dropped: 0,
+            refused: 0,
+            kept: 1,
+            unanswered: 0,
+        });
+        const [row] = await prisma.webflowSite.findMany();
+        expect(row?.checkedAt.getTime()).toBe(tomorrow);
+    });
+
+    it("deletes the token once the app is uninstalled", async () => {
+        const { webflow } = await installed();
+        webflow.uninstall();
+        const counts = await checkWebflowAccess(webflow.fetch, Date.now() + CHECK_EVERY_MS + 1);
+        expect(counts.refused).toBe(1);
+        expect(await prisma.webflowSite.count()).toBe(0);
+    });
+
+    it("keeps the token when Webflow doesn't answer", async () => {
+        const { webflow } = await installed();
+        webflow.state.down = true;
+        const counts = await checkWebflowAccess(webflow.fetch, Date.now() + CHECK_EVERY_MS + 1);
+        expect(counts.unanswered).toBe(1);
+        expect(await prisma.webflowSite.count()).toBe(1);
+    });
+
+    it("revokes and drops access an hour old that never added the script", async () => {
+        const { webflow, connect } = await setUp();
+        await connect();
+        const counts = await checkWebflowAccess(webflow.fetch, Date.now() + HOUR_AND_A_MINUTE);
+        expect(counts.dropped).toBe(1);
+        expect(webflow.state.revoked).toEqual([FAKE_TOKEN]);
+        expect(await prisma.webflowSite.count()).toBe(0);
     });
 });

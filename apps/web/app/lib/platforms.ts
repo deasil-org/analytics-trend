@@ -10,6 +10,8 @@ export const PLATFORMS: readonly Platform[] = ["wordpress", "gtm", "webflow", "g
  * Setup gives only the by-hand route: the plugin's zip, the template file or
  * the tag pasted into the site. Flip one to true once its store approves the
  * listing. Ghost has no store: its route is the tag in Code injection.
+ * Webflow's flag no longer changes Setup, which gives only the app: Webflow
+ * asks that no guide of ours have the tag pasted into a site by hand.
  */
 export const LISTED: Record<Platform, boolean> = {
     wordpress: false,

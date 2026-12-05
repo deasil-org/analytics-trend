@@ -16,9 +16,9 @@ import { docsUrl, privateMeta } from "../lib/seo.ts";
 
 // Where Webflow sends someone who allowed our app on their site. No AnalyticsTrend sign-in: the API holds the
 // connection in this browser's session, they paste their website's write key,
-// and the script goes on every page. The token is then forgotten, so changing
-// or removing it later means opening the app from Webflow again (privacy
-// promise 1.17).
+// and the script goes on every page. The page acts on the site for an hour;
+// changing or removing the script later means opening the app from Webflow
+// again (privacy promise 1.17).
 
 export function meta({ matches = [] }: MetaArgs = {}) {
     return privateMeta(metaT(matches, "projects").t("webflowPageTitle"));
@@ -247,8 +247,8 @@ export async function action({ request }: { request: Request }) {
     return data({ code: await refusalOf(response) }, { headers });
 }
 
-// Once the script is added or removed the connection is gone, and asking for
-// it again would turn the answer into "open the app again".
+// Once the script is added or removed the page shows what it did; asking
+// again could show another state under that answer.
 export function shouldRevalidate({
     actionResult,
     defaultShouldRevalidate,

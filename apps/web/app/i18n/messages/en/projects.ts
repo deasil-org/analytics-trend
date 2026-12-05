@@ -148,8 +148,7 @@ export default {
     gtmTag: "Go to Tags → New and choose AnalyticsTrend. Paste this key, set the trigger to Initialization - All Pages, then submit the container.",
     addWebflowApp: "Add the AnalyticsTrend app",
     webflowFromApp:
-        "In Webflow, open the Apps panel, find AnalyticsTrend in the Marketplace and install it on your site. It asks for this key, adds the script to every page, then forgets its access to your site.",
-    webflowHead: "In Webflow, go to Site settings → Custom code, paste this in Head code and save.",
+        "In Webflow, open the Apps panel, find AnalyticsTrend in the Marketplace and install it on your site. It asks for this key, adds the script to every page and takes it off again if you uninstall the app.",
     webflowPaidPlan: "Custom code needs a paid site plan or a paid workspace plan on Webflow.",
     publishSite: "Publish your site",
     webflowPublish: "Custom code runs only on the published site, so publish it before you check.",
@@ -239,17 +238,17 @@ export default {
     webflowRemove: "Remove",
     webflowDoneTitle: "Added to every page",
     webflowDoneLead:
-        "Publish your site in Webflow to start counting: custom code runs only on the published site. AnalyticsTrend no longer has access to your site.",
+        "Publish your site in Webflow to start counting: custom code runs only on the published site. To change or remove it later, open the app again from your site’s Apps panel.",
     webflowRemovedTitle: "Removed from every page",
     webflowRemovedLead:
         "Publish your site in Webflow to take the script off the live site. AnalyticsTrend no longer has access to your site.",
     webflowExpiredTitle: "Open the app again from Webflow",
     webflowExpiredLead:
-        "AnalyticsTrend keeps access to your site only until the script is added or removed, and for an hour at most.",
-    webflowOffTitle: "Add the tag by hand",
+        "This page can change your site for an hour after Webflow sends you here. Open the app from your site’s Apps panel to come back.",
+    webflowOffTitle: "Adding from Webflow isn’t available",
     webflowRefusedTitle: "Couldn’t connect to Webflow",
     webflowOffRefusal:
-        "Adding AnalyticsTrend from Webflow isn’t available right now. Paste the tag into your site’s custom code instead.",
+        "Adding AnalyticsTrend from Webflow isn’t available right now. Try again later, or write to info@analyticstrend.com.",
     webflowRefusedRefusal:
         "Webflow didn’t give access to your site. Open the AnalyticsTrend app from Webflow again and allow access.",
     webflowOneSiteRefusal:

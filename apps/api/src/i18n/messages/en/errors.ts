@@ -203,7 +203,7 @@ export default {
         "There is nothing to import from that first day: it is after the last day this project can import",
     // Adding the script from Webflow.
     webflowOff:
-        "Adding AnalyticsTrend from Webflow isn’t available right now. Paste the tag into your site’s custom code instead.",
+        "Adding AnalyticsTrend from Webflow isn’t available right now. Try again later, or write to info@analyticstrend.com.",
     webflowRefused:
         "Webflow didn’t give access to your site. Open the AnalyticsTrend app from Webflow again and allow access.",
     webflowOneSite:

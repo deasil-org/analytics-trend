@@ -38,6 +38,9 @@ export function fakeWebflow(
         // exchange whose redirect_uri differs, one sent with a link that named none
         // included. Left out, any exchange is accepted.
         linkRedirect?: string | null;
+        // The tokens each exchange gives, in turn, the last one again once they run
+        // out; every one is taken until it is revoked or the app uninstalled.
+        tokens?: string[];
     } = {},
 ) {
     const state = {
@@ -47,6 +50,16 @@ export function fakeWebflow(
         revoked: [] as string[],
         exchanged: [] as Record<string, string>[],
         calls: [] as string[],
+        // Tokens Webflow no longer takes: revoked, or ended by an uninstall.
+        dead: new Set<string>(),
+        // Webflow answering 500 to every API call, as in an outage.
+        down: false,
+    };
+    const tokens = options.tokens ?? [FAKE_TOKEN];
+    let issued = 0;
+    /** The app uninstalled from the site: Webflow takes none of its tokens any more. */
+    const uninstall = () => {
+        for (const token of tokens) state.dead.add(token);
     };
     const siteIds = options.siteIds ?? ["site-1"];
     const json = (body: unknown, status = 200) =>
@@ -59,8 +72,9 @@ export function fakeWebflow(
         const url = new URL(String(input));
         const method = init?.method ?? "GET";
         state.calls.push(`${method} ${url.pathname}`);
+        const bearer = new Headers(init?.headers).get("authorization")?.replace(/^Bearer /, "");
         const authorized =
-            new Headers(init?.headers).get("authorization") === `Bearer ${FAKE_TOKEN}`;
+            bearer !== undefined && tokens.includes(bearer) && !state.dead.has(bearer);
 
         if (url.href === "https://api.webflow.com/oauth/access_token") {
             state.exchanged.push(Object.fromEntries(new URLSearchParams(String(init?.body))));
@@ -68,15 +82,18 @@ export function fakeWebflow(
             const sent = state.exchanged.at(-1)?.redirect_uri ?? null;
             if (options.linkRedirect !== undefined && sent !== options.linkRedirect)
                 return json({ error: "invalid_grant" }, 400);
-            return json({ access_token: FAKE_TOKEN, token_type: "bearer" });
+            const token = tokens[Math.min(issued++, tokens.length - 1)]!;
+            state.dead.delete(token);
+            return json({ access_token: token, token_type: "bearer" });
         }
         if (url.href === "https://webflow.com/oauth/revoke_authorization") {
-            state.revoked.push(
-                (JSON.parse(String(init?.body)) as { access_token: string }).access_token,
-            );
+            const token = (JSON.parse(String(init?.body)) as { access_token: string }).access_token;
+            state.revoked.push(token);
+            state.dead.add(token);
             return json({ did_revoke: true });
         }
         if (url.hostname !== "api.webflow.com") throw new Error(`unexpected ${url}`);
+        if (state.down) return json({ message: "internal error" }, 500);
         if (!authorized) return json({ message: "unauthorized" }, 401);
 
         if (url.pathname === "/v2/sites" && method === "GET") {
@@ -169,5 +186,5 @@ export function fakeWebflow(
         throw new Error(`unexpected ${method} ${url}`);
     }) as typeof fetch;
 
-    return { fetch: fetchImpl, state };
+    return { fetch: fetchImpl, state, uninstall };
 }

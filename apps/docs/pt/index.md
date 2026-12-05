@@ -40,7 +40,7 @@ features:
   - title: Uma tag script, para qualquer site
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>'
     details: >
-      WordPress, Webflow, Squarespace ou HTML puro: uma tag no head, do jsDelivr, fixada em uma
+      WordPress, Squarespace ou HTML puro: uma tag no head, do jsDelivr, fixada em uma
       versão. Ela conta as visualizações de página sozinha, aplicações de página única
       incluídas.
     link: /pt/guide/install-web#without-a-build-step
@@ -119,5 +119,5 @@ features:
       região.
     link: /pt/guide/what-is-analyticstrend#what-it-collects
     linkText: O que ele coleta
-source: 1836a4c7ac8326fb
+source: 6ae277d7ee8e67c5
 ---
