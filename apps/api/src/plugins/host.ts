@@ -6,6 +6,13 @@ import type { ApiPlugin, ApiPluginEntry, PluginContext, PluginLog, Refusal } fro
 // one exception is deleting an account, where a plug-in that can't let it go
 // must stop the deletion before anything is removed.
 
+declare module "fastify" {
+    interface FastifyInstance {
+        /** The plug-ins this server runs (app.ts). */
+        plugins: PluginHost;
+    }
+}
+
 const NAME = /^[a-z][a-z0-9-]*$/;
 
 export type PluginHost = {

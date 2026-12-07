@@ -476,6 +476,8 @@ export async function accountRoutes(
                     account && isHosted()
                         ? await meBilling(account.id, await options.billingOpenedAt(), new Date())
                         : null,
+                // What each plug-in adds for the account, under its name.
+                plugins: account ? await request.server.plugins.accountViews(account.id) : {},
                 // Only an operator has a queue. The shell shows the count beside the
                 // operator link, since nothing is emailed yet.
                 pendingDomains: user!.isOperator ? await countPending() : null,

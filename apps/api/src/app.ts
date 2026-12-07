@@ -46,6 +46,10 @@ import { providerFrom, type BillingProvider } from "./billing/provider.ts";
 import { billingRoutes } from "./billing/routes.ts";
 import { loadStopped } from "./billing/stopped.ts";
 import { siteRoutes } from "./site/routes.ts";
+import { plugins } from "./plugins.ts";
+import { createPluginContexts } from "./plugins/context.ts";
+import { createPluginHost } from "./plugins/host.ts";
+import type { ApiPluginEntry } from "./plugins/types.ts";
 
 // One day. A session outliving that is a "why am I still signed in on a shared
 // machine?" problem; a much shorter one is a "why do I keep signing in?"
@@ -103,6 +107,9 @@ export type AppOptions = {
     // Injected so tests decide whether a self-hosted copy has a login yet: the
     // shared test database always has some. Defaults to asking the database.
     loginExists?: () => Promise<boolean>;
+    // Injected so tests run with a plug-in of their own. Defaults to the list
+    // this build ships (plugins.ts), which is empty in the public repository.
+    plugins?: ApiPluginEntry[];
 };
 
 export function buildApp(options: AppOptions = {}) {
@@ -178,6 +185,20 @@ export function buildApp(options: AppOptions = {}) {
     // fails here rather than at someone's first sign-in.
     getTwoFactorKey();
 
+    // One sender for every route, so a test that injects one sees all mail.
+    // Wrapped once, here, so every route's email is recorded (mail/record.ts).
+    const sendMail = recordingSender(options.sendMail ?? createMailSender(), app.log);
+
+    // The plug-ins, reachable from every route as app.plugins. They are built
+    // with the app, in the scope that serves their routes below, so a plug-in's
+    // setup has finished before the server listens.
+    const pluginContexts = createPluginContexts({ sendMail, appUrl, log: app.log });
+    app.decorate(
+        "plugins",
+        createPluginHost(options.plugins ?? plugins, pluginContexts.contextFor, app.log),
+    );
+    app.addHook("onClose", async () => pluginContexts.close());
+
     app.get("/health", async () => ({ status: "ok" }));
     app.register(siteRoutes);
 
@@ -203,9 +224,6 @@ export function buildApp(options: AppOptions = {}) {
                 : NEVER_PAUSED),
         billingUrl: `${appUrl}/account/billing`,
     });
-    // One sender for every route, so a test that injects one sees all mail.
-    // Wrapped once, here, so every route's email is recorded (mail/record.ts).
-    const sendMail = recordingSender(options.sendMail ?? createMailSender(), app.log);
     app.register(accountRoutes, {
         sendMail,
         billingOpenedAt: openedAt,
@@ -244,6 +262,11 @@ export function buildApp(options: AppOptions = {}) {
     app.register(adminRoutes, { sendMail, billingProvider, billingOpenedAt: openedAt });
     // analyticstrend.com is the only edition that charges.
     if (hosted) app.register(billingRoutes, { provider: billingProvider, openedAt, appUrl });
+    // After the core's routes, in a scope of their own.
+    app.register(async (scope) => {
+        await app.plugins.ready();
+        await app.plugins.routes(scope);
+    });
 
     // A genuine 4xx keeps its own status and message; anything else is
     // reported generically and logged in full. Returning a blanket 500 for

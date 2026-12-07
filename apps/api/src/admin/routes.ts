@@ -136,9 +136,15 @@ export async function adminRoutes(
                 namesByProject.set(row.projectId, (namesByProject.get(row.projectId) ?? 0) + 1);
             }
 
+            // Each plug-in's column, asked once for the whole list.
+            const pluginViews = await app.plugins.adminAccountViews(
+                accounts.map((account) => account.id),
+            );
+
             return {
                 accounts: accounts.map(({ memberships, ...account }) => ({
                     ...account,
+                    plugins: pluginViews[account.id] ?? {},
                     // A login deleted mid-read comes back null despite its type:
                     // Prisma loads each relation in its own query.
                     members: memberships.flatMap((membership) =>
