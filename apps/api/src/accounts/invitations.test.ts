@@ -139,7 +139,7 @@ describe("the beta's five places", () => {
                 invitedBy,
                 now: NOW,
             }),
-        ).toEqual({ ok: false, reason: "seats" });
+        ).toEqual({ ok: false, reason: "seats", limit: BETA_MEMBER_LIMIT });
     });
 
     it("counts members as well as open invitations", async () => {
@@ -173,7 +173,7 @@ describe("the beta's five places", () => {
                 invitedBy,
                 now: NOW,
             }),
-        ).toEqual({ ok: false, reason: "seats" });
+        ).toEqual({ ok: false, reason: "seats", limit: BETA_MEMBER_LIMIT });
     });
 
     it("re-invites an address that already holds a place, even when the account is full", async () => {

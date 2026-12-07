@@ -7,7 +7,6 @@ import { MIN_PASSWORD_LENGTH } from "./auth.ts";
 import { externalFor, verifiedDomains } from "./domains.ts";
 import {
     acceptInvitation,
-    BETA_MEMBER_LIMIT,
     createInvitation,
     invitationLink,
     readInvitation,
@@ -201,6 +200,7 @@ export async function invitationRoutes(
                     email,
                     role: body.role,
                     invitedBy: inviter,
+                    allowance: await request.server.plugins.memberAllowance(access.account.id),
                 });
                 if (!result.ok && result.reason === "member") {
                     return reply
@@ -209,7 +209,7 @@ export async function invitationRoutes(
                 }
                 if (!result.ok) {
                     return reply.code(409).send({
-                        error: t(requestLocale(request), "betaFull", { limit: BETA_MEMBER_LIMIT }),
+                        error: t(requestLocale(request), "betaFull", { limit: result.limit }),
                     });
                 }
 
@@ -247,6 +247,8 @@ export async function invitationRoutes(
                 const renewed = await renewInvitation(
                     access.account.id,
                     request.params.invitationId,
+                    new Date(),
+                    await request.server.plugins.memberAllowance(access.account.id),
                 );
                 if (!renewed.ok && renewed.reason === "missing")
                     return reply
@@ -255,7 +257,7 @@ export async function invitationRoutes(
                 if (!renewed.ok)
                     return reply.code(409).send({
                         error: t(requestLocale(request), "betaFull", {
-                            limit: BETA_MEMBER_LIMIT,
+                            limit: renewed.limit,
                         }),
                     });
 
