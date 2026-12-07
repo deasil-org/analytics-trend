@@ -1,5 +1,6 @@
 {
   "errors.accountExists": "333c51d1a0966433",
+  "errors.accountNotDeletedNow": "a7c50f02da6f2132",
   "errors.addressHasLogin": "7d17a47512fc6acd",
   "errors.alreadyMember": "64abbf89c076f29c",
   "errors.alreadySetUp": "39ef4870f6be051f",

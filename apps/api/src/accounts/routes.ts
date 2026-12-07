@@ -205,7 +205,7 @@ export async function accountRoutes(
             marketingConsentAt: body.productNews === true ? new Date() : null,
         };
 
-        let account: { id: string };
+        let account: { id: string; name: string; createdAt: Date };
         let user: { id: string };
         if (gate === "setup") {
             // A self-hosted copy's first login, its operator: the account, the login
@@ -266,6 +266,13 @@ export async function accountRoutes(
                 return reply.code(403).send({ error: t(requestLocale(request), "inviteInvalid") });
             }
         }
+
+        // The plug-ins hear of it once it exists for good; their failures are their own.
+        await request.server.plugins.accountCreated({
+            id: account.id,
+            name: account.name,
+            createdAt: account.createdAt,
+        });
 
         // Not signed in yet: setup comes first, and the new
         // account is waiting when it ends.

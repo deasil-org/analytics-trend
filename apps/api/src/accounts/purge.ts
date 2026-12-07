@@ -97,6 +97,8 @@ export async function listAccounts(): Promise<
 
 export type DeleteAccountResult =
     | { deleted: false; reason: "no-such-account" | "name-mismatch"; accountName?: string }
+    // A plug-in could not let the account go yet (plugins/host.ts): nothing was removed.
+    | { deleted: false; reason: "not-now"; error: unknown }
     | {
           deleted: true;
           accountName: string;
@@ -120,7 +122,10 @@ export type DeleteAccountResult =
 export async function deleteAccount(
     accountId: string,
     confirmName: string,
-    options: { removeOrphanLogins?: boolean } = {},
+    options: {
+        removeOrphanLogins?: boolean;
+        beforeDelete?: (accountId: string) => Promise<void>;
+    } = {},
 ): Promise<DeleteAccountResult> {
     const account = await prisma.account.findUnique({
         where: { id: accountId },
@@ -134,6 +139,13 @@ export async function deleteAccount(
     if (!account) return { deleted: false, reason: "no-such-account" };
     if (confirmName.trim() !== account.name) {
         return { deleted: false, reason: "name-mismatch", accountName: account.name };
+    }
+    // Before anything is removed, so a plug-in that must settle something with
+    // the account first (and fails to) leaves it whole.
+    try {
+        await options.beforeDelete?.(accountId);
+    } catch (error) {
+        return { deleted: false, reason: "not-now", error };
     }
 
     const projectIds = account.projects.map((project) => project.id);
@@ -217,13 +229,41 @@ if (isEntrypoint(import.meta.filename)) {
         }
         process.exitCode = 1;
     } else {
-        const result = await deleteAccount(accountId, confirmName, { removeOrphanLogins: true });
+        // The plug-ins this build runs hear of it first, as they do from the dashboard.
+        const { createPluginContexts } = await import("../plugins/context.ts");
+        const { createPluginHost } = await import("../plugins/host.ts");
+        const { plugins } = await import("../plugins.ts");
+        const { createMailSender } = await import("../mail/send.ts");
+        const { recordingSender } = await import("../mail/record.ts");
+        const log = {
+            info: console.log,
+            error: console.error,
+            warn: console.warn,
+            child: () => log,
+        };
+        const sendMail = recordingSender(createMailSender(), log);
+        const { DEFAULT_APP_URL } = await import("./password-reset.ts");
+        const appUrl = (process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");
+        const contexts = createPluginContexts({ sendMail, appUrl, log: log as never });
+        const host = createPluginHost(plugins, contexts.contextFor, log);
+        await host.ready();
+        const result = await deleteAccount(accountId, confirmName, {
+            removeOrphanLogins: true,
+            beforeDelete: host.accountDeleted,
+        });
+        await contexts.close();
 
         if (result.deleted) {
             console.log(
                 `Deleted "${result.accountName}": ${result.projects} project(s) and all of their data. ` +
                     `${result.members} member(s); ${result.loginsRemoved} login(s) left with no account were removed.`,
             );
+        } else if (result.reason === "not-now") {
+            console.error(
+                "A plug-in could not let the account go yet; nothing was removed.",
+                result.error,
+            );
+            process.exitCode = 1;
         } else if (result.reason === "no-such-account") {
             console.error(`No account ${accountId}.`);
             process.exitCode = 1;

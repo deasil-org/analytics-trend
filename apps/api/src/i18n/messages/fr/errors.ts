@@ -53,6 +53,8 @@ export default {
     inviteCodeRequired: "Un code d’invitation est obligatoire tant qu’AnalyticsTrend est en bêta",
     chooseTimeZone: "Choisissez un fuseau horaire dans la liste",
     typeAccountToDelete: "Saisissez exactement {account} pour le supprimer",
+    accountNotDeletedNow:
+        "Le compte n’a pas pu être supprimé pour le moment. Rien n’a été retiré. Réessayez dans quelques minutes.",
     sendRoleOrTokens: "Envoyez un role ou tokensAllowed.",
     roleChoice: "Le rôle doit être read, write ou admin",
     mustBeBoolean: "{field} doit être true ou false",

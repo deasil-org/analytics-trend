@@ -187,6 +187,11 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                 await prisma.account.delete({ where: { id: account.id } });
                 return reply.code(403).send({ error: t(requestLocale(request), "inviteInvalid") });
             }
+            await request.server.plugins.accountCreated({
+                id: account.id,
+                name: account.name,
+                createdAt: account.createdAt,
+            });
 
             request.session.set("accountId", account.id);
             return reply.code(201).send({
@@ -259,7 +264,18 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
             );
             // Members keep their logins: whether someone keeps theirs is not another
             // member's decision.
-            const result = await deleteAccount(access.account.id, confirmName);
+            const result = await deleteAccount(access.account.id, confirmName, {
+                beforeDelete: (accountId) => request.server.plugins.accountDeleted(accountId),
+            });
+            if (!result.deleted && result.reason === "not-now") {
+                request.log.error(
+                    { err: result.error, accountId: access.account.id },
+                    "a plug-in held back deleting an account",
+                );
+                return reply
+                    .code(503)
+                    .send({ error: t(requestLocale(request), "accountNotDeletedNow") });
+            }
             if (!result.deleted) {
                 return reply.code(400).send({
                     error: t(requestLocale(request), "typeAccountToDelete", {

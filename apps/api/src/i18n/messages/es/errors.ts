@@ -53,6 +53,8 @@ export default {
     inviteCodeRequired: "Hace falta un código de invitación mientras AnalyticsTrend esté en beta",
     chooseTimeZone: "Elige una zona horaria de la lista",
     typeAccountToDelete: "Escribe {account} exactamente para eliminarla",
+    accountNotDeletedNow:
+        "No se pudo eliminar la cuenta en este momento. No se quitó nada. Vuelve a intentarlo en unos minutos.",
     sendRoleOrTokens: "Envía un role o tokensAllowed.",
     roleChoice: "El rol debe ser read, write o admin",
     mustBeBoolean: "{field} debe ser true o false",
