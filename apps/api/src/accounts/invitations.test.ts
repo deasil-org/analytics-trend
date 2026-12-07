@@ -257,6 +257,7 @@ describe("renew and revoke", () => {
         expect(await renewInvitation(accountId, first.invitation.id, later)).toEqual({
             ok: false,
             reason: "seats",
+            limit: BETA_MEMBER_LIMIT,
         });
     });
 
