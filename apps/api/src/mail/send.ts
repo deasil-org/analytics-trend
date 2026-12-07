@@ -19,7 +19,9 @@ export type MailKind =
     | "usage"
     | "billing"
     | "two-factor"
-    | "import";
+    | "import"
+    // A plug-in's own email: plugin:<plug-in>:<its kind> (plugins/context.ts).
+    | `plugin:${string}`;
 
 // kind, late, operatorId and locale are for the record (mail/record.ts),
 // never the message: the transport sends to, subject, text, the rendered

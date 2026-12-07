@@ -145,7 +145,7 @@ export function createPluginHost(
 }
 
 /** The host of a build with no plug-ins: it answers at once, and needs no ready. */
-export const EMPTY_HOST: PluginHost = createPluginHost([], () => ({ name: "" }), {
+export const EMPTY_HOST: PluginHost = createPluginHost([], () => ({ name: "" }) as PluginContext, {
     info: () => undefined,
     error: () => undefined,
 });

@@ -42,6 +42,23 @@ export async function purgeProjectRollups(projectIds: string[]): Promise<void> {
  * is behind the very flag a new operator does not have yet, so without this
  * the first deletion would mean opening a psql prompt.
  */
+/**
+ * Removes what an account's projects collected: their events and every total
+ * made from them. The projects stay, with their write keys, goals and
+ * funnels, so collecting can start again with nothing to reinstall. The
+ * demo's made-up data is not the account's and stays.
+ */
+export async function removeCollectedData(accountId: string): Promise<void> {
+    const projects = await prisma.project.findMany({
+        where: { accountId, isDemo: false },
+        select: { id: true },
+    });
+    const ids = projects.map((project) => project.id);
+    if (ids.length === 0) return;
+    await prisma.event.deleteMany({ where: { projectId: { in: ids } } });
+    await purgeProjectRollups(ids);
+}
+
 export async function listAccounts(): Promise<
     {
         id: string;

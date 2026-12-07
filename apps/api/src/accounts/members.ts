@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db.ts";
+import { localeOr, type Locale } from "../i18n/locale.ts";
 import type { Role } from "./access.ts";
 import { TWO_FACTOR_SELECT, twoFactorState, type TwoFactorState } from "../two-factor/reset.ts";
 
@@ -122,6 +123,31 @@ export async function listMembers(accountId: string): Promise<MemberView[]> {
                       joinedAt: row.createdAt.toISOString(),
                       tokensAllowed: row.tokensAllowed,
                       twoFactor: twoFactorState(row.user),
+                  },
+              ]
+            : [],
+    );
+}
+
+/**
+ * The account's admins who confirmed their address, each with the language
+ * they read: who hears about the account's own business, such as its plan.
+ */
+export async function accountAdmins(
+    accountId: string,
+): Promise<{ userId: string; email: string; locale: Locale }[]> {
+    const admins = await prisma.membership.findMany({
+        where: { accountId, role: "admin", user: { emailConfirmedAt: { not: null } } },
+        select: { user: { select: { id: true, email: true, locale: true } } },
+        orderBy: { createdAt: "asc" },
+    });
+    return admins.flatMap((admin) =>
+        admin.user
+            ? [
+                  {
+                      userId: admin.user.id,
+                      email: admin.user.email,
+                      locale: localeOr(admin.user.locale),
                   },
               ]
             : [],

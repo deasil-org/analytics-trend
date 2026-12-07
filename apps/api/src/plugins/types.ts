@@ -1,4 +1,8 @@
 import type { FastifyInstance } from "fastify";
+import type pg from "pg";
+import type { Locale } from "../i18n/locale.ts";
+import type { MailLayout } from "../mail/emails/plugin-layout.tsx";
+import type { Delivery, Mail } from "../mail/send.ts";
 
 // What a plug-in may add to the core. Every point is optional. The public
 // repository runs none (plugins.ts); a build that adds its own replaces that
@@ -33,9 +37,25 @@ export type PluginLog = {
     error(details: object, message: string): void;
 };
 
-/** What the core gives a plug-in. Filled out in context.ts. */
+/** A plug-in's email: its kind is its own, recorded as plugin:<plug-in>:<kind>. */
+export type PluginMail = Omit<Mail, "kind"> & { kind: string };
+
+/** What the core gives a plug-in, so it never imports the core's files (context.ts). */
 export type PluginContext = {
     name: string;
+    /** The core's database, one small pool shared by every plug-in. */
+    pool: pg.Pool;
+    appUrl: string;
+    production: boolean;
+    /** The app's log, every line marked with the plug-in's name. */
+    log: PluginLog;
+    sendMail(mail: PluginMail): Promise<Delivery>;
+    mailLayout: MailLayout;
+    /** The account's admins with a confirmed address. Each carries their language: the core has no account-wide one. */
+    accountAdmins(accountId: string): Promise<{ userId: string; email: string; locale: Locale }[]>;
+    accountName(accountId: string): Promise<string | null>;
+    /** Removes the events and totals of the account's projects, keeping the projects, keys, goals and funnels. */
+    removeCollectedData(accountId: string): Promise<void>;
 };
 
 export type ApiPluginEntry = {
