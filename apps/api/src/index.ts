@@ -65,7 +65,15 @@ function triggerRollup(): void {
         // Goals whose fill a restart cut short.
         .then(() => fillUnfilledGoals())
         .catch((error: unknown) => app.log.error({ err: error }, "goal fill failed"))
-        .then(() => runReturnEmails({ now: new Date(), sendMail, appUrl, log: app.log }))
+        .then(() =>
+            runReturnEmails({
+                now: new Date(),
+                sendMail,
+                appUrl,
+                log: app.log,
+                plugins: app.plugins,
+            }),
+        )
         .catch((error: unknown) => app.log.error({ err: error }, "return emails failed"));
 }
 
