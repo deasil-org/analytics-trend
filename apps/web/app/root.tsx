@@ -1,5 +1,7 @@
 import { isbot } from "isbot";
 import { brandStyle, SAFE_SITE, SiteProvider } from "./lib/site.tsx";
+import { PluginsProvider } from "./lib/plugins.tsx";
+import { webPlugins } from "./plugins.ts";
 import { requireSite } from "./lib/site-guards.server.ts";
 import { I18nProvider } from "react-aria-components";
 import { useEffect, useMemo } from "react";
@@ -187,7 +189,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {brand ? <style nonce={nonce} dangerouslySetInnerHTML={{ __html: brand }} /> : null}
             </head>
             <body>
-                <SiteProvider site={root?.site ?? SAFE_SITE}>{children}</SiteProvider>
+                <SiteProvider site={root?.site ?? SAFE_SITE}>
+                    <PluginsProvider plugins={webPlugins}>{children}</PluginsProvider>
+                </SiteProvider>
                 <ScrollRestoration nonce={nonce} />
                 <Scripts nonce={nonce} />
             </body>

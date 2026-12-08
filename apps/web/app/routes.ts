@@ -1,6 +1,7 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 import { LOCALES } from "./i18n/locales.ts";
 import { DEMO_SCREENS, LOCALIZED_ROUTES } from "./i18n/public-routes.ts";
+import { pluginRoutes } from "./plugin-routes.ts";
 
 export default [
     index("routes/home.tsx"),
@@ -110,6 +111,8 @@ export default [
         }),
         route(`${locale}/*`, "routes/not-found.tsx", { id: `${locale}/not-found` }),
     ]),
+    // The plug-ins' pages (plugin-routes.ts), none in the public repository.
+    ...pluginRoutes.map(({ path, file, id }) => route(path, file, { id })),
     // Last, so it answers only what nothing above does.
     route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

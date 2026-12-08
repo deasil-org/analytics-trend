@@ -1,3 +1,4 @@
+import { PluginBanners, usePlugins, type WebPlugin } from "../lib/plugins.tsx";
 import { useEffect } from "react";
 import { Form } from "react-router";
 import { storeLanguage } from "../i18n/landing.ts";
@@ -44,7 +45,9 @@ import "../styles/dashboard.css";
 // carries so moving between pages keeps them.
 export type Current = { project: ProjectSummary; section: Section; scope?: Scope };
 
+// A plug-in's account page is named by the plug-in (lib/plugins.tsx).
 export type AccountPage =
+    | (string & {})
     | "projects"
     | "new-project"
     | "admin"
@@ -72,6 +75,7 @@ function accountLinks(
     t: Translator<"dashboard">,
     page?: AccountPage,
     hosted = true,
+    plugins: readonly WebPlugin[] = [],
 ) {
     const admin = atLeast(me.account.role, "admin");
     const links: {
@@ -130,6 +134,16 @@ function accountLinks(
             page: "account-domains",
             show: admin,
         },
+        // The plug-ins' pages, after the core's.
+        ...plugins.flatMap(({ accountMenu }) =>
+            (accountMenu ?? []).map((item) => ({
+                href: item.href,
+                label: item.label[t.locale],
+                glyph: item.glyph,
+                page: item.page,
+                show: !item.adminOnly || admin,
+            })),
+        ),
     ];
     return links
         .filter((link) => link.show)
@@ -158,6 +172,7 @@ function SidebarContent({
     const t = useT("dashboard");
     const { me, projects, now } = context;
     const site = useSite();
+    const plugins = usePlugins();
     const legal = isSelfHosted(site)
         ? site.terms
         : { terms: localePath("/terms"), privacy: localePath("/privacy") };
@@ -288,7 +303,7 @@ function SidebarContent({
                         {t("account")}
                     </p>
                     <ul className="sidebar-list">
-                        {accountLinks(me, t, page, !isSelfHosted(site)).map((link) => (
+                        {accountLinks(me, t, page, !isSelfHosted(site), plugins).map((link) => (
                             <li key={link.href}>
                                 <a
                                     href={link.href}
@@ -592,6 +607,7 @@ export function Shell({
                     )}
                     {context.demo ? null : <UsageBanner me={context.me} />}
                     {context.demo ? null : <BillingBanner me={context.me} />}
+                    {context.demo ? null : <PluginBanners me={context.me} />}
                     <DemoProvider value={Boolean(context.demo)}>{children}</DemoProvider>
                 </main>
             </div>

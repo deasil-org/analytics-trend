@@ -34,6 +34,9 @@ export type SiteInfo = {
     // Self-hosted only, and only what the host set; null means ours.
     brand: BrandInfo | null;
     integrations: { webflow: boolean; google: boolean };
+    // What each plug-in tells the dashboard, under its name. The route adds it
+    // (site/routes.ts); siteInfo itself reads only the environment.
+    plugins?: Record<string, unknown>;
 };
 
 const set = (value: string | undefined) => Boolean(value?.trim());
