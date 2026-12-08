@@ -15,6 +15,37 @@ declare module "fastify" {
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 
+// How long a plug-in has to answer before its answer counts as a failure: a
+// plug-in that hangs must not hold up the collector, sign-up or a page any
+// more than one that throws. The collector's is the shortest, since every
+// batch waits on it; the hourly run's the longest, since it does real work.
+// Running out of time doesn't stop the plug-in's work, only the wait for it.
+export type PluginTimeouts = { collection: number; default: number; hourly: number };
+const TIMEOUTS: PluginTimeouts = { collection: 1_000, default: 5_000, hourly: 10 * 60_000 };
+
+function within<T>(work: Promise<T> | T, ms: number, point: string): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+            () => reject(new Error(`The plug-in ran out of time (${ms} ms) answering ${point}.`)),
+            ms,
+        );
+    });
+    return Promise.race([Promise.resolve(work), limit]).finally(() => clearTimeout(timer));
+}
+
+// A refusal the collector can send: a client status, and a body to send as JSON.
+function sendable(refusal: Refusal): boolean {
+    return (
+        Number.isInteger(refusal.status) &&
+        refusal.status >= 200 &&
+        refusal.status <= 499 &&
+        typeof refusal.body === "object" &&
+        refusal.body !== null &&
+        !Array.isArray(refusal.body)
+    );
+}
+
 export type PluginHost = {
     ready(): Promise<void>;
     names(): string[];
@@ -35,7 +66,15 @@ export function createPluginHost(
     entries: readonly ApiPluginEntry[],
     contextFor: (name: string) => PluginContext,
     log: PluginLog,
+    options: { timeouts?: Partial<PluginTimeouts> } = {},
 ): PluginHost {
+    const timeouts = { ...TIMEOUTS, ...options.timeouts };
+    const timeoutOf = (point: keyof ApiPlugin) =>
+        point === "collection"
+            ? timeouts.collection
+            : point === "hourly"
+              ? timeouts.hourly
+              : timeouts.default;
     const seen = new Set<string>();
     for (const { name } of entries) {
         if (!NAME.test(name))
@@ -60,7 +99,11 @@ export function createPluginHost(
         for (const { name, plugin } of built) {
             if (!plugin[point]) continue;
             try {
-                answers.push({ name, answer: await call(plugin), failed: false });
+                answers.push({
+                    name,
+                    answer: await within(call(plugin), timeoutOf(point), point),
+                    failed: false,
+                });
             } catch (error) {
                 failed(name, point)(error);
                 answers.push({ name, answer: undefined, failed: true });
@@ -90,13 +133,29 @@ export function createPluginHost(
             await ask("onAccountCreated", (plugin) => plugin.onAccountCreated?.(account));
         },
         async accountDeleted(accountId) {
-            for (const { plugin } of built) await plugin.onAccountDeleted?.(accountId);
+            // A plug-in that can't answer in time holds the deletion back, as one that fails does.
+            for (const { plugin } of built) {
+                if (plugin.onAccountDeleted)
+                    await within(
+                        plugin.onAccountDeleted(accountId),
+                        timeouts.default,
+                        "onAccountDeleted",
+                    );
+            }
         },
         async collection(accountId, now) {
             for (const { name, plugin } of built) {
                 if (!plugin.collection) continue;
                 try {
-                    const refusal = await plugin.collection(accountId, now);
+                    const refusal = await within(
+                        plugin.collection(accountId, now),
+                        timeouts.collection,
+                        "collection",
+                    );
+                    if (refusal && !sendable(refusal))
+                        throw new Error(
+                            `The plug-in's refusal can't be sent: status ${String(refusal.status)}.`,
+                        );
                     if (refusal) return refusal;
                 } catch (error) {
                     failed(name, "collection")(error);

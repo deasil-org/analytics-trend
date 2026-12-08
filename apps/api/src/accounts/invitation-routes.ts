@@ -209,7 +209,13 @@ export async function invitationRoutes(
                 }
                 if (!result.ok) {
                     return reply.code(409).send({
-                        error: t(requestLocale(request), "betaFull", { limit: result.limit }),
+                        error: t(
+                            requestLocale(request),
+                            result.by === "trial" ? "betaFull" : "teamFull",
+                            {
+                                limit: result.limit,
+                            },
+                        ),
                     });
                 }
 
@@ -256,9 +262,13 @@ export async function invitationRoutes(
                         .send({ error: t(requestLocale(request), "noSuchInvitation") });
                 if (!renewed.ok)
                     return reply.code(409).send({
-                        error: t(requestLocale(request), "betaFull", {
-                            limit: renewed.limit,
-                        }),
+                        error: t(
+                            requestLocale(request),
+                            renewed.by === "trial" ? "betaFull" : "teamFull",
+                            {
+                                limit: renewed.limit,
+                            },
+                        ),
                     });
 
                 const link = invitationLink(appUrl, renewed.token);

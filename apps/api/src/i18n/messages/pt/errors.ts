@@ -68,6 +68,8 @@ export default {
     alreadyMember: "{email} já é membro",
     betaFull:
         "No teste grátis, uma conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
+    teamFull:
+        "Esta conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
 
     noSuchDomain: "Domínio não encontrado",
     checkedMomentsAgo: {

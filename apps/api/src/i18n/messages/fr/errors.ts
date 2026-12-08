@@ -71,6 +71,8 @@ export default {
     alreadyMember: "{email} est déjà membre",
     betaFull:
         "Avec l’essai gratuit, un compte réunit au plus {limit} personnes, invitations en attente comprises. Retirez une invitation ou un membre d’abord.",
+    teamFull:
+        "Ce compte réunit au plus {limit} personnes, invitations en attente comprises. Retirez une invitation ou un membre d’abord.",
 
     noSuchDomain: "Domaine introuvable",
     checkedMomentsAgo: {

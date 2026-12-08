@@ -74,6 +74,8 @@ export default {
     alreadyMember: "{email} ist bereits Mitglied",
     betaFull:
         "In der kostenlosen Testphase hat ein Konto höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
+    teamFull:
+        "Dieses Konto hat höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
 
     noSuchDomain: "Domain nicht gefunden",
     checkedMomentsAgo: {

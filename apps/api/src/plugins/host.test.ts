@@ -207,3 +207,68 @@ describe("with no plug-ins", () => {
         await EMPTY_HOST.hourly(new Date());
     });
 });
+
+describe("a plug-in that hangs", () => {
+    const never = () => new Promise<never>(() => undefined);
+    const quick = { collection: 20, default: 20, hourly: 20 };
+    async function hangingHost(plugin: ApiPlugin) {
+        const { log, errors } = recordingLog();
+        const host = createPluginHost(
+            [
+                entry("slow", plugin),
+                entry("fine", { accountView: async () => "fine", hourly: async () => undefined }),
+            ],
+            contextFor,
+            log,
+            { timeouts: quick },
+        );
+        await host.ready();
+        return { host, errors };
+    }
+
+    it("refuses no events once its time is up", async () => {
+        const { host, errors } = await hangingHost({ collection: never });
+        expect(await host.collection("a1", new Date())).toBeNull();
+        expect(errors[0]?.details).toMatchObject({ plugin: "slow", point: "collection" });
+    });
+
+    it("gives no view, sets no allowance and holds up no new account", async () => {
+        const { host } = await hangingHost({
+            accountView: never,
+            memberAllowance: never,
+            onAccountCreated: never,
+            adminAccountViews: never,
+            hourly: never,
+        });
+        expect(await host.accountViews("a1")).toEqual({ slow: null, fine: "fine" });
+        expect(await host.memberAllowance("a1")).toBeNull();
+        await host.accountCreated({ id: "a1", name: "A", createdAt: new Date() });
+        expect(await host.adminAccountViews(["a1"])).toEqual({ a1: { slow: null } });
+        await host.hourly(new Date());
+    });
+
+    it("holds a deletion back", async () => {
+        const { host } = await hangingHost({ onAccountDeleted: never });
+        await expect(host.accountDeleted("a1")).rejects.toThrow(/time/);
+    });
+});
+
+describe("a refusal the collector can't send", () => {
+    it.each([[0], [99], [500], [1000], [402.5]])(
+        "with status %s counts as none, and is logged",
+        async (status) => {
+            const { host, errors } = await hostOf(
+                entry("odd", { collection: async () => ({ status, body: {} }) }),
+            );
+            expect(await host.collection("a1", new Date())).toBeNull();
+            expect(errors[0]?.details).toMatchObject({ plugin: "odd" });
+        },
+    );
+
+    it("with a body that isn't an object counts as none", async () => {
+        const { host } = await hostOf(
+            entry("odd", { collection: async () => ({ status: 402, body: "no" as never }) }),
+        );
+        expect(await host.collection("a1", new Date())).toBeNull();
+    });
+});

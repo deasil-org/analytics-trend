@@ -74,7 +74,10 @@ describe("a plug-in's allowance of members", () => {
         expect((await invite(app, session, "two")).statusCode).toBe(201);
         const third = await invite(app, session, "three");
         expect(third.statusCode).toBe(409);
-        expect(third.json().error).toContain("3");
+        // The plug-in's limit, in words that say nothing of a trial.
+        expect(third.json().error).toBe(
+            "This account holds at most 3 people, counting open invitations. Revoke an invitation or remove a member first.",
+        );
     });
 
     it("is none with no plug-ins: a self-hosted team is never full", async () => {

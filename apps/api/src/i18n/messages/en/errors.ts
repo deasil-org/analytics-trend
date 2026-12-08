@@ -73,6 +73,8 @@ export default {
     alreadyMember: "{email} is already a member",
     betaFull:
         "On the free trial an account holds {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
+    teamFull:
+        "This account holds at most {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
 
     // An organization's domains.
     noSuchDomain: "No such domain",
