@@ -1,5 +1,5 @@
 ---
-source: 3a25aa01b48aa649
+source: 7680907b27603aa0
 ---
 
 # Tarife und Nutzung
@@ -28,7 +28,7 @@ beim Bezahlen angeben.
 
 Keine Karte. Die Testphase ist kostenlos, bis die kostenpflichtigen Tarife starten, danach
 bekommt jedes neue Konto drei Monate. Eine Testphase hat keine Ereignisgrenze; die Erfassung
-pausiert erst jenseits von 6.000.000 Ereignissen im Monat, wie bei Scale. **Tarif und Nutzung**
+pausiert erst jenseits von 6.000.000 Ereignissen im Monat, wie bei Scale. **Abrechnung**
 in Ihren Kontoeinstellungen zeigt den Tarif, zu dem Ihre Nutzung passt, damit Sie wissen, was Sie
 zahlen werden, bevor die Testphase endet.
 
@@ -67,7 +67,7 @@ Berichte. Die Aufzeichnung des Web-SDK, wie lange eine Seite sichtbar war, ist k
 zählt nicht, ebenso wenig wie alles von einem Crawler oder einem Headless-Browser, das verworfen
 wird, bevor es gespeichert wird. Die Zahlen werden stündlich aktualisiert.
 
-**Tarif und Nutzung** zeigt den bisherigen Monat, den Anteil jedes Projekts und die sechs Monate
+**Nutzung** zeigt den bisherigen Monat, den Anteil jedes Projekts und die sechs Monate
 davor. Jedes Mitglied des Kontos kann es sehen.
 
 ## Warnungen {#warnings}

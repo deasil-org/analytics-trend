@@ -149,3 +149,23 @@ describe.each(LOCALES)("in %s", (locale) => {
         });
     });
 });
+
+describe("where the plan and the usage are", () => {
+    // The dashboard has a Usage page in every edition; on analyticstrend.com,
+    // the plan, and the plan the usage fits, are on Billing. "Plan and usage"
+    // is a page no copy has any more.
+    const NAMES: Record<DocsLocale, { old: string; usage: string; billing: string }> = {
+        en: { old: "Plan and usage", usage: "Usage", billing: "Billing" },
+        fr: { old: "Offre et utilisation", usage: "Utilisation", billing: "Facturation" },
+        es: { old: "Plan y uso", usage: "Uso", billing: "Facturación" },
+        pt: { old: "Plano e uso", usage: "Uso", billing: "Cobrança" },
+        de: { old: "Tarif und Nutzung", usage: "Nutzung", billing: "Abrechnung" },
+    };
+    it.each(LOCALES)("the %s guide names Usage and Billing, never Plan and usage", (locale) => {
+        const page = plain(readPage(locale, "guide/plans-and-usage.md"));
+        const names = NAMES[locale];
+        expect(page).not.toContain(names.old);
+        expect(page).toContain(`**${names.usage}**`);
+        expect(page).toContain(`**${names.billing}**`);
+    });
+});
