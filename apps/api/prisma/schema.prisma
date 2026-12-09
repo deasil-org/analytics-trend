@@ -7,100 +7,16 @@ datasource db {
 }
 
 model Account {
-  id                    String          @id @default(cuid())
-  name                  String
+  id          String          @id @default(cuid())
+  name        String
   // An IANA name such as America/Toronto. Times on screen are shown in it;
   // report days stay UTC.
-  timeZone              String          @default("UTC")
-  // The plan: "trial" | "starter" | "growth" | "pro"
-  // | "scale". Every account starts on the trial.
-  plan                  String          @default("trial")
-  // When the free trial ends. Null while it lasts until billing starts; the
-  // billing project sets it for accounts created after.
-  trialEndsAt           DateTime?
-  // The first day of the UTC month in which the hourly usage check found the
-  // account over its plan's events, and in which it paused collection. Any other month means neither; a plan change clears both.
-  overLimitFor          DateTime?
-  pausedFor             DateTime?
-  planChanges           PlanChange[]
-  usageNotices          UsageNotice[]
-  // The subscription, written only by the provider's
-  // webhooks: "none" | "active" | "past_due" | "ended". The interval is
-  // "month" | "year"; the currency "usd" | "cad" | "eur".
-  billingStatus         String          @default("none")
-  billingInterval       String?
-  billingCurrency       String?
-  billingCustomerId     String?         @unique
-  billingSubscriptionId String?
-  renewsAt              DateTime?
-  // When its trial or subscription ended with no plan: day 0 of the lifecycle.
-  // Cleared by choosing a plan.
-  lapsedAt              DateTime?
-  // When the lifecycle removed its data at day 60. Cleared by choosing a plan.
-  dataRemovedAt         DateTime?
-  // When the collector last refused its events, at most once a minute, and
-  // when the welcome-back email last went out.
-  refusedAt             DateTime?
-  welcomedAt            DateTime?
-  billingNotices        BillingNotice[]
-  memberships           Membership[]
-  invitations           Invitation[]
-  domains               AccountDomain[]
-  projects              Project[]
-  createdAt             DateTime        @default(now())
-}
-
-// Every change of an account's plan. `by` is a plain
-// column holding the operator's email, so the record outlives their login.
-// The billing project adds the source "billing".
-model PlanChange {
-  id        String   @id @default(cuid())
-  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  accountId String
-  from      String
-  to        String
-  source    String // "operator"
-  by        String?
-  createdAt DateTime @default(now())
-
-  @@index([accountId, createdAt])
-}
-
-// A usage email sent: one row per account, month and level, so a
-// level is announced once a month however many hourly runs see it.
-model UsageNotice {
-  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  accountId String
-  month     DateTime
-  level     String // "80" | "100" | "paused"
-  sentAt    DateTime @default(now())
-
-  @@id([accountId, month, level])
-}
-
-// The moment billing was switched on: one row, id 1.
-// No row, or a null openedAt, means billing is off.
-model BillingSettings {
-  id       Int       @id @default(1)
-  openedAt DateTime?
-}
-
-// A billing email sent, keyed by what it was about, such as
-// "stopped:2027-03-03", so each goes out once however many hourly runs see it.
-model BillingNotice {
-  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  accountId String
-  key       String
-  sentAt    DateTime @default(now())
-
-  @@id([accountId, key])
-}
-
-// A provider event already applied, by the provider's own id, so a webhook
-// delivered twice changes nothing the second time.
-model BillingEvent {
-  id         String   @id
-  receivedAt DateTime @default(now())
+  timeZone    String          @default("UTC")
+  memberships Membership[]
+  invitations Invitation[]
+  domains     AccountDomain[]
+  projects    Project[]
+  createdAt   DateTime        @default(now())
 }
 
 model User {
@@ -710,8 +626,8 @@ model Funnel {
 // Its days are firstDay..lastDay in the source's own time zone; reports count
 // only the days before the project's first own day (imports/spans.ts).
 model HistoryImport {
-  id          String           @id @default(cuid())
-  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id          String            @id @default(cuid())
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId   String
   source      String // "ga4" | "plausible" | "fathom"
   status      String
@@ -725,16 +641,16 @@ model HistoryImport {
   lastDay     DateTime?
   // Where a resumable import has got to (imports/job.ts).
   cursor      Json?
-  progress    Int              @default(0)
+  progress    Int               @default(0)
   // An error key, for a failed import.
   error       String?
   // Set when the source withheld rows for privacy thresholds (GA4).
-  withheld    Boolean          @default(false)
+  withheld    Boolean           @default(false)
   // Set when the source answered a day with all the rows it gives (Fathom: 1,000),
   // so the smallest values of its busiest days are missing.
-  truncated   Boolean          @default(false)
+  truncated   Boolean           @default(false)
   createdById String?
-  createdAt   DateTime         @default(now())
+  createdAt   DateTime          @default(now())
   startedAt   DateTime?
   heartbeatAt DateTime?
   finishedAt  DateTime?

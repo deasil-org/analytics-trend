@@ -5,7 +5,6 @@ import { prisma } from "./db.ts";
 import { runReturnEmails } from "./notifications/run.ts";
 import { provisionProject } from "./provision.ts";
 import { injectSignIn } from "./two-factor/test-sign-in.ts";
-import { monthStart } from "./usage/usage.ts";
 
 // The core bills nobody, on any copy. The suite runs as analyticstrend.com
 // (EDITION=hosted) with no plug-ins: whatever limits analyticstrend.com
@@ -27,17 +26,8 @@ describe("collection", () => {
     let writeKey = "";
     beforeAll(async () => {
         await prisma.account.deleteMany({ where: { name: { startsWith: ACCOUNT } } });
-        let accountId = "";
-        ({ accountId, projectId, writeKey } = await provisionProject(
-            `${ACCOUNT} paused`,
-            "site",
-            "web",
-        ));
-        // What the core once read as paused for this month.
-        await prisma.account.update({
-            where: { id: accountId },
-            data: { pausedFor: monthStart(new Date()) } as never,
-        });
+        // The account has no plan, no pause and no lapse: the core keeps none.
+        ({ projectId, writeKey } = await provisionProject(`${ACCOUNT} site`, "site", "web"));
     });
 
     it("is never paused or stopped by the core", async () => {
