@@ -151,6 +151,14 @@ In `.vscode/mcp.json`. VS Code asks for the token the first time and keeps it ou
 Any client that connects to a remote MCP server over Streamable HTTP and can send a header works
 with the three values above.
 
+### From an MCP directory {#mcp-directory}
+
+AnalyticsTrend is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=com.analyticstrend) as
+`com.analyticstrend/analytics-trend`. A client or directory that reads the registry can show it in
+its list, so you can add it from there rather than typing the address. It is the same server, and
+you connect by signing in or with a token, as above. A self-hosted copy is not listed: add it by
+[its own address](#own-copy).
+
 ## What to ask
 
 - "Which sources converted best on Newsletter signup last month?"
