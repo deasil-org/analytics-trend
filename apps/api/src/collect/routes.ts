@@ -18,9 +18,7 @@ import { touchReceived } from "./received.ts";
 import { ENGAGEMENT_EVENT } from "../visits/signal.ts";
 import { isAllowed, originKey } from "./origin.ts";
 import { isSpam, resolveSource } from "./source.ts";
-import type { PausedProjects } from "./paused.ts";
 import type { RateLimiter } from "./rate-limit.ts";
-import { noteRefused } from "../billing/stopped.ts";
 
 // Sentinel clientVersion for pings sent from runtime.setUninstallURL rather
 // than the real SDK, so a future query over clientVersion knows to expect it.
@@ -31,9 +29,6 @@ export async function collectRoutes(
     limits: {
         limiter: RateLimiter;
         sender: RateLimiter;
-        paused: PausedProjects;
-        stopped: PausedProjects;
-        billingUrl: string;
     },
 ) {
     // The sending address is a key in the limiter's memory, never stored.
@@ -98,16 +93,6 @@ export async function collectRoutes(
                 .send({ accepted: 0, rejectedNames: [], invalidEvents: [], filtered: "origin" });
         }
 
-        // An account with no plan, from day 30 of its lifecycle:
-        // an error the SDKs do not retry, and nothing stored. Noted, at most once a
-        // minute, so its admins hear that their app is still sending.
-        if (await limits.stopped.has(project.id)) {
-            await noteRefused(project.accountId);
-            return reply
-                .code(402)
-                .send({ error: `This account has no plan. Choose one at ${limits.billingUrl}` });
-        }
-
         // A plug-in's refusal, answered as it gives it, with nothing stored.
         // A plug-in that fails refuses nothing (plugins/host.ts).
         const refusal = await request.server.plugins.collection(project.accountId, new Date());
@@ -130,15 +115,6 @@ export async function collectRoutes(
                 .code(429)
                 .header("retry-after", String(wait))
                 .send({ error: "Too many events from this project; try again shortly" });
-        }
-
-        // An account past its pause point this month. Answered 202 like
-        // the bot and origin filters, so the SDKs do not retry, and nothing is
-        // stored. It ends on the 1st, or when the plan changes.
-        if (await limits.paused.has(project.id)) {
-            return reply
-                .code(202)
-                .send({ accepted: 0, rejectedNames: [], invalidEvents: [], filtered: "paused" });
         }
 
         // Reported by index rather than by name, unlike rejectedNames: an event
@@ -273,12 +249,8 @@ export async function collectRoutes(
             select: { id: true, accountId: true, isDemo: true },
         });
         if (!project || project.isDemo) return reply.code(204).send();
-        // A paused account stores nothing, an uninstall included.
-        if (
-            (await limits.stopped.has(project.id)) ||
-            (await limits.paused.has(project.id)) ||
-            (await request.server.plugins.collection(project.accountId, new Date()))
-        )
+        // A plug-in's refusal stores nothing, an uninstall included.
+        if (await request.server.plugins.collection(project.accountId, new Date()))
             return reply.code(204).send();
         // A plain GET anyone can repeat: it takes from the same rates as a
         // batch, and past them is dropped, unanswered as ever.

@@ -3,14 +3,12 @@ import { createPluginHost } from "../plugins/host.ts";
 import type { ApiPluginEntry, PluginContext } from "../plugins/types.ts";
 import { runReturnEmails } from "./run.ts";
 
-// The hourly run checks usage, then sends due reports and alerts; one failing
+// The hourly run sends due reports and alerts; one failing
 // never stops the others.
 
 describe("runReturnEmails", () => {
     it("runs every job, and one failing does not stop the others", async () => {
         const log = { error: vi.fn() };
-        const usage = vi.fn(async () => {});
-        const lifecycle = vi.fn(async () => {});
         const reports = vi.fn(async () => {
             throw new Error("reports broke");
         });
@@ -23,11 +21,8 @@ describe("runReturnEmails", () => {
             sendMail: async () => "sent",
             appUrl: "https://app.test",
             log,
-            jobs: { usage, lifecycle, reports, alerts, spikes },
+            jobs: { reports, alerts, spikes },
         });
-
-        expect(usage).toHaveBeenCalledWith(expect.objectContaining({ now }));
-        expect(lifecycle).toHaveBeenCalledWith(expect.objectContaining({ now }));
         expect(reports).toHaveBeenCalledWith(
             expect.objectContaining({ now, appUrl: "https://app.test" }),
         );
@@ -43,8 +38,6 @@ describe("runReturnEmails", () => {
         const order: string[] = [];
         const core = (name: string) => vi.fn(async () => void order.push(name));
         const jobs = {
-            usage: core("usage"),
-            lifecycle: core("lifecycle"),
             reports: core("reports"),
             alerts: core("alerts"),
             spikes: core("spikes"),
@@ -75,15 +68,7 @@ describe("runReturnEmails", () => {
             plugins,
         });
 
-        expect(order).toEqual([
-            "usage",
-            "lifecycle",
-            "reports",
-            "alerts",
-            "spikes",
-            "first",
-            "second",
-        ]);
+        expect(order).toEqual(["reports", "alerts", "spikes", "first", "second"]);
         expect(log.error).toHaveBeenCalledWith(
             expect.objectContaining({ plugin: "first" }),
             "A plug-in failed",

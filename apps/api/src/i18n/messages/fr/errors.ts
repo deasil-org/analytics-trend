@@ -69,8 +69,6 @@ export default {
     confirmBeforeInviting: "Confirmez votre adresse e-mail avant d’inviter qui que ce soit.",
     markedExternal: "{email} est hors de {domains} et sera marqué Externe.",
     alreadyMember: "{email} est déjà membre",
-    betaFull:
-        "Avec l’essai gratuit, un compte réunit au plus {limit} personnes, invitations en attente comprises. Retirez une invitation ou un membre d’abord.",
     teamFull:
         "Ce compte réunit au plus {limit} personnes, invitations en attente comprises. Retirez une invitation ou un membre d’abord.",
 

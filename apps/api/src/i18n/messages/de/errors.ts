@@ -72,8 +72,6 @@ export default {
     confirmBeforeInviting: "Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie jemanden einladen.",
     markedExternal: "{email} liegt außerhalb von {domains} und wird als Extern markiert.",
     alreadyMember: "{email} ist bereits Mitglied",
-    betaFull:
-        "In der kostenlosen Testphase hat ein Konto höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
     teamFull:
         "Dieses Konto hat höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
 

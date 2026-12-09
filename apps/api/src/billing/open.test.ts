@@ -1,10 +1,8 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { addMonths } from "./lifecycle.ts";
 import { openBilling, trialEndFor } from "./open.ts";
 import { providerFrom } from "./provider.ts";
-import { injectSetUp } from "../two-factor/test-sign-in.ts";
 
 // The one switch that turns billing on. The only test that writes the real
 // switch, and it puts it back: other files run at the same time and read it.
@@ -77,44 +75,3 @@ describe("trialEndFor", () => {
     });
 });
 
-describe("an account created once billing is open", () => {
-    it("starts with a three-month trial, by signup and by adding an account", async () => {
-        await openBilling({ now: NOW, provider: fake });
-        const before = process.env.SIGNUP;
-        process.env.SIGNUP = "open";
-        const app = buildApp({ sendMail: async () => "sent" });
-        try {
-            const signup = await injectSetUp(app, {
-                method: "POST",
-                url: "/api/signup",
-                payload: {
-                    email: "new@billing-open.test",
-                    accountName: `${PREFIX}-signup`,
-                    password: "a-long-enough-password",
-                },
-            });
-            expect(signup.statusCode).toBe(201);
-            const created = await prisma.account.findFirstOrThrow({
-                where: { name: `${PREFIX}-signup` },
-            });
-            expect(created.trialEndsAt?.getTime()).toBeGreaterThan(Date.now() + 80 * 86_400_000);
-
-            const cookie = signup.headers["set-cookie"] as string;
-            const added = await app.inject({
-                method: "POST",
-                url: "/api/accounts",
-                headers: { cookie },
-                payload: { name: `${PREFIX}-added` },
-            });
-            expect(added.statusCode).toBe(201);
-            expect(
-                (await prisma.account.findFirstOrThrow({ where: { name: `${PREFIX}-added` } }))
-                    .trialEndsAt,
-            ).not.toBeNull();
-        } finally {
-            if (before === undefined) delete process.env.SIGNUP;
-            else process.env.SIGNUP = before;
-            await app.close();
-        }
-    });
-});

@@ -14,7 +14,6 @@ import { planRoutes } from "./plans/routes.ts";
 import { usageRoutes } from "./usage/routes.ts";
 import { notificationRoutes } from "./accounts/notification-routes.ts";
 import { accountRoutes } from "./accounts/routes.ts";
-import { createPausedProjects, NEVER_PAUSED, type PausedProjects } from "./collect/paused.ts";
 import { isHosted } from "./edition.ts";
 import {
     COLLECT_RATE,
@@ -45,7 +44,6 @@ import { DEFAULT_APP_URL } from "./accounts/password-reset.ts";
 import { billingOpenedAt } from "./billing/lifecycle.ts";
 import { providerFrom, type BillingProvider } from "./billing/provider.ts";
 import { billingRoutes } from "./billing/routes.ts";
-import { loadStopped } from "./billing/stopped.ts";
 import { siteRoutes } from "./site/routes.ts";
 import { plugins } from "./plugins.ts";
 import { createPluginContexts } from "./plugins/context.ts";
@@ -87,13 +85,6 @@ export type AppOptions = {
     collectLimiter?: RateLimiter;
     // Each sending address's share of a project's rate. Defaults to SENDER_RATE.
     senderLimiter?: RateLimiter;
-    // Injected so tests can decide which projects are paused. Defaults to this
-    // month's paused accounts, loaded once a minute.
-    pausedProjects?: PausedProjects;
-    // Injected so tests decide which projects have stopped collecting. Defaults
-    // to the accounts 30 days past their trial or subscription, loaded once a
-    // minute.
-    stoppedProjects?: PausedProjects;
     // Injected so tests choose the payment provider. Defaults to the one
     // BILLING_PROVIDER names, or none.
     billingProvider?: BillingProvider | null;
@@ -206,24 +197,6 @@ export function buildApp(options: AppOptions = {}) {
     app.register(collectRoutes, {
         limiter: options.collectLimiter ?? createRateLimiter(COLLECT_RATE),
         sender: options.senderLimiter ?? createRateLimiter(SENDER_RATE),
-        paused:
-            options.pausedProjects ??
-            (hosted
-                ? createPausedProjects({
-                      onError: (error) =>
-                          app.log.error({ err: error }, "paused projects not loaded"),
-                  })
-                : NEVER_PAUSED),
-        stopped:
-            options.stoppedProjects ??
-            (hosted
-                ? createPausedProjects({
-                      load: async () => loadStopped(new Date(), await openedAt()),
-                      onError: (error) =>
-                          app.log.error({ err: error }, "stopped projects not loaded"),
-                  })
-                : NEVER_PAUSED),
-        billingUrl: `${appUrl}/account/billing`,
     });
     app.register(accountRoutes, {
         sendMail,

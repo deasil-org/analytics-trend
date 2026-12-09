@@ -16,7 +16,6 @@ import { finishSignIn, startPending } from "../two-factor/pending.ts";
 import { readTrust, TRUST_COOKIE } from "../two-factor/trust.ts";
 import { settleDueReset } from "../two-factor/reset.ts";
 import { accountLimit } from "../plans/usage.ts";
-import { trialEndFor } from "../billing/open.ts";
 import { meBilling } from "../billing/view.ts";
 import { deleteLogin } from "./delete-login.ts";
 import {
@@ -194,7 +193,6 @@ export async function accountRoutes(
         const accountData = {
             name: accountName,
             timeZone: timeZoneOr(body.timeZone),
-            trialEndsAt: await trialEndFor(new Date()),
         };
         const userData = {
             email,

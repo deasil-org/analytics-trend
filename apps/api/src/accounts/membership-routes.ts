@@ -12,7 +12,6 @@ import { changeRole, listMembers, removeMember, setTokensAllowed } from "./membe
 import { deleteAccount } from "./purge.ts";
 import { redeemInviteCode } from "./invites.ts";
 import { requireSession } from "./routes.ts";
-import { trialEndFor } from "../billing/open.ts";
 import { signupMode } from "./signup-mode.ts";
 import { canonicalTimeZone, timeZoneOr } from "./time-zone.ts";
 
@@ -176,7 +175,6 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                 data: {
                     name,
                     timeZone: timeZoneOr(body.timeZone),
-                    trialEndsAt: await trialEndFor(new Date()),
                     memberships: { create: { userId, role: "admin" } },
                 },
             });

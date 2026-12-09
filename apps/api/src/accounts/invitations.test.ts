@@ -7,7 +7,6 @@ import {
     INVITATION_TTL_MS,
     MAX_EMAILS_PER_ACCOUNT_PER_DAY,
     MAX_EMAILS_PER_ADDRESS_PER_DAY,
-    BETA_MEMBER_LIMIT,
     MAX_INVITATION_EMAILS_PER_DAY,
     mayEmailInvitation,
     openInvitations,
@@ -18,6 +17,8 @@ import {
 } from "./invitations.ts";
 
 const NOW = new Date("2026-09-27T12:00:00.000Z");
+// A plug-in's allowance of members, as analyticstrend.com's trial sets it.
+const LIMIT = 5;
 
 async function clean() {
     await prisma.user.deleteMany({ where: { email: { endsWith: "@invite.test" } } });
@@ -44,7 +45,14 @@ async function seed() {
 
 async function invite(email = "bob@invite.test", role: "read" | "write" | "admin" = "write") {
     const { accountId, invitedBy } = await seed();
-    const result = await createInvitation({ accountId, email, role, invitedBy, now: NOW });
+    const result = await createInvitation({
+        allowance: LIMIT,
+        accountId,
+        email,
+        role,
+        invitedBy,
+        now: NOW,
+    });
     if (!result.ok) throw new Error(`could not invite: ${result.reason}`);
     return { accountId, invitedBy, ...result };
 }
@@ -69,6 +77,7 @@ describe("createInvitation", () => {
         const { accountId, invitedBy } = await seed();
         expect(
             await createInvitation({
+                allowance: LIMIT,
                 accountId,
                 email: "ADMIN@invite.test",
                 role: "read",
@@ -81,6 +90,7 @@ describe("createInvitation", () => {
     it("replaces an address's open invitation instead of adding a second", async () => {
         const { accountId, invitedBy, token: first } = await invite();
         await createInvitation({
+            allowance: LIMIT,
             accountId,
             email: "bob@invite.test",
             role: "read",
@@ -93,10 +103,11 @@ describe("createInvitation", () => {
     });
 });
 
-describe("the beta's five places", () => {
+describe("an allowance of places", () => {
     async function fill(accountId: string, invitedBy: { id: string; email: string }) {
-        for (let n = 1; n < BETA_MEMBER_LIMIT; n++) {
+        for (let n = 1; n < LIMIT; n++) {
             const result = await createInvitation({
+                allowance: LIMIT,
                 accountId,
                 email: `p${n}@invite.test`,
                 role: "read",
@@ -107,9 +118,8 @@ describe("the beta's five places", () => {
         }
     }
 
-    it("holds no limit for an account on a paid plan, which has unlimited members", async () => {
+    it("holds no limit with no allowance", async () => {
         const { accountId, invitedBy } = await seed();
-        await prisma.account.update({ where: { id: accountId }, data: { plan: "starter" } });
         await fill(accountId, invitedBy);
 
         for (const n of [5, 6, 7]) {
@@ -133,13 +143,14 @@ describe("the beta's five places", () => {
 
         expect(
             await createInvitation({
+                allowance: LIMIT,
                 accountId,
                 email: "p5@invite.test",
                 role: "read",
                 invitedBy,
                 now: NOW,
             }),
-        ).toEqual({ ok: false, reason: "seats", limit: BETA_MEMBER_LIMIT, by: "trial" });
+        ).toEqual({ ok: false, reason: "seats", limit: LIMIT });
     });
 
     it("counts members as well as open invitations", async () => {
@@ -155,6 +166,7 @@ describe("the beta's five places", () => {
             expect(
                 (
                     await createInvitation({
+                        allowance: LIMIT,
                         accountId,
                         email: `p${n}@invite.test`,
                         role: "read",
@@ -167,13 +179,14 @@ describe("the beta's five places", () => {
 
         expect(
             await createInvitation({
+                allowance: LIMIT,
                 accountId,
                 email: "p4@invite.test",
                 role: "read",
                 invitedBy,
                 now: NOW,
             }),
-        ).toEqual({ ok: false, reason: "seats", limit: BETA_MEMBER_LIMIT, by: "trial" });
+        ).toEqual({ ok: false, reason: "seats", limit: LIMIT });
     });
 
     it("re-invites an address that already holds a place, even when the account is full", async () => {
@@ -181,6 +194,7 @@ describe("the beta's five places", () => {
         await fill(accountId, invitedBy);
 
         const reinvite = await createInvitation({
+            allowance: LIMIT,
             accountId,
             email: "p2@invite.test",
             role: "write",
@@ -201,6 +215,7 @@ describe("the beta's five places", () => {
         expect(
             (
                 await createInvitation({
+                    allowance: LIMIT,
                     accountId,
                     email: "p5@invite.test",
                     role: "read",
@@ -217,7 +232,7 @@ describe("renew and revoke", () => {
         const { accountId, token, invitation } = await invite();
         const later = new Date(NOW.getTime() + 6 * 86_400_000);
 
-        const renewed = await renewInvitation(accountId, invitation.id, later);
+        const renewed = await renewInvitation(accountId, invitation.id, later, LIMIT);
 
         if (!renewed.ok) throw new Error(`not renewed: ${renewed.reason}`);
         expect((await readInvitation(token, later))?.open).toBe(false);
@@ -232,6 +247,7 @@ describe("renew and revoke", () => {
     it("will not renew an expired invitation into a full account", async () => {
         const { accountId, invitedBy } = await seed();
         const first = await createInvitation({
+            allowance: LIMIT,
             accountId,
             email: "old@invite.test",
             role: "read",
@@ -240,10 +256,11 @@ describe("renew and revoke", () => {
         });
         if (!first.ok) throw new Error("setup");
         const later = new Date(NOW.getTime() + INVITATION_TTL_MS + 86_400_000);
-        for (let n = 1; n < BETA_MEMBER_LIMIT; n++) {
+        for (let n = 1; n < LIMIT; n++) {
             expect(
                 (
                     await createInvitation({
+                        allowance: LIMIT,
                         accountId,
                         email: `new${n}@invite.test`,
                         role: "read",
@@ -254,20 +271,20 @@ describe("renew and revoke", () => {
             ).toBe(true);
         }
 
-        expect(await renewInvitation(accountId, first.invitation.id, later)).toEqual({
+        expect(await renewInvitation(accountId, first.invitation.id, later, LIMIT)).toEqual({
             ok: false,
             reason: "seats",
-            limit: BETA_MEMBER_LIMIT,
-            by: "trial",
+            limit: LIMIT,
         });
     });
 
     it("renews an open invitation in a full account, since it already holds its place", async () => {
         const { accountId, invitedBy } = await seed();
-        for (let n = 1; n < BETA_MEMBER_LIMIT; n++) {
+        for (let n = 1; n < LIMIT; n++) {
             expect(
                 (
                     await createInvitation({
+                        allowance: LIMIT,
                         accountId,
                         email: `p${n}@invite.test`,
                         role: "read",
@@ -279,7 +296,7 @@ describe("renew and revoke", () => {
         }
         const [open] = await openInvitations(accountId, NOW);
 
-        expect((await renewInvitation(accountId, open!.id, NOW)).ok).toBe(true);
+        expect((await renewInvitation(accountId, open!.id, NOW, LIMIT)).ok).toBe(true);
     });
 
     it("answers missing for an invitation that is not there", async () => {

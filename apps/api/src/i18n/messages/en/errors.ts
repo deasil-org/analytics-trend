@@ -71,8 +71,6 @@ export default {
     confirmBeforeInviting: "Confirm your email address before inviting anyone.",
     markedExternal: "{email} is outside {domains} and will be marked External.",
     alreadyMember: "{email} is already a member",
-    betaFull:
-        "On the free trial an account holds {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
     teamFull:
         "This account holds at most {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
 

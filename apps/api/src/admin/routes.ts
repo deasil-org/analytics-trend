@@ -291,6 +291,7 @@ export async function adminRoutes(
             "/api/admin/invitations/:id/resend",
             async (request, reply) => {
                 const result = await resendInvitation({
+                    allowance: (accountId) => app.plugins.memberAllowance(accountId),
                     invitationId: request.params.id,
                     operatorId: request.session.get("userId") as string,
                     sendMail: options.sendMail,

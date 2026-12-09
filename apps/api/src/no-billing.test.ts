@@ -1,0 +1,115 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { hashPassword } from "./accounts/auth.ts";
+import { buildApp } from "./app.ts";
+import { prisma } from "./db.ts";
+import { runReturnEmails } from "./notifications/run.ts";
+import { provisionProject } from "./provision.ts";
+import { injectSignIn } from "./two-factor/test-sign-in.ts";
+import { monthStart } from "./usage/usage.ts";
+
+// The core bills nobody, on any copy. The suite runs as analyticstrend.com
+// (EDITION=hosted) with no plug-ins: whatever limits analyticstrend.com
+// keeps, its own build adds through the plug-in points.
+
+const ACCOUNT = "vitest-no-billing";
+const DOMAIN = "@no-billing.test";
+const app = buildApp({ sendMail: async () => "sent" });
+
+afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: { endsWith: DOMAIN } } });
+    await prisma.account.deleteMany({ where: { name: { startsWith: ACCOUNT } } });
+    await app.close();
+    await prisma.$disconnect();
+});
+
+describe("collection", () => {
+    let projectId = "";
+    let writeKey = "";
+    beforeAll(async () => {
+        await prisma.account.deleteMany({ where: { name: { startsWith: ACCOUNT } } });
+        let accountId = "";
+        ({ accountId, projectId, writeKey } = await provisionProject(
+            `${ACCOUNT} paused`,
+            "site",
+            "web",
+        ));
+        // What the core once read as paused for this month.
+        await prisma.account.update({
+            where: { id: accountId },
+            data: { pausedFor: monthStart(new Date()) } as never,
+        });
+    });
+
+    it("is never paused or stopped by the core", async () => {
+        const response = await app.inject({
+            method: "POST",
+            url: "/v1/collect",
+            headers: { "content-type": "application/json" },
+            payload: {
+                writeKey,
+                client: "web",
+                clientVersion: "0.6.1",
+                anonymousId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                events: [{ name: "signup", ts: new Date().toISOString() }],
+            },
+        });
+        expect(response.statusCode).toBe(202);
+        expect(response.json()).toMatchObject({ accepted: 1 });
+        await prisma.event.deleteMany({ where: { projectId } });
+        await prisma.userDay.deleteMany({ where: { projectId } });
+    });
+});
+
+describe("members", () => {
+    it("are not limited by the core, on a trial or not", async () => {
+        const account = await prisma.account.create({ data: { name: `${ACCOUNT} team` } });
+        await prisma.user.create({
+            data: {
+                email: `admin${DOMAIN}`,
+                passwordHash: await hashPassword("a-long-enough-password"),
+                emailConfirmedAt: new Date(),
+                memberships: { create: { accountId: account.id, role: "admin" } },
+            },
+        });
+        for (const n of [1, 2, 3, 4]) {
+            await prisma.user.create({
+                data: {
+                    email: `m${n}${DOMAIN}`,
+                    passwordHash: "x",
+                    memberships: { create: { accountId: account.id, role: "read" } },
+                },
+            });
+        }
+        const login = await injectSignIn(app, {
+            headers: { "content-type": "application/json" },
+            payload: { email: `admin${DOMAIN}`, password: "a-long-enough-password" },
+        });
+        const invite = await app.inject({
+            method: "POST",
+            url: `/api/accounts/${account.id}/invitations`,
+            headers: { cookie: login.headers["set-cookie"] as string },
+            payload: { email: `sixth${DOMAIN}`, role: "read", confirmExternal: true },
+        });
+        expect(invite.statusCode).toBe(201);
+    });
+});
+
+describe("the hourly run", () => {
+    it("has no usage or lifecycle job of the core's", async () => {
+        const jobs = {
+            reports: vi.fn(async () => {}),
+            alerts: vi.fn(async () => {}),
+            spikes: vi.fn(async () => {}),
+        };
+        const log = { error: vi.fn() };
+        await runReturnEmails({
+            now: new Date(),
+            sendMail: async () => "sent",
+            appUrl: "https://app.test",
+            log,
+            jobs,
+        } as never);
+        expect(jobs.reports).toHaveBeenCalled();
+        expect(log.error).not.toHaveBeenCalled();
+    });
+});

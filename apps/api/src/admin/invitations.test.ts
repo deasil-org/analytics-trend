@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createInvitation, BETA_MEMBER_LIMIT } from "../accounts/invitations.ts";
+import { createInvitation } from "../accounts/invitations.ts";
 import { prisma } from "../db.ts";
 import { recordingSender } from "../mail/record.ts";
 import type { Mail } from "../mail/send.ts";
@@ -173,7 +173,7 @@ describe("resendInvitation", () => {
             where: { id: expired.id },
             data: { expiresAt: new Date(Date.now() - 1000) },
         });
-        for (let index = 1; index < BETA_MEMBER_LIMIT; index += 1) {
+        for (let index = 1; index < 5; index += 1) {
             const member = await prisma.user.create({
                 data: { email: `member${index}${DOMAIN}`, passwordHash: "x" },
             });
@@ -183,6 +183,7 @@ describe("resendInvitation", () => {
         }
         expect(
             await resendInvitation({
+                allowance: async () => 5,
                 invitationId: expired.id,
                 operatorId: op.id,
                 sendMail,
