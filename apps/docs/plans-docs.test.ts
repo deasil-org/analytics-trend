@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENCIES, formatPrice, PAID_PLANS, pauseAt, priceOf } from "../api/src/plans/plans.ts";
+import { CURRENCIES, formatPrice, PAID_PLANS, pauseAt, priceOf } from "./hosted-plans.ts";
 import type { DocsLocale } from "./.vitepress/i18n/index.ts";
 import { hasHeading, LOCALES, plain, readPage, says, section } from "./docs-pages.ts";
 

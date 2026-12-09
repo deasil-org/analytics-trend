@@ -147,8 +147,10 @@ customers themselves, who sign in to the dashboard, are covered in §2.
   service's data is in Canada. A user-day's version keeps the time of the event it came from
   only while a batch for that day can still arrive: the hourly rollup clears it after 8 days
   (`analytics/rollup.ts`), so no time of activity outlives the raw events.
-  An account with no plan has its events and daily totals removed 60 days after its trial or
-  subscription ended (`billing/job.ts`), after emails at days 0, 30 and 53; its projects stay.
+  On analyticstrend.com, an account with no plan has its events and daily totals removed 60 days
+  after its trial or subscription ended, after emails at days 0, 30 and 53; its projects stay.
+  analyticstrend.com's own build does this through the core's `removeCollectedData`
+  (`accounts/purge.ts`). A self-hosted copy has no plans and removes nothing for this.
 
 ### 1.10 Reports are shared only through account membership
 
