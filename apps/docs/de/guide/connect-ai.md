@@ -1,6 +1,6 @@
 ---
 description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: per Anmeldung in Claude oder ChatGPT, oder mit einem persönlichen Zugriffstoken für Claude Code, Cursor und VS Code."
-source: ab2093ca56fde31c
+source: 4c04e7bb56bb9f39
 ---
 
 # Einen KI-Assistenten verbinden
@@ -157,6 +157,15 @@ heraus:
 
 Jeder Client, der sich über Streamable HTTP mit einem entfernten MCP-Server verbindet und einen
 Header senden kann, funktioniert mit den drei Werten oben.
+
+### Aus einem MCP-Verzeichnis {#mcp-directory}
+
+AnalyticsTrend ist in der [offiziellen MCP-Registry](https://registry.modelcontextprotocol.io/v0/servers?search=com.analyticstrend) als
+`com.analyticstrend/analytics-trend` eingetragen. Ein Client oder Verzeichnis, das die Registry
+liest, kann es in seiner Liste zeigen, sodass Sie es dort hinzufügen, statt die Adresse einzutippen.
+Es ist derselbe Server, und Sie verbinden sich wie oben per Anmeldung oder mit einem Token. Eine
+selbst gehostete Instanz ist nicht eingetragen: Fügen Sie sie über [ihre eigene Adresse](#own-copy)
+hinzu.
 
 ## Was Sie fragen können {#what-to-ask}
 

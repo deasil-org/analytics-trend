@@ -1,6 +1,6 @@
 ---
 description: Comment connecter un assistant IA à AnalyticsTrend par MCP, en vous connectant depuis Claude ou ChatGPT, ou avec un jeton d’accès personnel pour Claude Code, Cursor et VS Code.
-source: ab2093ca56fde31c
+source: 4c04e7bb56bb9f39
 ---
 
 # Connecter un assistant IA
@@ -157,6 +157,14 @@ Dans `.vscode/mcp.json`. VS Code demande le jeton la première fois et le garde 
 
 Tout client qui se connecte à un serveur MCP distant en Streamable HTTP et peut envoyer un en-tête
 fonctionne avec les trois valeurs ci-dessus.
+
+### Depuis un annuaire MCP {#mcp-directory}
+
+AnalyticsTrend figure dans le [registre MCP officiel](https://registry.modelcontextprotocol.io/v0/servers?search=com.analyticstrend) sous le nom
+`com.analyticstrend/analytics-trend`. Un client ou un annuaire qui lit ce registre peut l’afficher
+dans sa liste : vous l’ajoutez alors depuis celle-ci, sans taper l’adresse. C’est le même serveur,
+et vous vous connectez en vous identifiant ou avec un jeton, comme ci-dessus. Une copie
+auto-hébergée n’y figure pas : ajoutez-la par [sa propre adresse](#own-copy).
 
 ## Quoi demander {#what-to-ask}
 
