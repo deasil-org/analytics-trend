@@ -48,6 +48,8 @@ After changing translated text, refresh the lock of the app you changed, for exa
 A build of AnalyticsTrend can add plug-ins that run in the same server through points the core
 offers: its own routes and pages, word of an account made or about to be deleted, a refusal of a
 batch of events, an allowance of members, an hourly run, and its own views in the dashboard.
+Its routes ask the core who is signed in and what they may do on an account, so they refuse
+exactly what the core's own routes refuse.
 This repository runs none: `apps/api/src/plugins.ts`, `apps/web/app/plugins.ts` and
 `apps/web/app/plugin-routes.ts` each ship an empty list, and `publication.test.ts` fails if
 one doesn't. A plug-in's failure stays its own and never stops the core. When something needs a

@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Locale } from "../i18n/locale.ts";
 import type { MailLayout } from "../mail/emails/plugin-layout.tsx";
@@ -54,6 +54,25 @@ export type PluginContext = {
     /** The account's admins with a confirmed address. Each carries their language: the core has no account-wide one. */
     accountAdmins(accountId: string): Promise<{ userId: string; email: string; locale: Locale }[]>;
     accountName(accountId: string): Promise<string | null>;
+    /** Who is signed in, and whether they may act on the account in the address, as the core's own routes decide it. */
+    authorize(
+        request: FastifyRequest,
+        accountId: string,
+        role: "read" | "write" | "admin",
+    ): Promise<
+        | {
+              ok: true;
+              account: { id: string; name: string };
+              user: { id: string; email: string; locale: Locale };
+          }
+        | { ok: false; status: 401 | 403 | 404 }
+    >;
+    /** The signed-in operator, or why not: 404 to anyone else, as the operator's pages are. */
+    authorizeOperator(
+        request: FastifyRequest,
+    ): Promise<
+        { ok: true; user: { id: string; email: string } } | { ok: false; status: 401 | 404 }
+    >;
     /** Removes the events and totals of the account's projects, keeping the projects, keys, goals and funnels. */
     removeCollectedData(accountId: string): Promise<void>;
 };

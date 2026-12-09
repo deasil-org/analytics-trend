@@ -1,6 +1,8 @@
 import type { FastifyBaseLogger } from "fastify";
 import pg from "pg";
+import { authorizeAccount } from "../accounts/access.ts";
 import { accountAdmins } from "../accounts/members.ts";
+import { signedIn } from "../accounts/routes.ts";
 import { removeCollectedData } from "../accounts/purge.ts";
 import { prisma } from "../db.ts";
 import { PluginLayout } from "../mail/emails/plugin-layout.tsx";
@@ -53,6 +55,28 @@ export function createPluginContexts(input: {
                     );
                 },
                 removeCollectedData,
+                async authorize(request, accountId, role) {
+                    const user = await signedIn(request);
+                    if (!user) return { ok: false, status: 401 };
+                    const access = await authorizeAccount(user.id, accountId, role);
+                    if (!access.ok) return { ok: false, status: access.status === 403 ? 403 : 404 };
+                    return {
+                        ok: true,
+                        account: { id: access.account.id, name: access.account.name },
+                        user,
+                    };
+                },
+                async authorizeOperator(request) {
+                    const user = await signedIn(request);
+                    if (!user) return { ok: false, status: 401 };
+                    const operator = await prisma.user.findUnique({
+                        where: { id: user.id },
+                        select: { isOperator: true },
+                    });
+                    return operator?.isOperator
+                        ? { ok: true, user: { id: user.id, email: user.email } }
+                        : { ok: false, status: 404 };
+                },
             };
         },
         async close() {

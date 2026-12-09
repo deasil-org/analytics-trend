@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { prisma } from "../db.ts";
 import { countPending } from "../admin/domain-review.ts";
 import { membershipsOf, pickCurrent } from "./access.ts";
@@ -70,58 +70,72 @@ function asTrimmedString(value: unknown): string {
 // Registered as a nested plugin so the hook applies only to routes declared
 // inside that plugin's scope. Fastify's encapsulation is what keeps this from
 // leaking onto the public collector routes living in the same app.
+/**
+ * The login a request's session belongs to, or null when there is none or it
+ * no longer holds: the login went, the session is over a day old, or it began
+ * before the password or the second factor last changed. Plug-ins ask it too
+ * (plugins/context.ts), so their routes refuse exactly what the core's do.
+ */
+export async function signedIn(
+    request: FastifyRequest,
+): Promise<{ id: string; email: string; locale: Locale } | null> {
+    const userId = request.session.get("userId");
+    if (!userId) return null;
+
+    // A cookie can outlive its user: an account gets deleted while a session
+    // is still open. Checking existence here rather than trusting the cookie
+    // is what makes that path fail closed instead of authenticating a ghost.
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            id: true,
+            email: true,
+            passwordChangedAt: true,
+            totpEnabledAt: true,
+            secondFactorChangedAt: true,
+            locale: true,
+        },
+    });
+    if (!user) {
+        request.session.delete();
+        return null;
+    }
+
+    // A session that began before the password last changed is refused. The
+    // cookie is encrypted and stateless, so there is no server-side session to
+    // delete when a password is reset; this comparison is what signs out
+    // whoever was using the old password.
+    const authAt = request.session.get("authAt") ?? 0;
+    // Every request renews the cookie, so a copy kept in use would last
+    // for ever, and signing out cannot reach it. A session ends 24 hours
+    // after its sign-in, whatever renewed it since.
+    if (Date.now() - authAt > SESSION_MAX_AGE_MS) {
+        request.session.delete();
+        return null;
+    }
+    if (user.passwordChangedAt && authAt < user.passwordChangedAt.getTime()) {
+        request.session.delete();
+        return null;
+    }
+
+    // Every login has a second factor. A session of
+    // one without, opened before launch or after a reset, ends here; so does
+    // one that began before the factor was last set up, moved or reset.
+    if (
+        !user.totpEnabledAt ||
+        (user.secondFactorChangedAt && authAt < user.secondFactorChangedAt.getTime())
+    ) {
+        request.session.delete();
+        return null;
+    }
+    return { id: user.id, email: user.email, locale: localeOr(user.locale) };
+}
+
 export function requireSession(app: FastifyInstance) {
     app.addHook("preHandler", async (request, reply) => {
-        const userId = request.session.get("userId");
-        if (!userId)
-            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
-
-        // A cookie can outlive its user: an account gets deleted while a session
-        // is still open. Checking existence here rather than trusting the cookie
-        // is what makes that path fail closed instead of authenticating a ghost.
-        const user = await prisma.user.findUnique({
-            where: { id: userId },
-            select: {
-                id: true,
-                passwordChangedAt: true,
-                totpEnabledAt: true,
-                secondFactorChangedAt: true,
-                locale: true,
-            },
-        });
-        if (!user) {
-            request.session.delete();
-            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
-        }
-        request.loginLocale = localeOr(user.locale);
-
-        // A session that began before the password last changed is refused. The
-        // cookie is encrypted and stateless, so there is no server-side session to
-        // delete when a password is reset; this comparison is what signs out
-        // whoever was using the old password.
-        const authAt = request.session.get("authAt") ?? 0;
-        // Every request renews the cookie, so a copy kept in use would last
-        // for ever, and signing out cannot reach it. A session ends 24 hours
-        // after its sign-in, whatever renewed it since.
-        if (Date.now() - authAt > SESSION_MAX_AGE_MS) {
-            request.session.delete();
-            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
-        }
-        if (user.passwordChangedAt && authAt < user.passwordChangedAt.getTime()) {
-            request.session.delete();
-            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
-        }
-
-        // Every login has a second factor. A session of
-        // one without, opened before launch or after a reset, ends here; so does
-        // one that began before the factor was last set up, moved or reset.
-        if (
-            !user.totpEnabledAt ||
-            (user.secondFactorChangedAt && authAt < user.secondFactorChangedAt.getTime())
-        ) {
-            request.session.delete();
-            return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
-        }
+        const user = await signedIn(request);
+        if (!user) return reply.code(401).send({ error: t(requestLocale(request), "notSignedIn") });
+        request.loginLocale = user.locale;
     });
 }
 
