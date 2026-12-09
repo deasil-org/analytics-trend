@@ -209,3 +209,16 @@ describe("the licence", () => {
         }
     });
 });
+
+describe("the plug-in lists", () => {
+    // The public repository runs no plug-ins: a build that adds its own
+    // replaces these files (CONTRIBUTING.md, "Plug-in points"). An entry committed
+    // here would ship to every self-hosted copy.
+    it.each([
+        "apps/api/src/plugins.ts",
+        "apps/web/app/plugins.ts",
+        "apps/web/app/plugin-routes.ts",
+    ])("%s ships empty", (file) => {
+        expect(text(file)).toMatch(/export const \w+: [\w<>{}:;,\s]+\[\] = \[\];/);
+    });
+});

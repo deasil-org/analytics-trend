@@ -1,5 +1,6 @@
 {
   "errors.accountExists": "333c51d1a0966433",
+  "errors.accountNotDeletedNow": "a7c50f02da6f2132",
   "errors.addressHasLogin": "7d17a47512fc6acd",
   "errors.alreadyMember": "64abbf89c076f29c",
   "errors.alreadySetUp": "39ef4870f6be051f",
@@ -148,6 +149,7 @@
   "errors.signupFields": "4baa0028103357c7",
   "errors.signupFieldsWithCode": "12547dac719ac9da",
   "errors.startAgain": "b20abc596eb5de2b",
+  "errors.teamFull": "1ee99d3a64ec74bd",
   "errors.threeLinksToday": "591dd0c43563150a",
   "errors.throughAtMost": "c35302efab41f25c",
   "errors.toAfterToday": "335da8c0715c3dca",

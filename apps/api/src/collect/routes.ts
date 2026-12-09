@@ -108,6 +108,11 @@ export async function collectRoutes(
                 .send({ error: `This account has no plan. Choose one at ${limits.billingUrl}` });
         }
 
+        // A plug-in's refusal, answered as it gives it, with nothing stored.
+        // A plug-in that fails refuses nothing (plugins/host.ts).
+        const refusal = await request.server.plugins.collection(project.accountId, new Date());
+        if (refusal) return reply.code(refusal.status).send(refusal.body);
+
         // Per project, so one runaway project cannot crowd out the rest, and
         // first per sending address within it, so one sender cannot spend the
         // share the site's other visitors need. The SDKs retry a 429 later with
@@ -269,7 +274,11 @@ export async function collectRoutes(
         });
         if (!project || project.isDemo) return reply.code(204).send();
         // A paused account stores nothing, an uninstall included.
-        if ((await limits.stopped.has(project.id)) || (await limits.paused.has(project.id)))
+        if (
+            (await limits.stopped.has(project.id)) ||
+            (await limits.paused.has(project.id)) ||
+            (await request.server.plugins.collection(project.accountId, new Date()))
+        )
             return reply.code(204).send();
         // A plain GET anyone can repeat: it takes from the same rates as a
         // batch, and past them is dropped, unanswered as ever.

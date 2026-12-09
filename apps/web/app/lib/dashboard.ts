@@ -59,6 +59,9 @@ export type Me = {
     // Where the account stands with billing, for the banner.
     // Absent on the demo, which has no account.
     billing?: { stage: Stage; until: string | null; pastDue: boolean } | null;
+    // What each plug-in adds for the account, under its name (lib/plugins.tsx).
+    // Absent on the demo, which has no account.
+    plugins?: Record<string, unknown>;
 };
 
 // One project as the sidebar and the projects home see it: enough to judge its

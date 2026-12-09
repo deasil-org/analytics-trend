@@ -43,6 +43,17 @@ it is merged.
 After changing translated text, refresh the lock of the app you changed, for example
 `pnpm --filter web i18n:lock` (also `api` and `docs`).
 
+## Plug-in points
+
+A build of AnalyticsTrend can add plug-ins that run in the same server through points the core
+offers: its own routes and pages, word of an account made or about to be deleted, a refusal of a
+batch of events, an allowance of members, an hourly run, and its own views in the dashboard.
+This repository runs none: `apps/api/src/plugins.ts`, `apps/web/app/plugins.ts` and
+`apps/web/app/plugin-routes.ts` each ship an empty list, and `publication.test.ts` fails if
+one doesn't. A plug-in's failure stays its own and never stops the core. When something needs a
+point the core doesn't offer, add a general one in `apps/api/src/plugins/` or
+`apps/web/app/lib/plugins.tsx`, with a test plug-in using it.
+
 ## The contributor agreement
 
 Before your first pull request is merged, you sign the [Contributor Licence Agreement](CLA.md).

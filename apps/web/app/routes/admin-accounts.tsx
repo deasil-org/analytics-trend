@@ -1,3 +1,4 @@
+import { usePlugins, viewOf } from "../lib/plugins.tsx";
 import {
     AlertDialog,
     Badge,
@@ -51,6 +52,8 @@ export type AdminAccount = {
     // The subscription's state and the trial's end.
     billingStatus: string;
     trialEndsAt: string | null;
+    // Each plug-in's column, under its name (lib/plugins.tsx).
+    plugins?: Record<string, unknown>;
 };
 
 // Whether billing is open, and with which provider.
@@ -189,10 +192,24 @@ export function AccountsView({
 }) {
     // A self-hosted copy has no plans: no plan column, and nothing in the row menu.
     const hosted = !isSelfHosted(useSite());
-    const columns = hosted
+    const coreColumns = hosted
         ? COLUMNS
         : COLUMNS.filter((column) => column.id !== "plan" && column.id !== "actions");
+    // Each plug-in's column, before the row's actions.
+    const pluginColumns = usePlugins().flatMap(({ name, adminAccountColumn }) =>
+        adminAccountColumn ? [{ name, ...adminAccountColumn }] : [],
+    );
+    const columns = [
+        ...coreColumns.filter((column) => column.id !== "actions"),
+        ...pluginColumns.map(({ name, header }) => ({ id: `plugin:${name}`, label: header })),
+        ...coreColumns.filter((column) => column.id === "actions"),
+    ];
     const cell = (account: AdminAccount, column: string) => {
+        const plugin = pluginColumns.find(({ name }) => column === `plugin:${name}`);
+        if (plugin) {
+            const view = viewOf(account.plugins, plugin.name);
+            return view === null ? null : <plugin.Cell accountId={account.id} view={view} />;
+        }
         switch (column) {
             case "account":
                 return <AccountName account={account} />;

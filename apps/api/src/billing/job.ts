@@ -1,5 +1,6 @@
-import { localeOr, type Locale } from "../i18n/locale.ts";
-import { purgeProjectRollups } from "../accounts/purge.ts";
+import type { Locale } from "../i18n/locale.ts";
+import { accountAdmins } from "../accounts/members.ts";
+import { removeCollectedData } from "../accounts/purge.ts";
 import { prisma } from "../db.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
 import {
@@ -36,26 +37,9 @@ const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 
 // The events and every daily total of an account's projects. The projects,
 // their write keys, goals, funnels and settings stay.
-export async function removeAccountData(accountId: string): Promise<void> {
-    const projects = await prisma.project.findMany({
-        where: { accountId, isDemo: false },
-        select: { id: true },
-    });
-    const ids = projects.map((project) => project.id);
-    if (ids.length === 0) return;
-    await prisma.event.deleteMany({ where: { projectId: { in: ids } } });
-    await purgeProjectRollups(ids);
-}
-
-// Each with the language they read.
+// The account's confirmed admins, as the plug-ins get them (accounts/members.ts).
 async function adminAddresses(accountId: string): Promise<{ to: string; locale: Locale }[]> {
-    const admins = await prisma.membership.findMany({
-        where: { accountId, role: "admin", user: { emailConfirmedAt: { not: null } } },
-        select: { user: { select: { email: true, locale: true } } },
-    });
-    return admins.flatMap((admin) =>
-        admin.user ? [{ to: admin.user.email, locale: localeOr(admin.user.locale) }] : [],
-    );
+    return (await accountAdmins(accountId)).map(({ email, locale }) => ({ to: email, locale }));
 }
 
 const SELECT = {
@@ -148,7 +132,7 @@ async function runAccount(input: JobInput, account: Account, openedAt: Date): Pr
             })) > 0;
 
         if (days >= REMOVAL_DAY && !account.dataRemovedAt) {
-            await removeAccountData(account.id);
+            await removeCollectedData(account.id);
             await prisma.account.update({
                 where: { id: account.id },
                 data: { dataRemovedAt: now },

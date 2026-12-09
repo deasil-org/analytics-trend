@@ -1,0 +1,151 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { hashPassword } from "../accounts/auth.ts";
+import { buildApp, type AppOptions } from "../app.ts";
+import { prisma } from "../db.ts";
+import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { type Calls, testPlugin } from "./test-plugin.ts";
+
+// The assembled app with a plug-in: its routes exist, and its answers ride on
+// /api/me, /api/site and the operator's accounts. With none, nothing does.
+
+const DOMAIN = "@plugin-app.test";
+const apps: ReturnType<typeof buildApp>[] = [];
+function appWith(options: AppOptions = {}) {
+    const app = buildApp({ sendMail: async () => "sent", ...options });
+    apps.push(app);
+    return app;
+}
+
+async function clean() {
+    await prisma.user.deleteMany({ where: { email: { endsWith: DOMAIN } } });
+    await prisma.account.deleteMany({ where: { name: { startsWith: "vitest-plugin-app" } } });
+}
+beforeEach(clean);
+afterAll(async () => {
+    await clean();
+    await Promise.all(apps.map((app) => app.close()));
+    await prisma.$disconnect();
+});
+
+async function member(name: string, isOperator = false) {
+    const account = await prisma.account.create({ data: { name: `vitest-plugin-app ${name}` } });
+    await prisma.user.create({
+        data: {
+            email: `${name}${DOMAIN}`,
+            passwordHash: await hashPassword("a-long-enough-password"),
+            emailConfirmedAt: new Date(),
+            isOperator,
+            memberships: { create: { accountId: account.id, role: "admin" } },
+        },
+    });
+    return account.id;
+}
+
+async function session(app: ReturnType<typeof buildApp>, name: string) {
+    const response = await injectSignIn(app, {
+        headers: { "content-type": "application/json" },
+        payload: { email: `${name}${DOMAIN}`, password: "a-long-enough-password" },
+    });
+    return response.headers["set-cookie"] as string;
+}
+
+describe("a plug-in's routes", () => {
+    it("are served with the plug-in, and a 404 without it", async () => {
+        const calls: Calls = {};
+        expect(
+            (
+                await appWith({ plugins: [testPlugin(calls)] }).inject({
+                    method: "GET",
+                    url: "/api/example/ping",
+                })
+            ).json(),
+        ).toEqual({ pong: true });
+        expect(
+            (await appWith().inject({ method: "GET", url: "/api/example/ping" })).statusCode,
+        ).toBe(404);
+    });
+});
+
+describe("/api/me", () => {
+    it("carries the plug-in's view of the account", async () => {
+        const accountId = await member("me");
+        const app = appWith({ plugins: [testPlugin({})] });
+        const me = await app.inject({
+            method: "GET",
+            url: "/api/me",
+            headers: { cookie: await session(app, "me") },
+        });
+        expect(me.json().plugins).toEqual({ example: { seen: accountId } });
+    });
+
+    it("carries nothing with no plug-ins", async () => {
+        await member("bare");
+        const app = appWith();
+        const me = await app.inject({
+            method: "GET",
+            url: "/api/me",
+            headers: { cookie: await session(app, "bare") },
+        });
+        expect(me.json().plugins).toEqual({});
+    });
+
+    it("still answers when a plug-in's view throws", async () => {
+        await member("throws");
+        const app = appWith({
+            plugins: [
+                testPlugin(
+                    {},
+                    {
+                        accountView: async () => {
+                            throw new Error("boom");
+                        },
+                    },
+                ),
+            ],
+        });
+        const me = await app.inject({
+            method: "GET",
+            url: "/api/me",
+            headers: { cookie: await session(app, "throws") },
+        });
+        expect(me.statusCode).toBe(200);
+        expect(me.json().plugins).toEqual({ example: null });
+    });
+});
+
+describe("/api/site", () => {
+    it("says what each plug-in adds", async () => {
+        const app = appWith({ plugins: [testPlugin({})] });
+        expect((await app.inject({ method: "GET", url: "/api/site" })).json().plugins).toEqual({
+            example: { example: true },
+        });
+        expect(
+            (await appWith().inject({ method: "GET", url: "/api/site" })).json().plugins,
+        ).toEqual({});
+    });
+});
+
+describe("the operator's accounts", () => {
+    it("carry each plug-in's column, asked once for the whole list", async () => {
+        const operatorAccount = await member("operator", true);
+        const otherAccount = await member("other");
+        const calls: Calls = {};
+        const app = appWith({ plugins: [testPlugin(calls)] });
+        const response = await app.inject({
+            method: "GET",
+            url: "/api/admin/accounts",
+            headers: { cookie: await session(app, "operator") },
+        });
+        const accounts = response.json().accounts as {
+            id: string;
+            plugins: Record<string, unknown>;
+        }[];
+        expect(accounts.find((account) => account.id === operatorAccount)?.plugins).toEqual({
+            example: { column: operatorAccount },
+        });
+        expect(accounts.find((account) => account.id === otherAccount)?.plugins).toEqual({
+            example: { column: otherAccount },
+        });
+        expect(calls.adminAccountViews).toHaveLength(1);
+    });
+});

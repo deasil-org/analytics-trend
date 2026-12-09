@@ -1,6 +1,7 @@
 import { runLifecycle } from "../billing/job.ts";
 import { isHosted } from "../edition.ts";
 import type { MailSender } from "../mail/send.ts";
+import { EMPTY_HOST, type PluginHost } from "../plugins/host.ts";
 import { checkUsage } from "../plans/usage-check.ts";
 import { checkSilences } from "./no-events.ts";
 import { checkSpikes } from "./spike.ts";
@@ -23,6 +24,9 @@ type Job = (input: JobInput) => Promise<void>;
 export async function runReturnEmails(
     input: JobInput & {
         jobs?: { usage: Job; lifecycle: Job; reports: Job; alerts: Job; spikes: Job };
+        // The plug-ins' own hour, after the core's jobs. Each plug-in's
+        // failure stays its own (plugins/host.ts).
+        plugins?: PluginHost;
     },
 ): Promise<void> {
     const {
@@ -33,6 +37,7 @@ export async function runReturnEmails(
             alerts: checkSilences,
             spikes: checkSpikes,
         },
+        plugins = EMPTY_HOST,
         ...job
     } = input;
     // Plans and the lifecycle are analyticstrend.com's: a self-hosted copy never
@@ -54,4 +59,5 @@ export async function runReturnEmails(
     await jobs
         .spikes(job)
         .catch((error: unknown) => job.log.error({ err: error }, "traffic-spike alerts failed"));
+    await plugins.hourly(job.now);
 }

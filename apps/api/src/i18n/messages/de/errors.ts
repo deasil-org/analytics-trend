@@ -55,6 +55,8 @@ export default {
         "Solange AnalyticsTrend in der Beta ist, ist ein Einladungscode erforderlich",
     chooseTimeZone: "Wählen Sie eine Zeitzone aus der Liste",
     typeAccountToDelete: "Geben Sie {account} genau ein, um es zu löschen",
+    accountNotDeletedNow:
+        "Das Konto konnte gerade nicht gelöscht werden. Es wurde nichts entfernt. Versuchen Sie es in ein paar Minuten noch einmal.",
     sendRoleOrTokens: "Senden Sie role oder tokensAllowed.",
     roleChoice: "Die Rolle muss read, write oder admin sein",
     mustBeBoolean: "{field} muss true oder false sein",
@@ -72,6 +74,8 @@ export default {
     alreadyMember: "{email} ist bereits Mitglied",
     betaFull:
         "In der kostenlosen Testphase hat ein Konto höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
+    teamFull:
+        "Dieses Konto hat höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",
 
     noSuchDomain: "Domain nicht gefunden",
     checkedMomentsAgo: {

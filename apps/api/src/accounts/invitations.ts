@@ -137,19 +137,39 @@ export async function openInvitations(
 // plan has unlimited members, as the pricing page says, so it is never full.
 // Called under the account lock, so two invitations at once cannot both take
 // the last place.
-async function full(tx: Tx, accountId: string, email: string, now: Date): Promise<boolean> {
-    // A self-hosted copy has every plan's allowance, so no team is ever full.
-    if (!isHosted()) return false;
-    const account = await tx.account.findUnique({
-        where: { id: accountId },
-        select: { plan: true },
-    });
-    if (account && account.plan !== "trial") return false;
+// The limit the team has reached, or null while it has room: the hosted
+// trial's own (below), or a plug-in's allowance (plugins/host.ts), whichever
+// is reached, the smaller if both are.
+// Whose limit a full team reached: the hosted trial's, or a plug-in's, whose
+// refusal says nothing of a trial.
+export type SeatLimit = "trial" | "plugin";
+
+async function full(
+    tx: Tx,
+    accountId: string,
+    email: string,
+    now: Date,
+    allowance: number | null,
+): Promise<{ limit: number; by: SeatLimit } | null> {
+    const limits: { limit: number; by: SeatLimit }[] = [];
+    // A self-hosted copy has every plan's allowance, so the trial's limit is only ever analyticstrend.com's.
+    if (isHosted()) {
+        const account = await tx.account.findUnique({
+            where: { id: accountId },
+            select: { plan: true },
+        });
+        if (account?.plan === "trial") limits.push({ limit: BETA_MEMBER_LIMIT, by: "trial" });
+    }
+    if (allowance !== null) limits.push({ limit: allowance, by: "plugin" });
+    if (limits.length === 0) return null;
     const [members, open] = await Promise.all([
         tx.membership.count({ where: { accountId } }),
         tx.invitation.count({ where: { accountId, email: { not: email }, ...openWhere(now) } }),
     ]);
-    return members + open >= BETA_MEMBER_LIMIT;
+    const reached = limits
+        .filter(({ limit }) => members + open >= limit)
+        .toSorted((a, b) => a.limit - b.limit);
+    return reached[0] ?? null;
 }
 
 export async function createInvitation(input: {
@@ -158,7 +178,13 @@ export async function createInvitation(input: {
     role: Role;
     invitedBy: { id: string; email: string };
     now?: Date;
-}): Promise<({ ok: true } & Issued) | { ok: false; reason: "member" | "seats" }> {
+    // A plug-in's allowance of members, or null for none.
+    allowance?: number | null;
+}): Promise<
+    | ({ ok: true } & Issued)
+    | { ok: false; reason: "member" }
+    | { ok: false; reason: "seats"; limit: number; by: SeatLimit }
+> {
     const now = input.now ?? new Date();
     const email = input.email.trim().toLowerCase();
     const { accountId } = input;
@@ -174,7 +200,8 @@ export async function createInvitation(input: {
 
         // Checked before anything changes, and without this address: a re-invite
         // replaces its own invitation, so it never needs a new place.
-        if (await full(tx, accountId, email, now)) return { ok: false, reason: "seats" } as const;
+        const reached = await full(tx, accountId, email, now, input.allowance ?? null);
+        if (reached) return { ok: false, reason: "seats", ...reached } as const;
 
         await tx.invitation.updateMany({
             where: { accountId, email, acceptedAt: null, revokedAt: null },
@@ -198,7 +225,12 @@ export async function renewInvitation(
     accountId: string,
     invitationId: string,
     now = new Date(),
-): Promise<({ ok: true } & Issued) | { ok: false; reason: "missing" | "seats" }> {
+    allowance: number | null = null,
+): Promise<
+    | ({ ok: true } & Issued)
+    | { ok: false; reason: "missing" }
+    | { ok: false; reason: "seats"; limit: number; by: SeatLimit }
+> {
     return withAccountLock(accountId, async (tx) => {
         const old = await tx.invitation.findFirst({
             where: { id: invitationId, accountId, acceptedAt: null, revokedAt: null },
@@ -206,9 +238,9 @@ export async function renewInvitation(
         if (!old) return { ok: false, reason: "missing" } as const;
         // An open invitation keeps its own place. An expired one gave it up, so
         // renewing it needs a place like a new invitation does (review I1).
-        if (old.expiresAt <= now && (await full(tx, accountId, old.email, now))) {
-            return { ok: false, reason: "seats" } as const;
-        }
+        const reached =
+            old.expiresAt <= now ? await full(tx, accountId, old.email, now, allowance) : null;
+        if (reached) return { ok: false, reason: "seats", ...reached } as const;
 
         await tx.invitation.update({ where: { id: old.id }, data: { revokedAt: now } });
         const issued = await issue(tx, {

@@ -12,7 +12,7 @@ export async function siteRoutes(app: FastifyInstance) {
     // caching is plenty, since it changes only when the server restarts.
     app.get("/api/site", async (_request, reply) => {
         reply.header("cache-control", "public, max-age=60");
-        return siteInfo(process.env, brand);
+        return { ...siteInfo(process.env, brand), plugins: app.plugins.siteFeatures() };
     });
 
     // The host's logo files, when the settings name files rather than addresses.

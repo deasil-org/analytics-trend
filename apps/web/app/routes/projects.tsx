@@ -4,6 +4,7 @@ import { useLoaderData } from "react-router";
 import { Shell } from "../components/shell.tsx";
 import { ProjectCard } from "../components/project-card.tsx";
 import { UsageStrip } from "../components/usage-strip.tsx";
+import { PluginUsageStrips } from "../lib/plugins.tsx";
 import { atLeast, roleLabel, type AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
 import { apiFetch } from "../lib/api.ts";
@@ -89,6 +90,7 @@ export function ProjectsView({
             {/* With no projects there are no events to count, and the first
           project is the one thing the page asks for. */}
             {usage && projects.length > 0 ? <UsageStrip usage={usage} /> : null}
+            {projects.length > 0 ? <PluginUsageStrips me={me} /> : null}
         </Shell>
     );
 }

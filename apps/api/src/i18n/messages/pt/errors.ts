@@ -51,6 +51,8 @@ export default {
     inviteCodeRequired: "É preciso um código de convite enquanto o AnalyticsTrend está em beta",
     chooseTimeZone: "Escolha um fuso horário da lista",
     typeAccountToDelete: "Digite {account} exatamente para excluí-la",
+    accountNotDeletedNow:
+        "Não foi possível excluir a conta agora. Nada foi removido. Tente de novo em alguns minutos.",
     sendRoleOrTokens: "Envie um role ou tokensAllowed.",
     roleChoice: "O papel deve ser read, write ou admin",
     mustBeBoolean: "{field} deve ser true ou false",
@@ -66,6 +68,8 @@ export default {
     alreadyMember: "{email} já é membro",
     betaFull:
         "No teste grátis, uma conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
+    teamFull:
+        "Esta conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
 
     noSuchDomain: "Domínio não encontrado",
     checkedMomentsAgo: {

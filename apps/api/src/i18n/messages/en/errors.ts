@@ -55,6 +55,8 @@ export default {
     inviteCodeRequired: "An invite code is required while AnalyticsTrend is in beta",
     chooseTimeZone: "Choose a time zone from the list",
     typeAccountToDelete: "Type {account} exactly to delete it",
+    accountNotDeletedNow:
+        "The account could not be deleted just now. Nothing was removed. Try again in a few minutes.",
     sendRoleOrTokens: "Send a role or tokensAllowed.",
     roleChoice: "Role must be read, write or admin",
     mustBeBoolean: "{field} must be true or false",
@@ -71,6 +73,8 @@ export default {
     alreadyMember: "{email} is already a member",
     betaFull:
         "On the free trial an account holds {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
+    teamFull:
+        "This account holds at most {limit} people, counting open invitations. Revoke an invitation or remove a member first.",
 
     // An organization's domains.
     noSuchDomain: "No such domain",
