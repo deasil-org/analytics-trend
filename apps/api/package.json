@@ -17,7 +17,6 @@
         "provision": "node --import tsx --env-file-if-exists=.env src/provision.ts",
         "invite": "node --import tsx --env-file-if-exists=.env src/accounts/invites.ts",
         "promote": "node --import tsx --env-file-if-exists=.env src/admin/promote.ts",
-        "open-billing": "node --import tsx --env-file-if-exists=.env src/billing/open.ts",
         "delete-account": "node --import tsx --env-file-if-exists=.env src/accounts/purge.ts",
         "reset-link": "node --import tsx --env-file-if-exists=.env src/accounts/password-reset.ts",
         "missed-mail": "node --import tsx --env-file-if-exists=.env src/accounts/missed-mail.ts",

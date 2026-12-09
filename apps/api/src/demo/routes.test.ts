@@ -264,14 +264,10 @@ describe("marking a project as a demo", () => {
             .map((file) => path.relative(root, file).replaceAll("\\", "/"))
             .sort();
         // setup.ts writes it; the others select or filter on it (admin/routes.ts
-        // reads it, behind the operator check, to label the demo account; the
-        // billing files filter demo accounts out of trials and the lifecycle). A new
+        // reads it, behind the operator check, to label the demo account). A new
         // file here means a new place that can show a project publicly: review it first.
         expect(mentions).toEqual([
             "admin/routes.ts",
-            "billing/job.ts",
-            "billing/open.ts",
-            "billing/stopped.ts",
             "collect/routes.ts",
             "demo/fill.ts",
             "demo/routes.ts",

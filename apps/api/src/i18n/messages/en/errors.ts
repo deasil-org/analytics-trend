@@ -90,12 +90,6 @@ export default {
     publicProvider: "{domain} is a public email provider and can't belong to an organization.",
 
     // Billing.
-    choosePlan: "Choose starter, growth, pro or scale",
-    chooseInterval: "Choose month or year",
-    chooseBillingCurrency: "Choose usd, cad or eur",
-    billingNotOpen: "Billing is not open yet",
-    noSubscription: "This account has no subscription to manage",
-    signatureMismatch: "The signature does not match",
 
     // Projects, their allowed origins and their tokens.
     projectKind: "Kind must be 'web', 'extension' or 'app'",

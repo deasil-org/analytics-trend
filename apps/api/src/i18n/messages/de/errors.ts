@@ -90,13 +90,6 @@ export default {
     publicProvider:
         "{domain} ist ein öffentlicher E-Mail-Anbieter und kann keiner Organisation gehören.",
 
-    choosePlan: "Wählen Sie starter, growth, pro oder scale",
-    chooseInterval: "Wählen Sie month oder year",
-    chooseBillingCurrency: "Wählen Sie usd, cad oder eur",
-    billingNotOpen: "Die Abrechnung ist noch nicht geöffnet",
-    noSubscription: "Dieses Konto hat kein Abonnement, das sich verwalten ließe",
-    signatureMismatch: "Die Signatur stimmt nicht",
-
     projectKind: "Die Art muss 'web', 'extension' oder 'app' sein",
     originsList: "allowedOrigins muss eine Liste sein",
     appAnyOrigin:

@@ -5,8 +5,6 @@
 import { eventsResumedMail, noEventsMail } from "../../notifications/no-events.ts";
 import { spikeMail } from "../../notifications/spike.ts";
 import { weeklyReportMail, type ProjectWeek } from "../../notifications/weekly-report.ts";
-import { usageMail } from "../../plans/usage-mail.ts";
-import { billingMail, type BillingMailKind } from "../../billing/mail.ts";
 import {
     confirmationMail,
     domainDecisionMail,
@@ -160,72 +158,6 @@ export function allMails(): [string, Mail][] {
                 entries: [{ value: HOSTILE, visitors: 10 }],
             }),
         ],
-        [
-            "usage 80",
-            usageMail({
-                locale: "en",
-                to: "a@b.test",
-                accountName: HOSTILE,
-                level: "80",
-                plan: "starter",
-                events: 85_000,
-                resumesOn: new Date("2026-11-01T00:00:00Z"),
-                fits: "starter",
-                overLastMonth: false,
-                appUrl: "https://app.test",
-            }),
-        ],
-        [
-            "usage over",
-            usageMail({
-                locale: "en",
-                to: "a@b.test",
-                accountName: HOSTILE,
-                level: "100",
-                plan: "starter",
-                events: 104_000,
-                resumesOn: new Date("2026-11-01T00:00:00Z"),
-                fits: "growth",
-                overLastMonth: true,
-                appUrl: "https://app.test",
-            }),
-        ],
-        [
-            "usage paused",
-            usageMail({
-                locale: "en",
-                to: "a@b.test",
-                accountName: HOSTILE,
-                level: "paused",
-                plan: "trial",
-                events: 6_000_000,
-                resumesOn: new Date("2026-11-01T00:00:00Z"),
-                fits: "scale",
-                overLastMonth: false,
-                appUrl: "https://app.test",
-            }),
-        ],
-        ...(
-            [
-                "trial-ending",
-                "trial-ended",
-                "stopped",
-                "final-warning",
-                "removed",
-                "welcome-back",
-                "payment-failed",
-            ] as BillingMailKind[]
-        ).map((kind): [string, Mail] => [
-            `billing ${kind}`,
-            billingMail({
-                locale: "en",
-                to: "a@b.test",
-                accountName: HOSTILE,
-                kind,
-                date: new Date("2026-03-03T00:00:00Z"),
-                appUrl: "https://app.test",
-            }),
-        ]),
         [
             "weekly report",
             weeklyReportMail({

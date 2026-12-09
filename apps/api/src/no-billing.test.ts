@@ -113,3 +113,62 @@ describe("the hourly run", () => {
         expect(log.error).not.toHaveBeenCalled();
     });
 });
+
+describe("routes", () => {
+    let cookie = "";
+    let accountId = "";
+    beforeAll(async () => {
+        const account = await prisma.account.create({ data: { name: `${ACCOUNT} operator` } });
+        accountId = account.id;
+        await prisma.user.create({
+            data: {
+                email: `operator${DOMAIN}`,
+                passwordHash: await hashPassword("a-long-enough-password"),
+                emailConfirmedAt: new Date(),
+                isOperator: true,
+                memberships: { create: { accountId, role: "admin" } },
+            },
+        });
+        const login = await injectSignIn(app, {
+            headers: { "content-type": "application/json" },
+            payload: { email: `operator${DOMAIN}`, password: "a-long-enough-password" },
+        });
+        cookie = login.headers["set-cookie"] as string;
+    });
+
+    it.each([
+        ["GET", "/api/plans"],
+        ["GET", "/api/accounts/:id/billing"],
+        ["POST", "/api/accounts/:id/billing/checkout"],
+        ["GET", "/api/admin/billing"],
+        ["POST", "/api/admin/billing/open"],
+        ["POST", "/api/admin/accounts/:id/plan"],
+        ["POST", "/api/billing/webhook"],
+    ])("%s %s is not there", async (method, path) => {
+        const response = await app.inject({
+            method: method as "GET" | "POST",
+            url: path.replace(":id", accountId),
+            headers: { cookie },
+            payload: method === "POST" ? {} : undefined,
+        });
+        expect(response.statusCode).toBe(404);
+    });
+
+    it("/api/me carries no plan or billing", async () => {
+        const me = (
+            await app.inject({ method: "GET", url: "/api/me", headers: { cookie } })
+        ).json();
+        expect(me).not.toHaveProperty("usage");
+        expect(me).not.toHaveProperty("billing");
+    });
+
+    it("the operator's accounts carry no plan", async () => {
+        const { accounts } = (
+            await app.inject({ method: "GET", url: "/api/admin/accounts", headers: { cookie } })
+        ).json() as { accounts: Record<string, unknown>[] };
+        const mine = accounts.find((account) => account.id === accountId)!;
+        for (const key of ["plan", "billingStatus", "trialEndsAt", "planChanges"])
+            expect(mine).not.toHaveProperty(key);
+        expect(mine).toHaveProperty("usage");
+    });
+});

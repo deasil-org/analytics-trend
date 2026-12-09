@@ -29,14 +29,10 @@ const sources = files(src)
 // JSX text, people-read attributes and sentences in strings). Loaded by a
 // computed path so the API's build, rooted at src/, never compiles the web.
 const MAIL =
-    /^(mail\/emails\/[^/]+\.tsx|mail\/messages\.ts|mail\/domain-request-mail\.ts|accounts\/invitation-mail\.ts|billing\/mail\.ts|notifications\/[^/]+\.ts|plans\/usage-mail\.ts)$/;
+    /^(mail\/emails\/[^/]+\.tsx|mail\/messages\.ts|mail\/domain-request-mail\.ts|accounts\/invitation-mail\.ts|notifications\/[^/]+\.ts)$/;
 
 /** Files with text still to move into a catalog. Only ever shrinks. */
 const UNTRANSLATED: { file: string; why: string }[] = [
-    {
-        file: "billing/open.ts",
-        why: "to the operator, on the command line and the admin page, who reads English",
-    },
     { file: "mail/domain-request-mail.ts", why: "to the operator, who reads English" },
     { file: "mail/emails/domain-request.tsx", why: "to the operator, who reads English" },
 ];

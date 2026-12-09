@@ -21,7 +21,6 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
     "GET /api/brand/logo": "public",
     "GET /api/brand/logo-dark": "public",
     // The prices, for the marketing site.
-    "GET /api/plans": "public",
     "GET /api/signup": "public",
     "POST /api/signup": "public",
     "GET /api/email-confirmation/:token": "public",
@@ -69,16 +68,8 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
     "GET /api/unsubscribe": "public",
     "POST /api/unsubscribe": "public",
     "GET /api/accounts/:id/usage": "read",
-    "GET /api/accounts/:id/billing": "admin",
-    "POST /api/accounts/:id/billing/checkout": "admin",
-    "POST /api/accounts/:id/billing/portal": "admin",
     // The provider's deliveries, checked by their signature, and the fake
     // provider's own pages, a 404 unless it is the provider.
-    "POST /api/billing/webhook": "public",
-    "GET /api/billing/fake/checkout": "public",
-    "POST /api/billing/fake/pay": "public",
-    "GET /api/billing/fake/portal": "public",
-    "POST /api/billing/fake/cancel": "public",
     "GET /api/accounts/:id/members": "read",
     "PATCH /api/accounts/:id/members/:userId": "admin",
     "DELETE /api/accounts/:id/members/:userId": "admin-or-self",
@@ -161,9 +152,6 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
     "GET /api/projects/:id/sources": "read",
 
     "GET /api/admin/accounts": "operator",
-    "POST /api/admin/accounts/:id/plan": "operator",
-    "GET /api/admin/billing": "operator",
-    "POST /api/admin/billing/open": "operator",
     "GET /api/admin/logins": "operator",
     "GET /api/admin/logins/:id": "operator",
     "POST /api/admin/logins/:id/confirmation": "operator",

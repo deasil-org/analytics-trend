@@ -9,14 +9,11 @@ import { redeemInviteCode, anyLogin, isSetupCode } from "./invites.ts";
 import type { MailSender } from "../mail/send.ts";
 import { requestPasswordReset, resetPassword } from "./password-reset.ts";
 import { signupGate } from "./signup-mode.ts";
-import { isHosted } from "../edition.ts";
 import { timeZoneOr } from "./time-zone.ts";
 import { sendConfirmation } from "./email-confirmation.ts";
 import { finishSignIn, startPending } from "../two-factor/pending.ts";
 import { readTrust, TRUST_COOKIE } from "../two-factor/trust.ts";
 import { settleDueReset } from "../two-factor/reset.ts";
-import { accountLimit } from "../plans/usage.ts";
-import { meBilling } from "../billing/view.ts";
 import { deleteLogin } from "./delete-login.ts";
 import {
     isLocale,
@@ -136,7 +133,6 @@ export async function accountRoutes(
     options: {
         sendMail: MailSender;
         appUrl?: string;
-        billingOpenedAt: () => Promise<Date | null>;
         loginExists?: () => Promise<boolean>;
     },
 ) {
@@ -189,7 +185,6 @@ export async function accountRoutes(
             return reply.code(409).send({ error: t(requestLocale(request), "accountExists") });
         }
 
-        // Three months of trial once billing is open, none before.
         const accountData = {
             name: accountName,
             timeZone: timeZoneOr(body.timeZone),
@@ -472,15 +467,6 @@ export async function accountRoutes(
                 // offers to create one.
                 account,
                 accounts,
-                // The current account's plan and whether it is over or paused this
-                // month, for the dashboard's banner.
-                // A self-hosted copy has no plan and no billing to show (edition.ts).
-                usage: account && isHosted() ? await accountLimit(account.id, new Date()) : null,
-                // Where the account stands with billing, for the dashboard's banner.
-                billing:
-                    account && isHosted()
-                        ? await meBilling(account.id, await options.billingOpenedAt(), new Date())
-                        : null,
                 // What each plug-in adds for the account, under its name.
                 plugins: account ? await request.server.plugins.accountViews(account.id) : {},
                 // Only an operator has a queue. The shell shows the count beside the

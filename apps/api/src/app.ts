@@ -10,11 +10,9 @@ import { systemResolveTxt, type ResolveTxt } from "./accounts/domains.ts";
 import { confirmationRoutes } from "./accounts/confirmation-routes.ts";
 import { invitationRoutes } from "./accounts/invitation-routes.ts";
 import { membershipRoutes } from "./accounts/membership-routes.ts";
-import { planRoutes } from "./plans/routes.ts";
 import { usageRoutes } from "./usage/routes.ts";
 import { notificationRoutes } from "./accounts/notification-routes.ts";
 import { accountRoutes } from "./accounts/routes.ts";
-import { isHosted } from "./edition.ts";
 import {
     COLLECT_RATE,
     SENDER_RATE,
@@ -41,9 +39,6 @@ import { mcpRoutes } from "./mcp/routes.ts";
 import { oauthRoutes } from "./oauth/routes.ts";
 import { tokenRoutes } from "./tokens/routes.ts";
 import { DEFAULT_APP_URL } from "./accounts/password-reset.ts";
-import { billingOpenedAt } from "./billing/lifecycle.ts";
-import { providerFrom, type BillingProvider } from "./billing/provider.ts";
-import { billingRoutes } from "./billing/routes.ts";
 import { siteRoutes } from "./site/routes.ts";
 import { plugins } from "./plugins.ts";
 import { createPluginContexts } from "./plugins/context.ts";
@@ -85,12 +80,6 @@ export type AppOptions = {
     collectLimiter?: RateLimiter;
     // Each sending address's share of a project's rate. Defaults to SENDER_RATE.
     senderLimiter?: RateLimiter;
-    // Injected so tests choose the payment provider. Defaults to the one
-    // BILLING_PROVIDER names, or none.
-    billingProvider?: BillingProvider | null;
-    // Injected so tests can have billing open without writing the one switch
-    // every other test file reads. Defaults to BillingSettings.
-    billingOpenedAt?: () => Promise<Date | null>;
     // Injected so tests answer for Google and Fathom and keep imports from
     // running. Defaults to the network and the real job (imports/job.ts).
     imports?: { fetch?: typeof fetch; run?: (importId: string) => Promise<void> };
@@ -105,15 +94,6 @@ export type AppOptions = {
 };
 
 export function buildApp(options: AppOptions = {}) {
-    // A self-hosted copy has no billing: nothing opens, nothing pauses or stops
-    // collection, whatever its database says (edition.ts).
-    const hosted = isHosted();
-    const billingProvider = !hosted
-        ? null
-        : options.billingProvider === undefined
-          ? providerFrom(process.env)
-          : options.billingProvider;
-    const openedAt = hosted ? (options.billingOpenedAt ?? billingOpenedAt) : async () => null;
     // Trimmed once, here, so every address built on it has a single slash.
     const appUrl = (process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");
     // Vitest sets NODE_ENV=test; skip the logger there so the run's real
@@ -200,14 +180,12 @@ export function buildApp(options: AppOptions = {}) {
     });
     app.register(accountRoutes, {
         sendMail,
-        billingOpenedAt: openedAt,
         loginExists: options.loginExists,
     });
     app.register(twoFactorRoutes, { sendMail, appUrl });
     app.register(confirmationRoutes, { sendMail });
     app.register(membershipRoutes, { sendMail });
     app.register(usageRoutes);
-    app.register(planRoutes);
     app.register(notificationRoutes);
     app.register(tokenRoutes);
     app.register(invitationRoutes, { sendMail });
@@ -234,9 +212,7 @@ export function buildApp(options: AppOptions = {}) {
     app.register(exportRoutes);
     app.register(analyticsRoutes);
     app.register(demoRoutes, { gate: options.demoGate ?? createDemoGate() });
-    app.register(adminRoutes, { sendMail, billingProvider, billingOpenedAt: openedAt });
-    // analyticstrend.com is the only edition that charges.
-    if (hosted) app.register(billingRoutes, { provider: billingProvider, openedAt, appUrl });
+    app.register(adminRoutes, { sendMail });
     // After the core's routes, in a scope of their own.
     app.register(async (scope) => {
         await app.plugins.ready();
