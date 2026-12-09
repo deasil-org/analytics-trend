@@ -37,25 +37,6 @@ afterAll(async () => {
     await prisma.$disconnect();
 });
 
-describe("GET /api/accounts/:id/usage", () => {
-    it("answers a Read member with the plan and this month's events", async () => {
-        const response = await app.inject({
-            method: "GET",
-            url: `/api/accounts/${accountId}/usage`,
-            headers: { cookie },
-        });
-        expect(response.statusCode).toBe(200);
-        expect(response.json()).toMatchObject({
-            plan: "trial",
-            events: 0,
-            limit: null,
-            pauseAt: 6_000_000,
-            state: "ok",
-            projects: [],
-        });
-    });
-});
-
 describe("/api/me", () => {
     it("carries the current account's plan and state", async () => {
         await prisma.account.update({

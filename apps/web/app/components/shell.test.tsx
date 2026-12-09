@@ -677,13 +677,13 @@ describe("the usage banner", () => {
         expect(screen.queryByRole("status", { name: "Usage" })).toBeNull();
     });
 
-    it("links Plan and usage from the account's pages", () => {
+    it("links Usage from the account's pages", () => {
         renderRoute(
             <Shell context={ACCOUNT} page="account-usage">
                 x
             </Shell>,
         );
-        expect(screen.getByRole("link", { name: "Plan and usage" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Usage" })).toHaveAttribute(
             "aria-current",
             "page",
         );

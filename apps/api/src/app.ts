@@ -10,7 +10,8 @@ import { systemResolveTxt, type ResolveTxt } from "./accounts/domains.ts";
 import { confirmationRoutes } from "./accounts/confirmation-routes.ts";
 import { invitationRoutes } from "./accounts/invitation-routes.ts";
 import { membershipRoutes } from "./accounts/membership-routes.ts";
-import { usageRoutes } from "./plans/routes.ts";
+import { planRoutes } from "./plans/routes.ts";
+import { usageRoutes } from "./usage/routes.ts";
 import { notificationRoutes } from "./accounts/notification-routes.ts";
 import { accountRoutes } from "./accounts/routes.ts";
 import { createPausedProjects, NEVER_PAUSED, type PausedProjects } from "./collect/paused.ts";
@@ -233,6 +234,7 @@ export function buildApp(options: AppOptions = {}) {
     app.register(confirmationRoutes, { sendMail });
     app.register(membershipRoutes, { sendMail });
     app.register(usageRoutes);
+    app.register(planRoutes);
     app.register(notificationRoutes);
     app.register(tokenRoutes);
     app.register(invitationRoutes, { sendMail });

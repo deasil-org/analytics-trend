@@ -94,7 +94,7 @@ function accountLinks(
         },
         {
             href: "/account/usage",
-            label: t(hosted ? "accountUsage" : "accountUsageOnly"),
+            label: t("accountUsageOnly"),
             glyph: "usage",
             page: "account-usage",
             show: true,
