@@ -9,10 +9,8 @@ export default {
     reports: "Informes",
     account: "Cuenta",
     accountGeneral: "General",
-    accountUsage: "Plan y uso",
     // The same page on a self-hosted copy, which has no plan.
     accountUsageOnly: "Uso",
-    accountBilling: "Facturación",
     accountMembers: "Miembros",
     accountNotifications: "Notificaciones",
     accountTokens: "Tokens de acceso",
@@ -55,21 +53,7 @@ export default {
         "Confirma tu dirección de correo para invitar a otras personas. Enviamos un enlace a <strong>{email}</strong>.",
     sendNewLink: "Enviar un enlace nuevo",
     usage: "Uso",
-    usagePaused:
-        "{account} ha pausado la recolección de eventos hasta el {until}: superó {pauseAt} este mes. Todo lo ya recolectado se conserva.",
-    usageOver:
-        "{account} ha superado los {limit} eventos que su plan {plan} incluye este mes. Los eventos se siguen recolectando, y la recolección se pausa al llegar a {pauseAt} hasta el {until}.",
     billing: "Facturación",
-    billingPastDue: "Un pago no se completó. Actualiza tu tarjeta en Facturación.",
-    billingGrace:
-        "{account} no tiene plan. Elige uno antes del {day} para seguir recolectando eventos.",
-    billingGraceSoon: "{account} no tiene plan. Elige uno pronto para seguir recolectando eventos.",
-    billingStopped:
-        "{account} dejó de recolectar eventos. Elige un plan para volver a empezar; los datos se eliminan el {day}.",
-    billingStoppedNoDay:
-        "{account} dejó de recolectar eventos. Elige un plan para volver a empezar.",
-    billingRemoved: "Los datos de {account} se eliminaron. Elige un plan para volver a recolectar.",
-    openBilling: "Abrir Facturación",
 
     daysInUtc: "Días en UTC",
     kindWeb: "Sitio web",
@@ -144,11 +128,6 @@ export default {
     usersTitle: "Usuarios",
     newPeople: "Nuevos {people}",
 
-    usageThisMonth: "Uso este mes",
-    usageStripTitle: "{plan} · {count} eventos este mes",
-    freeTrialNoLimit: "La prueba gratuita no tiene límite de eventos.",
-    planIncludes: "El plan {plan} incluye {count} eventos al mes.",
-    eventsThisMonth: "Eventos este mes",
     weeklyReport: "Informe semanal",
     weeklyReportLead: "Recibe un resumen semanal por correo.",
     turnOn: "Activar",
@@ -254,7 +233,6 @@ export default {
     fewerThanFiveVisits: "menos de 5 visitas",
     ofStart: "{share} del inicio",
     fewerThanFiveConversions: "Menos de 5 conversiones",
-    planTrial: "Prueba gratuita",
     chooseProject: "Elige un proyecto",
     chartLegend: "Leyenda: {title}",
     tooltipRows: "{when}: {rows}",

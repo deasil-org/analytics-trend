@@ -3,11 +3,9 @@ import { describe, expect, it } from "vitest";
 import { englishLeft } from "../i18n/english-left.ts";
 import { allMessages } from "../i18n/messages.server.ts";
 import { expectNoAxeViolations } from "../lib/axe.ts";
-import type { AccountBilling } from "../lib/billing.ts";
 import { renderRoute } from "../lib/render.tsx";
 import { ACCOUNT } from "../lib/test-fixtures.ts";
-import type { AccountUsage } from "../lib/usage.ts";
-import { BillingView } from "./account-billing.tsx";
+import type { Usage } from "../../../api/src/usage/usage.ts";
 import { NewDomainView } from "./account-domain-new.tsx";
 import { DomainsView } from "./account-domains.tsx";
 import { GeneralView } from "./account-general.tsx";
@@ -20,7 +18,7 @@ import { TokensView, type AccessToken, type TokensData } from "./account-tokens.
 import { UsageView } from "./account-usage.tsx";
 
 // The account's screens in every language: General,
-// Plan and usage, Billing, Members, Notifications, Access tokens and Domains,
+// Usage, Members, Notifications, Access tokens and Domains,
 // and the pages that add or change one thing on them, as a French, Spanish, Portuguese or German login sees them.
 
 const MEMBERS: MembersData = {
@@ -65,29 +63,11 @@ const MEMBERS: MembersData = {
         },
     ],
 };
-const USAGE: AccountUsage = {
-    plan: "trial",
-    trialEndsAt: null,
+const USAGE: Usage = {
     month: "2026-10",
     events: 150_000,
-    limit: null,
-    pauseAt: 6_000_000,
-    fits: "growth",
-    state: "ok",
     projects: [{ id: "p1", name: "Acme Shop", events: 120_000 }],
-    months: [{ month: "2026-09", events: 130_000, over: true }],
-};
-const BILLING: AccountBilling = {
-    open: true,
-    provider: "fake",
-    stage: "trial",
-    until: "2027-02-01T00:00:00.000Z",
-    plan: "trial",
-    interval: null,
-    currency: null,
-    renewsAt: null,
-    trialEndsAt: "2027-02-01T00:00:00.000Z",
-    pastDue: false,
+    months: [{ month: "2026-09", events: 130_000 }],
 };
 const TOKEN: AccessToken = {
     id: "t1",
@@ -110,15 +90,6 @@ const TOKENS: TokensData = {
 const SCREENS = {
     General: () => <GeneralView context={ACCOUNT} error={null} zones={["UTC", "Europe/Paris"]} />,
     Usage: () => <UsageView context={ACCOUNT} usage={USAGE} />,
-    Billing: () => (
-        <BillingView
-            context={ACCOUNT}
-            billing={BILLING}
-            fits="growth"
-            currency={null}
-            error={null}
-        />
-    ),
     Members: () => <MembersView context={ACCOUNT} data={MEMBERS} result={null} />,
     Notifications: () => (
         <NotificationsView

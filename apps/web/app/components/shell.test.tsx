@@ -641,55 +641,6 @@ describe("the shell in the demo", () => {
     });
 });
 
-// Over the plan's events, or paused, told to the
-// people who can act on it.
-describe("the usage banner", () => {
-    const over = {
-        ...ACCOUNT,
-        me: { ...ACCOUNT.me, usage: { plan: "starter" as const, state: "over" as const } },
-    };
-    const paused = {
-        ...ACCOUNT,
-        me: { ...ACCOUNT.me, usage: { plan: "starter" as const, state: "paused" as const } },
-    };
-
-    it("tells an admin the account is over its plan, and where collection pauses", () => {
-        renderRoute(<Shell context={over}>x</Shell>);
-        const banner = screen.getByRole("status", { name: "Usage" });
-        expect(banner.textContent).toContain(
-            "Acme is over the 100,000 events its Starter plan includes this month.",
-        );
-        expect(banner.textContent).toContain("collection pauses at 120,000");
-    });
-
-    it("tells a Write member that collection has paused", () => {
-        renderRoute(<Shell context={asRole(paused, "write")}>x</Shell>);
-        expect(screen.getByRole("status", { name: "Usage" }).textContent).toContain(
-            "Acme has paused collecting events",
-        );
-    });
-
-    it("shows nothing to a Read member, or when usage is fine", () => {
-        const { unmount } = renderRoute(<Shell context={asRole(paused, "read")}>x</Shell>);
-        expect(screen.queryByRole("status", { name: "Usage" })).toBeNull();
-        unmount();
-        renderRoute(<Shell context={ACCOUNT}>x</Shell>);
-        expect(screen.queryByRole("status", { name: "Usage" })).toBeNull();
-    });
-
-    it("links Usage from the account's pages", () => {
-        renderRoute(
-            <Shell context={ACCOUNT} page="account-usage">
-                x
-            </Shell>,
-        );
-        expect(screen.getByRole("link", { name: "Usage" })).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-    });
-});
-
 // An account with no plan, or a failed payment, told to
 // admins and Write members; Billing itself is for admins.
 describe("billing in the shell", () => {
@@ -700,72 +651,6 @@ describe("billing in the shell", () => {
     }) => ({
         ...ACCOUNT,
         me: { ...ACCOUNT.me, billing },
-    });
-
-    it("links Billing for an admin only", () => {
-        const { unmount } = renderRoute(
-            <Shell context={ACCOUNT} page="account-billing">
-                x
-            </Shell>,
-        );
-        expect(screen.getByRole("link", { name: "Billing" })).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-        unmount();
-        renderRoute(<Shell context={asRole(ACCOUNT, "write")}>x</Shell>);
-        expect(screen.queryByRole("link", { name: "Billing" })).toBeNull();
-    });
-
-    it("tells admins and Write members where an account with no plan stands", () => {
-        const grace = renderRoute(
-            <Shell
-                context={withBilling({
-                    stage: "grace",
-                    until: "2027-03-03T00:00:00.000Z",
-                    pastDue: false,
-                })}
-            >
-                x
-            </Shell>,
-        );
-        expect(screen.getByRole("status", { name: "Billing" }).textContent).toContain(
-            "Acme has no plan. Choose one by March 3, 2027 to keep collecting events.",
-        );
-        grace.unmount();
-        const stopped = renderRoute(
-            <Shell
-                context={asRole(
-                    withBilling({
-                        stage: "stopped",
-                        until: "2027-04-02T00:00:00.000Z",
-                        pastDue: false,
-                    }),
-                    "write",
-                )}
-            >
-                x
-            </Shell>,
-        );
-        expect(screen.getByRole("status", { name: "Billing" }).textContent).toContain(
-            "Acme has stopped collecting events. Choose a plan to start again; the data is removed on April 2, 2027.",
-        );
-        stopped.unmount();
-        const removed = renderRoute(
-            <Shell context={withBilling({ stage: "removed", until: null, pastDue: false })}>
-                x
-            </Shell>,
-        );
-        expect(screen.getByRole("status", { name: "Billing" }).textContent).toContain(
-            "Acme's data was removed. Choose a plan to start collecting again.",
-        );
-        removed.unmount();
-        renderRoute(
-            <Shell context={withBilling({ stage: "paid", until: null, pastDue: true })}>x</Shell>,
-        );
-        expect(screen.getByRole("status", { name: "Billing" }).textContent).toContain(
-            "A payment did not go through. Update your card in Billing.",
-        );
     });
 
     it("shows nothing to a Read member, or while all is well", () => {

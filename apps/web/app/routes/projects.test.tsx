@@ -3,21 +3,7 @@ import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
 import { ACCOUNT, accountRoutes, asRole, json, mockApi } from "../lib/test-fixtures.ts";
-import type { AccountUsage } from "../lib/usage.ts";
 import { ProjectsView, loader } from "./projects.tsx";
-
-const USAGE: AccountUsage = {
-    plan: "trial",
-    trialEndsAt: null,
-    month: "2026-09",
-    events: 118_000,
-    limit: null,
-    pauseAt: 6_000_000,
-    fits: "growth",
-    state: "ok",
-    projects: [],
-    months: [],
-};
 
 function card(name: RegExp) {
     return within(within(screen.getByRole("main")).getByRole("link", { name }).closest("li")!);
@@ -176,62 +162,6 @@ describe("the weekly report offer", () => {
         expect(
             (await loader({ request: new Request("http://localhost/projects") })).reportOffer,
         ).toBe(false);
-        api.restore();
-    });
-});
-
-describe("the usage strip", () => {
-    it("says this month's events and the plan, and links to Plan and usage", () => {
-        renderRoute(<ProjectsView context={ACCOUNT} usage={USAGE} />);
-        const strip = within(screen.getByRole("region", { name: "Usage this month" }));
-        expect(strip.getByText("Free trial · 118,000 events this month")).toBeTruthy();
-        expect(strip.getByText("The free trial has no event limit.")).toBeTruthy();
-        expect(strip.getByRole("link", { name: "Plan and usage" })).toHaveAttribute(
-            "href",
-            "/account/usage",
-        );
-        expect(strip.queryByRole("meter")).toBeNull();
-    });
-
-    it("measures a paid plan's events against what it includes", () => {
-        renderRoute(
-            <ProjectsView
-                context={ACCOUNT}
-                usage={{
-                    ...USAGE,
-                    plan: "starter",
-                    limit: 100_000,
-                    pauseAt: 120_000,
-                    events: 40_000,
-                }}
-            />,
-        );
-        const strip = within(screen.getByRole("region", { name: "Usage this month" }));
-        expect(strip.getByText("Starter · 40,000 events this month")).toBeTruthy();
-        expect(strip.getByText("The Starter plan includes 100,000 a month.")).toBeTruthy();
-        expect(strip.getByRole("meter", { name: "Events this month" })).toBeTruthy();
-    });
-
-    it("is left out when the usage could not be read, and when there are no projects", () => {
-        const { unmount } = renderRoute(<ProjectsView context={ACCOUNT} usage={null} />);
-        expect(screen.queryByRole("region", { name: "Usage this month" })).toBeNull();
-        unmount();
-        renderRoute(<ProjectsView context={{ ...ACCOUNT, projects: [] }} usage={USAGE} />);
-        expect(screen.queryByRole("region", { name: "Usage this month" })).toBeNull();
-    });
-
-    it("is read by the loader, which never fails for it", async () => {
-        let api = mockApi((method, path) =>
-            path === "/api/accounts/a1/usage" ? json(USAGE) : accountRoutes(method, path),
-        );
-        expect(
-            (await loader({ request: new Request("http://localhost/projects") })).usage?.events,
-        ).toBe(118_000);
-        api.restore();
-        api = mockApi(accountRoutes);
-        expect(
-            (await loader({ request: new Request("http://localhost/projects") })).usage,
-        ).toBeNull();
         api.restore();
     });
 });

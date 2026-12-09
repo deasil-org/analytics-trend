@@ -118,22 +118,14 @@ describe("the operator's pages", () => {
             name: "Acme",
             members: [],
             projects: [],
-            plan: "trial",
             usage: 0,
-            planChanges: [],
-            billingStatus: "none",
-            trialEndsAt: null,
             plugins: { example: { column: "a1" } },
         },
     ];
     const view = (plugins: WebPlugin[]) =>
         renderRoute(
             <PluginsProvider plugins={plugins}>
-                <AccountsView
-                    context={OPERATOR}
-                    accounts={ACCOUNTS}
-                    billing={{ openedAt: null, provider: null }}
-                />
+                <AccountsView context={OPERATOR} accounts={ACCOUNTS} />
             </PluginsProvider>,
         );
 

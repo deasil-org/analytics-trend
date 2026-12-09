@@ -8,7 +8,7 @@ import { apiJson } from "../lib/api.ts";
 import type { AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
 import { privateMeta } from "../lib/seo.ts";
-import { count, monthLabel } from "../lib/usage.ts";
+import { count, monthLabel } from "../lib/counts.ts";
 import "../styles/dashboard-pages.css";
 
 export function meta({ matches = [] }: MetaArgs = {}) {

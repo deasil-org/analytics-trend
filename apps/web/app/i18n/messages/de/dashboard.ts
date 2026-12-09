@@ -9,10 +9,8 @@ export default {
     reports: "Berichte",
     account: "Konto",
     accountGeneral: "Allgemein",
-    accountUsage: "Tarif und Nutzung",
     // The same page on a self-hosted copy, which has no plan.
     accountUsageOnly: "Nutzung",
-    accountBilling: "Abrechnung",
     accountMembers: "Mitglieder",
     accountNotifications: "Benachrichtigungen",
     accountTokens: "Zugriffstokens",
@@ -55,24 +53,7 @@ export default {
         "Bestätigen Sie Ihre E-Mail-Adresse, um andere einzuladen. Wir haben einen Link an <strong>{email}</strong> geschickt.",
     sendNewLink: "Neuen Link senden",
     usage: "Nutzung",
-    usagePaused:
-        "{account} hat das Erfassen von Ereignissen bis zum {until} pausiert: Diesen Monat wurden {pauseAt} überschritten. Alles bereits Erfasste bleibt erhalten.",
-    usageOver:
-        "{account} liegt über den {limit} Ereignissen, die der Tarif {plan} diesen Monat enthält. Ereignisse werden weiter erfasst, und das Erfassen pausiert bei {pauseAt} bis zum {until}.",
     billing: "Abrechnung",
-    billingPastDue:
-        "Eine Zahlung ist fehlgeschlagen. Aktualisieren Sie Ihre Karte unter Abrechnung.",
-    billingGrace:
-        "{account} hat keinen Tarif. Wählen Sie bis zum {day} einen, um weiter Ereignisse zu erfassen.",
-    billingGraceSoon:
-        "{account} hat keinen Tarif. Wählen Sie bald einen, um weiter Ereignisse zu erfassen.",
-    billingStopped:
-        "{account} erfasst keine Ereignisse mehr. Wählen Sie einen Tarif, um neu zu beginnen; die Daten werden am {day} gelöscht.",
-    billingStoppedNoDay:
-        "{account} erfasst keine Ereignisse mehr. Wählen Sie einen Tarif, um neu zu beginnen.",
-    billingRemoved:
-        "Die Daten von {account} wurden gelöscht. Wählen Sie einen Tarif, um wieder zu erfassen.",
-    openBilling: "Abrechnung öffnen",
 
     daysInUtc: "Tage in UTC",
     kindWeb: "Website",
@@ -135,11 +116,6 @@ export default {
     usersTitle: "Nutzer",
     newPeople: "Neue {people}",
 
-    usageThisMonth: "Nutzung in diesem Monat",
-    usageStripTitle: "{plan} · {count} Ereignisse in diesem Monat",
-    freeTrialNoLimit: "Die kostenlose Testphase hat kein Ereignislimit.",
-    planIncludes: "Der Tarif {plan} enthält {count} Ereignisse im Monat.",
-    eventsThisMonth: "Ereignisse in diesem Monat",
     weeklyReport: "Wochenbericht",
     weeklyReportLead: "Erhalten Sie jede Woche eine Zusammenfassung per E-Mail.",
     turnOn: "Einschalten",
@@ -243,7 +219,6 @@ export default {
     fewerThanFiveVisits: "weniger als 5 Besuche",
     ofStart: "{share} des Starts",
     fewerThanFiveConversions: "Weniger als 5 Conversions",
-    planTrial: "Kostenlose Testphase",
     chooseProject: "Projekt auswählen",
     chartLegend: "Legende: {title}",
     tooltipRows: "{when}: {rows}",
