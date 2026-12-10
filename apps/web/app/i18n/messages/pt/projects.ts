@@ -60,6 +60,13 @@ export default {
         "Chave de escrita trocada. Atualize seu trecho de instalação para continuar enviando eventos.",
     originsNotSaved: "Não foi possível salvar os domínios permitidos.",
     originsSaved: "Domínios permitidos salvos.",
+    uninstallPageHeading: "Depois de uma desinstalação",
+    uninstallPageLabel: "Abrir esta página",
+    uninstallPageHelp:
+        "Quando alguém remove a sua extensão, o navegador abre esta página, se a pessoa permitir dados de uso: se ela os desativou, o SDK apaga o link de desinstalação. O AnalyticsTrend conta a desinstalação primeiro e depois envia a pessoa para cá, sem nenhum identificador. Deixe vazio para uma página em branco.",
+    uninstallPageSaved: "Página de desinstalação salva.",
+    uninstallPageNotSaved: "Não foi possível salvar a página de desinstalação.",
+    uninstallPageNeedsWrite: "Só membros que podem alterar o projeto podem escolher esta página.",
     originNotAllowed: "Não foi possível permitir essa origem.",
     originAllowed: "{origin} está permitida.",
     typeExactly: "Digite {name} exatamente para excluí-lo.",

@@ -90,6 +90,9 @@ export default {
 
     projectKind: "Le type doit être 'web', 'extension' ou 'app'",
     originsList: "allowedOrigins doit être une liste",
+    uninstallPageInvalid:
+        "La page doit être une adresse https, comme https://example.com/au-revoir",
+    uninstallPageKind: "Seul un projet d’extension a une page de désinstallation",
     appAnyOrigin: "Une app accepte les requêtes de partout : sa clé d’écriture est son identifiant",
     originExtensionId:
         "{entry} : un ID d’extension compte 32 lettres de a à p, comme dans l’adresse de sa page sur la boutique",

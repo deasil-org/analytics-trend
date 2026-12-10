@@ -1,6 +1,6 @@
 ---
-description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: per Anmeldung in Claude oder ChatGPT, oder mit einem persönlichen Zugriffstoken für Claude Code, Cursor und VS Code."
-source: ab2093ca56fde31c
+description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: mit einem Klick in Grok Build (ehemals Cursor) und VS Code, per Anmeldung in Claude, ChatGPT oder Gemini, oder mit einem persönlichen Zugriffstoken."
+source: ff28c206f02e6f9a
 ---
 
 # Einen KI-Assistenten verbinden
@@ -10,9 +10,10 @@ spricht, Ihre Berichte lesen und, wenn Sie es erlauben, Projekte anlegen sowie Z
 einrichten. Fragen Sie ihn „Welche Quellen haben letzten Monat am besten konvertiert?“, und er
 liest dieselben Zahlen, die das Dashboard zeigt.
 
-Er verbindet sich per **Anmeldung** in Claude oder ChatGPT oder mit einem **persönlichen
-Zugriffstoken** in Clients, die eine Konfigurationsdatei lesen. In beiden Fällen gehört er Ihnen,
-in einem Konto, und läuft spätestens nach 6 Monaten ab.
+Er verbindet sich per **Anmeldung** in Claude, ChatGPT, Gemini, Grok Build (ehemals Cursor), VS Code und anderen
+Clients, die das anbieten, oder mit einem **persönlichen Zugriffstoken** in Clients, die eine
+Konfigurationsdatei lesen. In beiden Fällen gehört er Ihnen, in einem Konto, und läuft spätestens
+nach 6 Monaten ab.
 
 ## Bevor Sie beginnen {#before-you-start}
 
@@ -20,7 +21,16 @@ in einem Konto, und läuft spätestens nach 6 Monaten ab.
 Sie frei. Admins können sie immer verwenden. Eine Verbindung per Anmeldung zählt als Zugriffstoken,
 es gilt also dieselbe Regel.
 
-## Anmelden in Claude oder ChatGPT {#sign-in}
+## Mit einem Klick hinzufügen {#one-click}
+
+- [Zu Grok Build hinzufügen](cursor://anysphere.cursor-deeplink/mcp/install?name=analyticstrend&config=eyJ1cmwiOiJodHRwczovL2FuYWx5dGljc3RyZW5kLmNvbS9tY3AifQ%3D%3D) (ehemals Cursor)
+- [Zu VS Code hinzufügen](https://insiders.vscode.dev/redirect/mcp/install?name=analyticstrend&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fanalyticstrend.com%2Fmcp%22%7D)
+
+Der Link öffnet die App, die den Server zeigt, den sie hinzufügen will: `https://analyticstrend.com/mcp`, und
+sonst nichts. Bestätigen Sie, und die App schickt Sie zu AnalyticsTrend, wo Sie sich anmelden und
+Konto, Zugriff und Dauer wählen, wie [unten](#sign-in) beschrieben. Kein Token zum Kopieren.
+
+## Anmelden in Claude, ChatGPT oder Gemini {#sign-in}
 
 Fügen Sie AnalyticsTrend als benutzerdefinierten Connector mit dieser Adresse hinzu:
 
@@ -43,11 +53,13 @@ Nach **Zulassen** ist der Assistent verbunden. Es gibt kein Token zu kopieren.
 
 ### Claude {#claude}
 
-Geprüft anhand der Dokumentation von Claude am 7. November 2026.
+Geprüft anhand der Dokumentation von Claude am 9. Dezember 2026. Jeder Plan kann einen hinzufügen,
+auch Free (ein benutzerdefinierter Connector bei Free).
 
 1. Öffnen Sie **Customize → Connectors**.
-2. Klicken Sie auf **Add custom connector**.
-3. Geben Sie `https://analyticstrend.com/mcp` als Server-URL ein und klicken Sie auf **Add**.
+2. Klicken Sie auf **+ Add** und dann auf **Add custom connector**.
+3. Geben Sie `https://analyticstrend.com/mcp` als Server-URL ein und klicken Sie auf **Continue**. Behalten
+   Sie die Anmeldung, die Claude erkennt: OAuth.
 4. Klicken Sie auf **Connect**, melden Sie sich bei AnalyticsTrend an, wählen Sie Konto, Zugriff und
    Dauer und klicken Sie auf **Zulassen**.
 
@@ -57,7 +69,10 @@ einer Unterhaltung schalten die Schaltfläche **+** und **Connectors** ihn ein o
 
 ### ChatGPT {#chatgpt}
 
-Geprüft anhand der Dokumentation von OpenAI am 7. November 2026.
+Geprüft anhand der Dokumentation von OpenAI am 9. Dezember 2026. OpenAI bietet eigene MCP-Server
+in ChatGPT im Web an, nicht in den mobilen Apps, und die Hilfe nennt Business-, Enterprise- und
+Edu-Arbeitsbereiche; in einem Business-Arbeitsbereich können nur Admins und Inhaber einen
+hinzufügen.
 
 1. Öffnen Sie **Plugins** (chatgpt.com/plugins) und klicken Sie auf die Plus-Schaltfläche.
 2. Wählen Sie **Add custom MCP server**.
@@ -71,6 +86,23 @@ Die Menüs von OpenAI und die Tarife mit benutzerdefinierten Servern ändern sic
 Name nicht mit dem überein, was Sie sehen, suchen Sie denselben Schritt in der
 [Anleitung zu benutzerdefinierten MCP-Servern](https://developers.openai.com/api/docs/guides/custom-mcp-server).
 
+### Gemini {#gemini}
+
+Geprüft anhand der Hilfe von Google am 9. Dezember 2026. Google lässt Sie eine eigene App in der
+Gemini-Web-App hinzufügen, wenn Sie mindestens 18 Jahre alt und in den USA sind, mit einem privaten
+Google-Konto angemeldet (nicht mit einem Arbeits- oder Schulkonto) und mit aktiviertem Verlauf;
+angeboten wird das nur auf Englisch. Einmal hinzugefügt, funktioniert sie auch in der mobilen
+Gemini-App.
+
+1. Öffnen Sie auf [gemini.google.com](https://gemini.google.com) **Settings → Connected Apps**
+   (oder **Personal Intelligence → Connected Apps**).
+2. Klicken Sie unter **Custom apps** auf **Add a custom app**.
+3. Geben Sie `https://analyticstrend.com/mcp` ein und klicken Sie auf **Next**.
+4. Melden Sie sich bei AnalyticsTrend an, wählen Sie Konto, Zugriff und Dauer und klicken Sie auf
+   **Zulassen**.
+
+Gemini fragt bei jeder schreibenden Aktion nach Ihrer Bestätigung, etwa beim Anlegen eines Ziels.
+
 ### Ihre Verbindung {#your-connection}
 
 Sie erscheint unter **Konto → Zugriffstokens** als **Verbundene App**, zusammen mit den übrigen
@@ -80,7 +112,8 @@ dort jederzeit, oder bitten Sie einen Admin darum: Sie funktioniert sofort nicht
 
 ## Mit einem Token, für andere Clients {#with-a-token}
 
-Claude Code, Cursor, VS Code und jeder Client, der eine Konfigurationsdatei liest, können ein **persönliches Zugriffstoken**.
+Ein Client, der sich nicht anmelden kann, oder einer, dem Sie lieber einen Schlüssel geben, kann ein
+**persönliches Zugriffstoken** verwenden.
 
 1. **Ein Token erstellen.** Wählen Sie unter **Konto → Zugriffstokens** **Neues Token**, geben Sie ihm einen Namen, etwa
    „Laptop“, und wählen Sie:
@@ -102,7 +135,14 @@ Jeder Client braucht dieselben drei Dinge:
 
 ### Claude Code {#claude-code}
 
-Ein Befehl, mit Ihrem Token anstelle von `at_pat_…`:
+Ein Befehl, dann anmelden: Führen Sie `/mcp` in Claude Code aus, wählen Sie `analyticstrend` und
+**Authenticate**.
+
+```sh
+claude mcp add --transport http analyticstrend https://analyticstrend.com/mcp
+```
+
+Oder mit Ihrem Token anstelle von `at_pat_…`:
 
 ```sh
 claude mcp add --transport http analyticstrend https://analyticstrend.com/mcp --header "Authorization: Bearer at_pat_…"
@@ -115,9 +155,24 @@ Fügen Sie `--scope user` hinzu, um es in jedem Projekt zu haben statt nur im ak
 Folgen Sie den Connector-Schritten unter [Claude](#claude): Claude Desktop teilt sie mit claude.ai,
 die Anmeldung genügt also, ohne ein Token einzufügen.
 
-### Cursor {#cursor}
+### Grok Build (ehemals Cursor) {#cursor}
 
-In `.cursor/mcp.json` in Ihrem Projekt oder `~/.cursor/mcp.json` für jedes Projekt:
+Geprüft anhand der Dokumentation von Grok Build am 9. Dezember 2026. Nutzen Sie
+[Zu Grok Build hinzufügen](#one-click) oder tragen Sie es selbst in `.cursor/mcp.json` in Ihrem
+Projekt oder `~/.cursor/mcp.json` für jedes Projekt ein (Grok Build hat den Ordner von Cursor
+behalten), und melden Sie sich an, wenn es danach fragt:
+
+```json
+{
+  "mcpServers": {
+    "analyticstrend": {
+      "url": "https://analyticstrend.com/mcp"
+    }
+  }
+}
+```
+
+Oder mit einem Token:
 
 ```json
 {
@@ -135,28 +190,55 @@ geschrieben wird, die Sie committen könnten.
 
 ### VS Code {#vs-code}
 
-In `.vscode/mcp.json`. VS Code fragt beim ersten Mal nach dem Token und hält es aus der Datei
-heraus:
+Geprüft anhand der Dokumentation von VS Code am 9. Dezember 2026. Nutzen Sie
+[Zu VS Code hinzufügen](#one-click) oder tragen Sie es selbst in `.mcp.json` in Ihrem Projekt oder
+`~/.copilot/mcp-config.json` für jedes Projekt ein:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "analyticstrend": {
       "type": "http",
-      "url": "https://analyticstrend.com/mcp",
-      "headers": { "Authorization": "Bearer ${input:analyticstrend-token}" }
+      "url": "https://analyticstrend.com/mcp"
     }
-  },
-  "inputs": [
-    { "type": "promptString", "id": "analyticstrend-token", "description": "AnalyticsTrend access token", "password": true }
-  ]
+  }
 }
 ```
+
+Wählen Sie beim ersten Mal **Authenticate** in den Aktionen des Servers und melden Sie sich an.
+VS Code löst sich von `.vscode/mcp.json` und dessen `servers`-Format, das es ab Februar 2027 nicht
+mehr lesen will; nutzen Sie für eine neue Einrichtung die Dateien oben.
+
+### GitHub Copilot {#copilot}
+
+Geprüft anhand der Dokumentation von GitHub am 9. Dezember 2026.
+
+- **In VS Code** nutzt Copilot den [oben](#vs-code) hinzugefügten Server.
+- **Copilot CLI** fügt es mit einem Befehl hinzu, mit Ihrem Token anstelle von `at_pat_…`:
+
+  ```sh
+  copilot mcp add --transport http --header "Authorization: Bearer at_pat_…" analyticstrend https://analyticstrend.com/mcp
+  ```
+
+- **Visual Studio, JetBrains-IDEs, Xcode und Eclipse** übernehmen Adresse und Header aus
+  [der Tabelle oben](#with-a-token) in ihre eigene `mcp.json`. Visual Studio kann sich stattdessen
+  anmelden: Lassen Sie den Header weg und klicken Sie in der Datei über dem Server auf **Auth**.
+- **Copilot Chat auf github.com** bietet nur die eigenen Werkzeuge von GitHub und kann sich daher
+  nicht verbinden.
 
 ### Andere Clients {#other-clients}
 
 Jeder Client, der sich über Streamable HTTP mit einem entfernten MCP-Server verbindet und einen
 Header senden kann, funktioniert mit den drei Werten oben.
+
+### Aus einem MCP-Verzeichnis {#mcp-directory}
+
+AnalyticsTrend ist in der [offiziellen MCP-Registry](https://registry.modelcontextprotocol.io/v0/servers?search=com.analyticstrend) als
+`com.analyticstrend/analytics-trend` eingetragen. Ein Client oder Verzeichnis, das die Registry
+liest, kann es in seiner Liste zeigen, sodass Sie es dort hinzufügen, statt die Adresse einzutippen.
+Es ist derselbe Server, und Sie verbinden sich wie oben per Anmeldung oder mit einem Token. Eine
+selbst gehostete Instanz ist nicht eingetragen: Fügen Sie sie über [ihre eigene Adresse](#own-copy)
+hinzu.
 
 ## Was Sie fragen können {#what-to-ask}
 

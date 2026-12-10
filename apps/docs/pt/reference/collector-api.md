@@ -1,6 +1,6 @@
 ---
 description: A API HTTP do coletor, para enviar eventos de uma plataforma sem SDK.
-source: 8528381def1200a8
+source: f6993e32bb4f58b1
 ---
 
 # API HTTP do coletor
@@ -122,8 +122,10 @@ Um `202` não prova que todo evento foi guardado. Um evento ruim não faz o lote
 ## `GET /v1/uninstall` {#get-v1-uninstall}
 
 Usado pelo SDK de extensões como a página que um navegador abre quando uma extensão é removida, com
-`k` definido como a chave de escrita e `u` como o identificador anônimo. Ele sempre responde `204`,
-seja o que for que receba, então não pode ser usado para testar quais chaves existem.
+`k` definido como a chave de escrita e `u` como o identificador anônimo. Ele responde `204`, seja o que for
+que receba, a menos que o projeto tenha uma página de desinstalação: então, depois de contar a
+desinstalação, responde `302` para essa página, exatamente como foi salva, sem levar nada da
+consulta e sem referenciador. Veja [Abrir uma página depois de uma desinstalação](/pt/guide/projects#after-an-uninstall).
 
 ## O que o coletor deduz de cada requisição {#what-the-collector-works-out-from-each-request}
 

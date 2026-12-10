@@ -39,17 +39,17 @@
         "bcryptjs": "^3.0.3",
         "csv-parse": "^7.0.3",
         "dotenv": "^17.4.2",
-        "fastify": "^5.8.5",
+        "fastify": "^5.12.6",
         "fflate": "^0.8.3",
         "isbot": "^5.1.17",
         "maxmind": "^5.0.7",
-        "nodemailer": "^10.0.10",
+        "nodemailer": "^10.1.4",
         "otpauth": "^9.5.2",
         "pg": "^8.23.0",
         "qrcode": "^1.5.4",
         "react": "^19.2.8",
         "react-dom": "^19.2.8",
-        "zod": "^4.6.5"
+        "zod": "^4.6.6"
     },
     "devDependencies": {
         "@react-email/ui": "6.11.18",

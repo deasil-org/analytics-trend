@@ -89,6 +89,8 @@ export default {
 
     projectKind: "El tipo debe ser 'web', 'extension' o 'app'",
     originsList: "allowedOrigins debe ser una lista",
+    uninstallPageInvalid: "La página debe ser una dirección https, como https://example.com/adios",
+    uninstallPageKind: "Solo un proyecto de extensión tiene página de desinstalación",
     appAnyOrigin:
         "Una app acepta solicitudes desde cualquier lugar: su clave de escritura es su credencial",
     originExtensionId:

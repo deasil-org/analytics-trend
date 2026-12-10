@@ -423,3 +423,81 @@ describe("importing history", () => {
         expect(result).toEqual({ notice: "The import was deleted, and its days with it." });
     });
 });
+
+describe("the uninstall page panel on Settings", () => {
+    const PAGE = "https://deasil.space/extensions/audio-mixer#feedback";
+
+    it("lets a writer set the page an extension's browser opens after an uninstall", () => {
+        renderSettings({ uninstallPage: { uninstallPage: PAGE } });
+        const panel = screen.getByRole("region", { name: "After an uninstall" });
+        const field = within(panel).getByRole("textbox", { name: "Open this page" });
+        expect((field as HTMLInputElement).value).toBe(PAGE);
+        expect(within(panel).getByRole("button", { name: "Save" })).toBeTruthy();
+    });
+
+    it("shows a reader the page, but no way to change it", () => {
+        renderSettings({
+            context: asRole(projectContext(EXTENSION), "read"),
+            uninstallPage: { uninstallPage: PAGE },
+        });
+        const panel = screen.getByRole("region", { name: "After an uninstall" });
+        expect(within(panel).queryByRole("textbox")).toBeNull();
+        expect(within(panel).getByText(PAGE)).toBeTruthy();
+        expect(
+            within(panel).getByText("Only members who can change the project can set this page."),
+        ).toBeTruthy();
+    });
+
+    it("is not offered for a website", () => {
+        renderSettings({
+            context: projectContext(SITE),
+            uninstallPage: { uninstallPage: null },
+        });
+        expect(screen.queryByRole("region", { name: "After an uninstall" })).toBeNull();
+    });
+});
+
+describe("the uninstall page intent", () => {
+    const params = { projectId: "p-ext" };
+
+    it("saves the page, and clears it when the field is empty", async () => {
+        const sent: unknown[] = [];
+        const api = mockApi((method, path, init) => {
+            if (method === "PUT" && path === "/api/projects/p-ext/uninstall-page") {
+                sent.push(JSON.parse(String(init?.body)));
+                return new Response("{}", { status: 200 });
+            }
+            return accountRoutes(method, path);
+        });
+        const saved = await action({
+            request: formRequest({
+                intent: "save-uninstall-page",
+                uninstallPage: " https://a.test/bye ",
+            }),
+            params,
+        });
+        await action({
+            request: formRequest({ intent: "save-uninstall-page", uninstallPage: "  " }),
+            params,
+        });
+        api.restore();
+        expect(sent).toEqual([{ uninstallPage: "https://a.test/bye" }, { uninstallPage: null }]);
+        expect(saved).toEqual({ notice: "Uninstall page saved." });
+    });
+
+    it("gives the API's reason when it refuses", async () => {
+        const api = mockApi((method, path) =>
+            method === "PUT" && path === "/api/projects/p-ext/uninstall-page"
+                ? new Response(JSON.stringify({ error: "The page must be an https address" }), {
+                      status: 400,
+                  })
+                : accountRoutes(method, path),
+        );
+        const result = await action({
+            request: formRequest({ intent: "save-uninstall-page", uninstallPage: "http://a" }),
+            params,
+        });
+        api.restore();
+        expect(result).toEqual({ notice: "The page must be an https address" });
+    });
+});

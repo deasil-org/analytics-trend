@@ -1,6 +1,6 @@
 ---
 description: Die HTTP-API des Collectors, um Ereignisse von einer Plattform ohne SDK zu senden.
-source: 8528381def1200a8
+source: f6993e32bb4f58b1
 ---
 
 # HTTP-API des Collectors
@@ -129,8 +129,10 @@ Stapel nicht scheitern:
 ## `GET /v1/uninstall` {#get-v1-uninstall}
 
 Wird vom Erweiterungs-SDK als die Seite verwendet, die ein Browser öffnet, wenn eine Erweiterung
-entfernt wird, mit `k` als Schreibschlüssel und `u` als anonymer ID. Er antwortet immer `204`, egal
-was er bekommt, sodass er sich nicht nutzen lässt, um zu testen, welche Schlüssel existieren.
+entfernt wird, mit `k` als Schreibschlüssel und `u` als anonymer ID. Er antwortet `204`, egal was er
+bekommt, außer das Projekt hat eine Seite nach der Deinstallation: Dann antwortet er, sobald die
+Deinstallation gezählt ist, mit `302` auf diese Seite, genau wie gespeichert, ohne etwas aus der
+Anfrage mitzunehmen und ohne Referrer. Siehe [Nach einer Deinstallation eine Seite öffnen](/de/guide/projects#after-an-uninstall).
 
 ## Was der Collector aus jeder Anfrage ermittelt {#what-the-collector-works-out-from-each-request}
 

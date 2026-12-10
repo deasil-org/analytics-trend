@@ -1,6 +1,6 @@
 ---
-description: Comment connecter un assistant IA à AnalyticsTrend par MCP, en vous connectant depuis Claude ou ChatGPT, ou avec un jeton d’accès personnel pour Claude Code, Cursor et VS Code.
-source: ab2093ca56fde31c
+description: Comment connecter un assistant IA à AnalyticsTrend par MCP, en un clic pour Grok Build (anciennement Cursor) et VS Code, en vous connectant depuis Claude, ChatGPT ou Gemini, ou avec un jeton d’accès personnel.
+source: ff28c206f02e6f9a
 ---
 
 # Connecter un assistant IA
@@ -10,9 +10,10 @@ lire vos rapports et, si vous le lui permettez, créer des projets et configurer
 des entonnoirs. Demandez-lui « quelles sources ont le mieux converti le mois dernier ? » et il lit
 les mêmes chiffres que ceux du tableau de bord.
 
-Il se connecte en **vous identifiant**, dans Claude ou ChatGPT, ou avec un **jeton d’accès
-personnel** dans les clients qui lisent un fichier de configuration. Dans les deux cas, il est à
-vous, dans un compte, et dure 6 mois au plus.
+Il se connecte en **vous identifiant**, dans Claude, ChatGPT, Gemini, Grok Build (anciennement Cursor), VS Code et les
+autres clients qui le proposent, ou avec un **jeton d’accès personnel** dans les clients qui lisent
+un fichier de configuration. Dans les deux cas, il est à vous, dans un compte, et dure 6 mois au
+plus.
 
 ## Avant de commencer {#before-you-start}
 
@@ -20,7 +21,16 @@ vous, dans un compte, et dure 6 mois au plus.
 vous. Les Admins peuvent toujours les utiliser. Une connexion faite en vous connectant compte
 comme un jeton d’accès : la même règle s’applique.
 
-## Se connecter depuis Claude ou ChatGPT {#sign-in}
+## Ajouter en un clic {#one-click}
+
+- [Ajouter à Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=analyticstrend&config=eyJ1cmwiOiJodHRwczovL2FuYWx5dGljc3RyZW5kLmNvbS9tY3AifQ%3D%3D) (anciennement Cursor)
+- [Ajouter à VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=analyticstrend&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fanalyticstrend.com%2Fmcp%22%7D)
+
+Le lien ouvre l’application, qui montre le serveur qu’elle va ajouter : `https://analyticstrend.com/mcp`, et rien
+d’autre. Confirmez, et l’application vous envoie sur AnalyticsTrend pour vous connecter et choisir
+le compte, l’accès et la durée, comme [ci-dessous](#sign-in). Aucun jeton à copier.
+
+## Se connecter depuis Claude, ChatGPT ou Gemini {#sign-in}
 
 Ajoutez AnalyticsTrend comme connecteur personnalisé, avec cette adresse :
 
@@ -43,11 +53,13 @@ Aucun jeton à copier.
 
 ### Claude {#claude}
 
-Vérifié dans la documentation de Claude le 7 novembre 2026.
+Vérifié dans la documentation de Claude le 9 décembre 2026. Toutes les offres peuvent en ajouter
+un, Free compris (un connecteur personnalisé avec Free).
 
 1. Ouvrez **Customize → Connectors**.
-2. Cliquez sur **Add custom connector**.
-3. Saisissez `https://analyticstrend.com/mcp` comme URL du serveur et cliquez sur **Add**.
+2. Cliquez sur **+ Add**, puis sur **Add custom connector**.
+3. Saisissez `https://analyticstrend.com/mcp` comme URL du serveur et cliquez sur **Continue**. Gardez la
+   connexion que Claude détecte, OAuth.
 4. Cliquez sur **Connect**, connectez-vous à AnalyticsTrend, choisissez le compte, l’accès et la
    durée, puis cliquez sur **Autoriser**.
 
@@ -57,7 +69,10 @@ conversation, le bouton **+** puis **Connectors** l’active ou le désactive.
 
 ### ChatGPT {#chatgpt}
 
-Vérifié dans la documentation d’OpenAI le 7 novembre 2026.
+Vérifié dans la documentation d’OpenAI le 9 décembre 2026. OpenAI propose les serveurs MCP
+personnalisés dans ChatGPT sur le web, pas dans ses applications mobiles, et son aide cite les
+espaces de travail Business, Enterprise et Edu ; dans un espace Business, seuls les admins et les
+propriétaires peuvent en ajouter un.
 
 1. Ouvrez **Plugins** (chatgpt.com/plugins) et cliquez sur le bouton plus.
 2. Choisissez **Add custom MCP server**.
@@ -71,6 +86,23 @@ Les menus d’OpenAI et les offres qui proposent des serveurs personnalisés cha
 nom ne correspond pas à ce que vous voyez, cherchez la même étape dans son
 [guide des serveurs MCP personnalisés](https://developers.openai.com/api/docs/guides/custom-mcp-server).
 
+### Gemini {#gemini}
+
+Vérifié dans l’aide de Google le 9 décembre 2026. Google permet d’ajouter une application
+personnalisée dans l’application web Gemini si vous avez 18 ans ou plus et êtes aux États-Unis,
+connecté avec un compte Google personnel (pas professionnel ni scolaire), avec l’historique
+activé ; elle n’est proposée qu’en anglais. Une fois ajoutée, elle fonctionne aussi dans
+l’application mobile Gemini.
+
+1. Sur [gemini.google.com](https://gemini.google.com), ouvrez **Settings → Connected Apps** (ou
+   **Personal Intelligence → Connected Apps**).
+2. Sous **Custom apps**, cliquez sur **Add a custom app**.
+3. Saisissez `https://analyticstrend.com/mcp` et cliquez sur **Next**.
+4. Connectez-vous à AnalyticsTrend, choisissez le compte, l’accès et la durée, puis cliquez sur
+   **Autoriser**.
+
+Gemini vous demande de confirmer chaque action qui écrit, comme la création d’un objectif.
+
 ### Votre connexion {#your-connection}
 
 Elle apparaît dans **Compte → Jetons d’accès** comme **Application connectée**, avec les autres
@@ -80,7 +112,8 @@ endroit à tout moment, ou demandez à un Admin de le faire : elle cesse de fonc
 
 ## Avec un jeton, pour les autres clients {#with-a-token}
 
-Claude Code, Cursor, VS Code et tout client qui lit un fichier de configuration peuvent utiliser un **jeton d’accès personnel**.
+Un client qui ne peut pas se connecter, ou auquel vous préférez donner une clé, peut utiliser un
+**jeton d’accès personnel**.
 
 1. **Créez un jeton.** Dans **Compte → Jetons d’accès**, choisissez **Nouveau jeton**, donnez-lui un nom, comme « Portable », et
    choisissez :
@@ -103,7 +136,14 @@ Chaque client a besoin des trois mêmes choses :
 
 ### Claude Code {#claude-code}
 
-Une seule commande, avec votre jeton à la place de `at_pat_…` :
+Une seule commande, puis connectez-vous : lancez `/mcp` dans Claude Code, choisissez
+`analyticstrend` puis **Authenticate**.
+
+```sh
+claude mcp add --transport http analyticstrend https://analyticstrend.com/mcp
+```
+
+Ou, avec votre jeton à la place de `at_pat_…` :
 
 ```sh
 claude mcp add --transport http analyticstrend https://analyticstrend.com/mcp --header "Authorization: Bearer at_pat_…"
@@ -116,9 +156,24 @@ Ajoutez `--scope user` pour l’avoir dans chaque projet plutôt que dans le seu
 Suivez les étapes du connecteur sous [Claude](#claude) : Claude Desktop les partage avec
 claude.ai, il suffit donc de vous connecter, sans jeton à coller.
 
-### Cursor {#cursor}
+### Grok Build (anciennement Cursor) {#cursor}
 
-Dans `.cursor/mcp.json` dans votre projet, ou `~/.cursor/mcp.json` pour tous les projets :
+Vérifié dans la documentation de Grok Build le 9 décembre 2026. Utilisez
+[Ajouter à Grok Build](#one-click), ou ajoutez-le vous-même dans `.cursor/mcp.json` dans votre
+projet, ou `~/.cursor/mcp.json` pour tous les projets (Grok Build a gardé le dossier de Cursor), et
+connectez-vous quand il le demande :
+
+```json
+{
+  "mcpServers": {
+    "analyticstrend": {
+      "url": "https://analyticstrend.com/mcp"
+    }
+  }
+}
+```
+
+Ou, avec un jeton :
 
 ```json
 {
@@ -136,27 +191,55 @@ jamais écrit dans un fichier que vous pourriez committer.
 
 ### VS Code {#vs-code}
 
-Dans `.vscode/mcp.json`. VS Code demande le jeton la première fois et le garde hors du fichier :
+Vérifié dans la documentation de VS Code le 9 décembre 2026. Utilisez
+[Ajouter à VS Code](#one-click), ou ajoutez-le vous-même dans `.mcp.json` dans votre projet, ou
+`~/.copilot/mcp-config.json` pour tous les projets :
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "analyticstrend": {
       "type": "http",
-      "url": "https://analyticstrend.com/mcp",
-      "headers": { "Authorization": "Bearer ${input:analyticstrend-token}" }
+      "url": "https://analyticstrend.com/mcp"
     }
-  },
-  "inputs": [
-    { "type": "promptString", "id": "analyticstrend-token", "description": "AnalyticsTrend access token", "password": true }
-  ]
+  }
 }
 ```
+
+La première fois, choisissez **Authenticate** dans les actions du serveur et connectez-vous.
+VS Code abandonne `.vscode/mcp.json` et son format `servers`, qu’il prévoit de ne plus lire en
+février 2027 : pour une nouvelle configuration, utilisez les fichiers ci-dessus.
+
+### GitHub Copilot {#copilot}
+
+Vérifié dans la documentation de GitHub le 9 décembre 2026.
+
+- **Dans VS Code,** Copilot utilise le serveur ajouté [ci-dessus](#vs-code).
+- **Copilot CLI** l’ajoute en une commande, avec votre jeton à la place de `at_pat_…` :
+
+  ```sh
+  copilot mcp add --transport http --header "Authorization: Bearer at_pat_…" analyticstrend https://analyticstrend.com/mcp
+  ```
+
+- **Visual Studio, les IDE JetBrains, Xcode et Eclipse** prennent l’adresse et l’en-tête du
+  [tableau ci-dessus](#with-a-token) dans leur propre `mcp.json`. Visual Studio peut plutôt vous
+  connecter : laissez l’en-tête de côté et cliquez sur **Auth** au-dessus du serveur dans le
+  fichier.
+- **Copilot Chat sur github.com** ne propose que les outils de GitHub : il ne peut pas se
+  connecter.
 
 ### Autres clients {#other-clients}
 
 Tout client qui se connecte à un serveur MCP distant en Streamable HTTP et peut envoyer un en-tête
 fonctionne avec les trois valeurs ci-dessus.
+
+### Depuis un annuaire MCP {#mcp-directory}
+
+AnalyticsTrend figure dans le [registre MCP officiel](https://registry.modelcontextprotocol.io/v0/servers?search=com.analyticstrend) sous le nom
+`com.analyticstrend/analytics-trend`. Un client ou un annuaire qui lit ce registre peut l’afficher
+dans sa liste : vous l’ajoutez alors depuis celle-ci, sans taper l’adresse. C’est le même serveur,
+et vous vous connectez en vous identifiant ou avec un jeton, comme ci-dessus. Une copie
+auto-hébergée n’y figure pas : ajoutez-la par [sa propre adresse](#own-copy).
 
 ## Quoi demander {#what-to-ask}
 
