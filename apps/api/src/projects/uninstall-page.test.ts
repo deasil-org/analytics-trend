@@ -17,6 +17,25 @@ describe("parseUninstallPage", () => {
         });
     });
 
+    // The browser follows Location as written, so what is saved is what the
+    // check read: an address missing a slash, a non-Latin host or path would
+    // otherwise pass and then break the redirect.
+    it("saves the address as the browser will read it", () => {
+        const cases: [string, string][] = [
+            ["https:/deasil.space/x", "https://deasil.space/x"],
+            ["https:deasil.space/x", "https://deasil.space/x"],
+            ["https://пример.рф/", "https://xn--e1afmkfd.xn--p1ai/"],
+            ["https://a.test/désinstallation", "https://a.test/d%C3%A9sinstallation"],
+            ["https://a.test/x\r\ny", "https://a.test/xy"],
+        ];
+        for (const [input, saved] of cases) {
+            expect(parseUninstallPage("extension", input)).toEqual({
+                ok: true,
+                uninstallPage: saved,
+            });
+        }
+    });
+
     it("clears the page for an empty value", () => {
         for (const input of ["", "   ", null, undefined]) {
             expect(parseUninstallPage("extension", input)).toEqual({
