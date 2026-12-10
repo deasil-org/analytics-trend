@@ -1,6 +1,6 @@
 ---
 description: Comment connecter un assistant IA à AnalyticsTrend par MCP, en un clic pour Grok Build (anciennement Cursor) et VS Code, en vous connectant depuis Claude, ChatGPT ou Gemini, ou avec un jeton d’accès personnel.
-source: d90eed9226d1e17d
+source: ff28c206f02e6f9a
 ---
 
 # Connecter un assistant IA
@@ -10,7 +10,7 @@ lire vos rapports et, si vous le lui permettez, créer des projets et configurer
 des entonnoirs. Demandez-lui « quelles sources ont le mieux converti le mois dernier ? » et il lit
 les mêmes chiffres que ceux du tableau de bord.
 
-Il se connecte en **vous identifiant**, dans Claude, ChatGPT, Gemini, Grok Build, VS Code et les
+Il se connecte en **vous identifiant**, dans Claude, ChatGPT, Gemini, Grok Build (anciennement Cursor), VS Code et les
 autres clients qui le proposent, ou avec un **jeton d’accès personnel** dans les clients qui lisent
 un fichier de configuration. Dans les deux cas, il est à vous, dans un compte, et dure 6 mois au
 plus.

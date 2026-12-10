@@ -8,7 +8,7 @@ AnalyticsTrend has an MCP server, so an AI assistant that speaks the Model Conte
 can read your reports and, if you let it, create projects and set up goals and funnels. Ask it "which sources
 converted best last month?" and it reads the same numbers the dashboard shows.
 
-It connects by **signing in**, in Claude, ChatGPT, Gemini, Grok Build, VS Code and other clients that
+It connects by **signing in**, in Claude, ChatGPT, Gemini, Grok Build (formerly Cursor), VS Code and other clients that
 offer it, or with a **personal access token** in clients that read a config file. Either way it is
 yours, in one account, and lasts 6 months at most.
 

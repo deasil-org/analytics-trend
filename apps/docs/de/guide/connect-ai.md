@@ -1,6 +1,6 @@
 ---
 description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: mit einem Klick in Grok Build (ehemals Cursor) und VS Code, per Anmeldung in Claude, ChatGPT oder Gemini, oder mit einem persönlichen Zugriffstoken."
-source: d90eed9226d1e17d
+source: ff28c206f02e6f9a
 ---
 
 # Einen KI-Assistenten verbinden
@@ -10,7 +10,7 @@ spricht, Ihre Berichte lesen und, wenn Sie es erlauben, Projekte anlegen sowie Z
 einrichten. Fragen Sie ihn „Welche Quellen haben letzten Monat am besten konvertiert?“, und er
 liest dieselben Zahlen, die das Dashboard zeigt.
 
-Er verbindet sich per **Anmeldung** in Claude, ChatGPT, Gemini, Grok Build, VS Code und anderen
+Er verbindet sich per **Anmeldung** in Claude, ChatGPT, Gemini, Grok Build (ehemals Cursor), VS Code und anderen
 Clients, die das anbieten, oder mit einem **persönlichen Zugriffstoken** in Clients, die eine
 Konfigurationsdatei lesen. In beiden Fällen gehört er Ihnen, in einem Konto, und läuft spätestens
 nach 6 Monaten ab.
