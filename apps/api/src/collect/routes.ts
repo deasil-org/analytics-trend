@@ -266,8 +266,7 @@ export async function collectRoutes(
                 : reply.code(204).send();
 
         // A plug-in's refusal stores nothing, an uninstall included.
-        if (await request.server.plugins.collection(project.accountId, new Date()))
-            return leave();
+        if (await request.server.plugins.collection(project.accountId, new Date())) return leave();
         // A plain GET anyone can repeat: it takes from the same rates as a
         // batch, and past them is dropped, unanswered as ever.
         if (takeForSender(request, project.id, 1) > 0 || limits.limiter.take(project.id, 1) > 0)
