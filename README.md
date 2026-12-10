@@ -30,7 +30,7 @@ You need a server with Docker and the Compose plugin, a domain pointing at it, a
 and 443 open.
 
 ```bash
-git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git
+git clone --branch v1.1.0 https://github.com/deasil-org/analytics-trend.git
 cd analytics-trend
 cp .env.example .env    # fill in the settings marked Required
 docker compose -f docker-compose.selfhost.yml up -d --build

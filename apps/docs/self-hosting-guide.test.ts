@@ -34,7 +34,7 @@ describe.each(LOCALES)("the self-hosting guide in %s", (locale) => {
 
     it("starts from a release tag with the self-hosted compose file", () => {
         expect(guide).toContain(
-            "git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git",
+            "git clone --branch v1.1.0 https://github.com/deasil-org/analytics-trend.git",
         );
         expect(guide).toContain("docker compose -f docker-compose.selfhost.yml up -d");
     });

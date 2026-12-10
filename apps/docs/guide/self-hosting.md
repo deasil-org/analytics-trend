@@ -28,7 +28,7 @@ logo, backups and upgrades.
 Clone a release and make your settings file from the example:
 
 ```bash
-git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git
+git clone --branch v1.1.0 https://github.com/deasil-org/analytics-trend.git
 cd analytics-trend
 cp .env.example .env
 ```
