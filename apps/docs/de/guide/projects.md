@@ -1,6 +1,6 @@
 ---
 description: Ein Projekt anlegen, wofür sein Schreibschlüssel da ist, ihn erneuern und ein Projekt löschen.
-source: f10fadda93fbd46d
+source: 7e13a3988c418966
 ---
 
 # Projekte und Schreibschlüssel
@@ -122,8 +122,12 @@ Ihre Seite erfährt nichts über die Person: keinen Schreibschlüssel, keine ano
 Referrer. Hängen Sie eigene `utm_`-Parameter an die Adresse, wenn Sie diese Besuche in den
 Berichten Ihrer Website sehen möchten.
 
-Bleibt das Feld leer, öffnet der Browser wie bisher eine leere Seite. Deinstallationen werden in
-beiden Fällen gezählt.
+Bleibt das Feld leer, öffnet der Browser wie bisher eine leere Seite. Eine Seite festzulegen ändert
+nichts daran, wie Deinstallationen gezählt werden.
+
+**Nur für Personen, die Nutzungsdaten erlauben.** Hat jemand die Statistik abgeschaltet oder
+sendet der Browser Global Privacy Control, löscht das SDK den Deinstallationslink: Nichts wird
+gezählt, und keine Seite öffnet sich.
 
 ## Den Schlüssel erneuern {#rotating-the-key}
 

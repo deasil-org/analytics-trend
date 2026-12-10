@@ -1,6 +1,6 @@
 ---
 description: Créer un projet, à quoi sert sa clé d’écriture, la renouveler, et supprimer un projet.
-source: f10fadda93fbd46d
+source: 7e13a3988c418966
 ---
 
 # Projets et clés d’écriture
@@ -123,8 +123,12 @@ page ne reçoit rien sur la personne : ni clé d’écriture, ni identifiant ano
 Ajoutez vos propres paramètres `utm_` à l’adresse pour voir ces visites dans les rapports de
 votre site.
 
-Laissé vide, le navigateur ouvre une page blanche, comme avant. Les désinstallations sont comptées
-dans les deux cas.
+Laissé vide, le navigateur ouvre une page blanche, comme avant. Choisir une page ne change pas la
+façon dont les désinstallations sont comptées.
+
+**Seulement pour qui autorise les données d’utilisation.** Quand quelqu’un a désactivé les
+statistiques, ou que son navigateur envoie Global Privacy Control, le SDK efface le lien de
+désinstallation : rien n’est compté, et aucune page ne s’ouvre.
 
 ## Renouveler la clé {#rotating-the-key}
 

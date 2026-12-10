@@ -64,7 +64,7 @@ export default {
     uninstallPageHeading: "Nach einer Deinstallation",
     uninstallPageLabel: "Diese Seite öffnen",
     uninstallPageHelp:
-        "Wenn jemand Ihre Erweiterung entfernt, öffnet der Browser diese Seite. AnalyticsTrend zählt zuerst die Deinstallation und schickt die Person dann ohne jede Kennung hierher. Leer lassen für eine leere Seite.",
+        "Wenn jemand Ihre Erweiterung entfernt, öffnet der Browser diese Seite, sofern die Person Nutzungsdaten erlaubt: Hat sie sie abgeschaltet, löscht das SDK den Deinstallationslink. AnalyticsTrend zählt zuerst die Deinstallation und schickt die Person dann ohne jede Kennung hierher. Leer lassen für eine leere Seite.",
     uninstallPageSaved: "Seite nach der Deinstallation gespeichert.",
     uninstallPageNotSaved: "Die Seite nach der Deinstallation konnte nicht gespeichert werden.",
     uninstallPageNeedsWrite:

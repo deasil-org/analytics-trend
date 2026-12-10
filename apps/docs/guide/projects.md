@@ -111,7 +111,12 @@ AnalyticsTrend counts the uninstall, then sends the browser on to your page. You
 nothing about the person: no write key, no anonymous id, no referrer. Add your own `utm_`
 parameters to the address if you want to see these visits in your site's reports.
 
-Left empty, the browser opens a blank page, as before. Uninstalls are counted either way.
+Left empty, the browser opens a blank page, as before. Setting a page doesn't change how
+uninstalls are counted.
+
+**Only for people who allow usage data.** When someone has turned analytics off, or their
+browser sends Global Privacy Control, the SDK clears the uninstall link: nothing is counted,
+and no page opens.
 
 ## Rotating the key
 

@@ -28,7 +28,12 @@ export function parseUninstallPage(
     }
     if (url.protocol !== "https:" || url.username !== "" || url.password !== "")
         return { ok: false, error: "uninstallPageInvalid" };
-    return { ok: true, uninstallPage: page };
+    // Saved as the parser read it, which is how the browser will follow it:
+    // the missing slash restored, a non-Latin host or path in ASCII, so the
+    // Location header is always valid and always lands where it was checked.
+    if (url.href.length > MAX_UNINSTALL_PAGE_LENGTH)
+        return { ok: false, error: "uninstallPageInvalid" };
+    return { ok: true, uninstallPage: url.href };
 }
 
 export async function readUninstallPage(projectId: string) {

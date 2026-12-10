@@ -60,7 +60,7 @@ export default {
     uninstallPageHeading: "After an uninstall",
     uninstallPageLabel: "Open this page",
     uninstallPageHelp:
-        "When someone removes your extension, their browser opens this page. AnalyticsTrend counts the uninstall first, then sends them here with no identifier. Leave it empty for a blank page.",
+        "When someone removes your extension, their browser opens this page, if they allow usage data: when they have turned it off, the SDK clears the uninstall link. AnalyticsTrend counts the uninstall first, then sends them here with no identifier. Leave it empty for a blank page.",
     uninstallPageSaved: "Uninstall page saved.",
     uninstallPageNotSaved: "The uninstall page could not be saved.",
     uninstallPageNeedsWrite: "Only members who can change the project can set this page.",
