@@ -1,5 +1,5 @@
 ---
-source: 3a25aa01b48aa649
+source: 7680907b27603aa0
 ---
 
 # Planes y uso
@@ -28,7 +28,7 @@ indiques al pagar.
 
 Sin tarjeta. La prueba es gratuita hasta que abran los planes de pago, y después cada cuenta
 nueva tiene tres meses. Una prueba no tiene límite de eventos; la recopilación solo se pausa
-pasados 6.000.000 de eventos en un mes, como en Scale. **Plan y uso**, en los ajustes de tu
+pasados 6.000.000 de eventos en un mes, como en Scale. **Facturación**, en los ajustes de tu
 cuenta, muestra el plan que encaja con tu uso, para que sepas cuánto pagarás antes de que acabe
 la prueba.
 
@@ -67,7 +67,7 @@ informes. El registro que hace el SDK web de cuánto tiempo estuvo visible una p
 evento y no cuenta, como tampoco nada que venga de un rastreador o de un navegador sin interfaz,
 que se descarta antes de guardarse. Los recuentos se actualizan cada hora.
 
-**Plan y uso** muestra el mes en curso, la parte de cada proyecto y los seis meses anteriores.
+**Uso** muestra el mes en curso, la parte de cada proyecto y los seis meses anteriores.
 Cualquier miembro de la cuenta puede verlo.
 
 ## Avisos {#warnings}

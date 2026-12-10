@@ -66,8 +66,6 @@ export default {
     confirmBeforeInviting: "Confirme seu endereço de e-mail antes de convidar alguém.",
     markedExternal: "{email} está fora de {domains} e será marcado como Externo.",
     alreadyMember: "{email} já é membro",
-    betaFull:
-        "No teste grátis, uma conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
     teamFull:
         "Esta conta reúne no máximo {limit} pessoas, contando os convites em aberto. Retire um convite ou remova um membro primeiro.",
 
@@ -86,13 +84,6 @@ export default {
     domainPending: "{domain} já está aguardando aprovação",
     publicProvider:
         "{domain} é um provedor de e-mail público e não pode pertencer a uma organização.",
-
-    choosePlan: "Escolha starter, growth, pro ou scale",
-    chooseInterval: "Escolha month ou year",
-    chooseBillingCurrency: "Escolha usd, cad ou eur",
-    billingNotOpen: "A cobrança ainda não está aberta",
-    noSubscription: "Esta conta não tem assinatura para gerenciar",
-    signatureMismatch: "A assinatura não confere",
 
     projectKind: "O tipo deve ser 'web', 'extension' ou 'app'",
     originsList: "allowedOrigins deve ser uma lista",

@@ -3,9 +3,6 @@
 
 import type { Locale } from "../i18n/locales.ts";
 import type { MessageKey, Translator } from "../i18n/react.tsx";
-import type { PlanId } from "../../../api/src/plans/plans.ts";
-import type { Stage } from "./billing.ts";
-import type { LimitState } from "./usage.ts";
 
 export type ProjectKind = "extension" | "web" | "app";
 
@@ -53,12 +50,6 @@ export type Me = {
     emailConfirmed: boolean;
     // Consent to occasional product news.
     productNews?: boolean;
-    // The current account's plan and whether it is over or paused this month.
-    // Absent on the demo, which has no account.
-    usage?: { plan: PlanId; state: LimitState } | null;
-    // Where the account stands with billing, for the banner.
-    // Absent on the demo, which has no account.
-    billing?: { stage: Stage; until: string | null; pastDue: boolean } | null;
     // What each plug-in adds for the account, under its name (lib/plugins.tsx).
     // Absent on the demo, which has no account.
     plugins?: Record<string, unknown>;

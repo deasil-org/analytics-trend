@@ -395,22 +395,3 @@ describe("recording what was emailed", () => {
         expect(refused.emailedAt).toBeNull();
     });
 });
-
-describe("a full account", () => {
-    it("says how many people the beta allows and how to make room", async () => {
-        const accountId = await seed();
-        const app = buildTestApp();
-        for (const name of ["a", "b", "c", "d"]) {
-            expect((await invite(app, accountId, `${name}@links.test`)).response.statusCode).toBe(
-                201,
-            );
-        }
-
-        const { response } = await invite(app, accountId, "e@links.test");
-
-        expect(response.statusCode).toBe(409);
-        expect(response.json().error).toBe(
-            "On the free trial an account holds 5 people, counting open invitations. Revoke an invitation or remove a member first.",
-        );
-    });
-});

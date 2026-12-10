@@ -10,7 +10,6 @@ import {
     type Translator,
     useLocalePath,
 } from "../i18n/react.tsx";
-import { eventsOf, pauseAt } from "../../../api/src/plans/plans.ts";
 import {
     atLeast,
     projectHealth,
@@ -24,8 +23,6 @@ import { DemoProvider } from "../lib/demo.tsx";
 import { setInDemo } from "../lib/demo-pass.ts";
 import { DEFAULT_SCOPE, withScope, type Scope } from "../lib/scope.ts";
 import { DOCS_URL } from "../lib/seo.ts";
-import { writtenDay } from "../lib/billing.ts";
-import { count, resumesOn, planLabel } from "../lib/usage.ts";
 import { Button, Drawer, Menu, MenuItem } from "deasil-components";
 import { Icon } from "deasil-components/icons";
 import { ChevronDown, Menu as MenuIcon } from "lucide-react";
@@ -55,7 +52,6 @@ export type AccountPage =
     | "account-domains"
     | "account-general"
     | "account-usage"
-    | "account-billing"
     | "account-notifications"
     | "account-tokens";
 
@@ -67,14 +63,13 @@ function Brand() {
     );
 }
 
-// The account's own pages, in the sidebar when no project is open. Billing
-// and Domains are the admins'; Access tokens are an Admin's, and anyone's once an Admin allows
-// them.
+// The account's own pages, in the sidebar when no project is open. Domains
+// are the admins'; Access tokens are an Admin's, and anyone's once an Admin
+// allows them.
 function accountLinks(
     me: AccountContext["me"],
     t: Translator<"dashboard">,
     page?: AccountPage,
-    hosted = true,
     plugins: readonly WebPlugin[] = [],
 ) {
     const admin = atLeast(me.account.role, "admin");
@@ -94,17 +89,10 @@ function accountLinks(
         },
         {
             href: "/account/usage",
-            label: t(hosted ? "accountUsage" : "accountUsageOnly"),
+            label: t("accountUsageOnly"),
             glyph: "usage",
             page: "account-usage",
             show: true,
-        },
-        {
-            href: "/account/billing",
-            label: t("accountBilling"),
-            glyph: "billing",
-            page: "account-billing",
-            show: admin && hosted,
         },
         {
             href: "/account/members",
@@ -303,7 +291,7 @@ function SidebarContent({
                         {t("account")}
                     </p>
                     <ul className="sidebar-list">
-                        {accountLinks(me, t, page, !isSelfHosted(site), plugins).map((link) => (
+                        {accountLinks(me, t, page, plugins).map((link) => (
                             <li key={link.href}>
                                 <a
                                     href={link.href}
@@ -434,70 +422,6 @@ function ConfirmEmailNotice({ email }: { email: string }) {
     );
 }
 
-// Over the plan's events, or paused. For admins and
-// Write members, the people who can act on it; a Read member sees none.
-export function UsageBanner({ me }: { me: AccountContext["me"] }) {
-    const t = useT("dashboard");
-    const locale = useLocale();
-    const usage = me.usage;
-    if (!usage || usage.state === "ok" || !atLeast(me.account.role, "write")) return null;
-    const limit = eventsOf(usage.plan);
-    const until = resumesOn(new Date(), locale);
-    return (
-        <div className="notice" role="status" aria-label={t("usage")}>
-            <p>
-                {usage.state === "paused"
-                    ? t("usagePaused", {
-                          account: me.account.name,
-                          until,
-                          pauseAt: count(pauseAt(usage.plan), locale),
-                      })
-                    : t("usageOver", {
-                          account: me.account.name,
-                          limit: count(limit ?? 0, locale),
-                          plan: planLabel(usage.plan, t),
-                          pauseAt: count(pauseAt(usage.plan), locale),
-                          until,
-                      })}
-            </p>
-            <a className="button-quiet" href="/account/usage">
-                {t("accountUsage")}
-            </a>
-        </div>
-    );
-}
-
-// An account with no plan, or a payment that did not go through, for admins and Write members, the people who can act on it.
-export function BillingBanner({ me }: { me: AccountContext["me"] }) {
-    const t = useT("dashboard");
-    const locale = useLocale();
-    const billing = me.billing;
-    if (!billing || !atLeast(me.account.role, "write")) return null;
-    const name = me.account.name;
-    let text: string | null = null;
-    if (billing.pastDue) text = t("billingPastDue");
-    else if (billing.stage === "grace")
-        text = billing.until
-            ? t("billingGrace", { account: name, day: writtenDay(billing.until, locale) })
-            : t("billingGraceSoon", { account: name });
-    else if (billing.stage === "stopped")
-        text = billing.until
-            ? t("billingStopped", { account: name, day: writtenDay(billing.until, locale) })
-            : t("billingStoppedNoDay", { account: name });
-    else if (billing.stage === "removed") text = t("billingRemoved", { account: name });
-    if (!text) return null;
-    return (
-        <div className="notice" role="status" aria-label={t("billing")}>
-            <p>{text}</p>
-            {atLeast(me.account.role, "admin") ? (
-                <a className="button-quiet" href="/account/billing">
-                    {t("openBilling")}
-                </a>
-            ) : null}
-        </div>
-    );
-}
-
 // The demo under a language keeps its links in it.
 // Every screen builds its links from projectHref, which knows no language,
 // so the demo's are moved once they are on the page, and again whenever the
@@ -605,8 +529,6 @@ export function Shell({
                     {context.me.emailConfirmed ? null : (
                         <ConfirmEmailNotice email={context.me.email} />
                     )}
-                    {context.demo ? null : <UsageBanner me={context.me} />}
-                    {context.demo ? null : <BillingBanner me={context.me} />}
                     {context.demo ? null : <PluginBanners me={context.me} />}
                     <DemoProvider value={Boolean(context.demo)}>{children}</DemoProvider>
                 </main>

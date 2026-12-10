@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BETA_MEMBER_LIMIT } from "../api/src/accounts/invitations.ts";
 import { RAW_WINDOW_DAYS } from "../api/src/analytics/scope.ts";
-import { REMOVAL_DAY } from "../api/src/billing/lifecycle.ts";
 import { WITHHELD_BELOW } from "../api/src/funnels/count.ts";
 import { DEPTH_MAX, DEPTH_MIN, ROWS_MAX, ROWS_MIN } from "../api/src/journeys/build.ts";
-import { PAID_PLANS, PAUSE_PERCENT, WARN_PERCENT } from "../api/src/plans/plans.ts";
+import { PAID_PLANS, PAUSE_PERCENT, WARN_PERCENT } from "./hosted-plans.ts";
 import {
     MAX_FUNNEL_STEPS,
     MAX_FUNNELS,
@@ -13,6 +11,7 @@ import {
     MIN_FUNNEL_STEPS,
 } from "../api/src/product-limits.ts";
 import type { DocsLocale } from "./.vitepress/i18n/index.ts";
+import { REMOVAL_DAY, TRIAL_MEMBER_LIMIT } from "./hosted-plans.ts";
 import { LOCALES, localePrefix, plain, readPage } from "./docs-pages.ts";
 
 // The capabilities page is where search engines and AI assistants find the numbers,
@@ -150,7 +149,7 @@ describe.each(LOCALES)("the capabilities and limits, in %s", (locale) => {
     });
 
     it("state the members and tokens an account can have", () => {
-        expect(row("Members")).toContain(say.members(BETA_MEMBER_LIMIT));
+        expect(row("Members")).toContain(say.members(TRIAL_MEMBER_LIMIT));
         expect(row("Access tokens")).toContain(say.tokens(MAX_TOKENS));
     });
 

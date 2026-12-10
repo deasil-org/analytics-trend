@@ -12,10 +12,8 @@ export default {
     reports: "Reports",
     account: "Account",
     accountGeneral: "General",
-    accountUsage: "Plan and usage",
     // The same page on a self-hosted copy, which has no plan.
     accountUsageOnly: "Usage",
-    accountBilling: "Billing",
     accountMembers: "Members",
     accountNotifications: "Notifications",
     accountTokens: "Access tokens",
@@ -60,19 +58,7 @@ export default {
         "Confirm your email address to invite people. We sent a link to <strong>{email}</strong>.",
     sendNewLink: "Send a new link",
     usage: "Usage",
-    usagePaused:
-        "{account} has paused collecting events until {until}: it passed {pauseAt} this month. Everything already collected is kept.",
-    usageOver:
-        "{account} is over the {limit} events its {plan} plan includes this month. Events are still collected, and collection pauses at {pauseAt} until {until}.",
     billing: "Billing",
-    billingPastDue: "A payment did not go through. Update your card in Billing.",
-    billingGrace: "{account} has no plan. Choose one by {day} to keep collecting events.",
-    billingGraceSoon: "{account} has no plan. Choose one soon to keep collecting events.",
-    billingStopped:
-        "{account} has stopped collecting events. Choose a plan to start again; the data is removed on {day}.",
-    billingStoppedNoDay: "{account} has stopped collecting events. Choose a plan to start again.",
-    billingRemoved: "{account}'s data was removed. Choose a plan to start collecting again.",
-    openBilling: "Open Billing",
 
     // The project header and range
     daysInUtc: "Days in UTC",
@@ -139,11 +125,6 @@ export default {
     newPeople: "New {people}",
 
     // The usage strip and the weekly report offer
-    usageThisMonth: "Usage this month",
-    usageStripTitle: "{plan} · {count} events this month",
-    freeTrialNoLimit: "The free trial has no event limit.",
-    planIncludes: "The {plan} plan includes {count} a month.",
-    eventsThisMonth: "Events this month",
     weeklyReport: "Weekly report",
     weeklyReportLead: "Get a weekly summary by email.",
     turnOn: "Turn on",
@@ -248,7 +229,6 @@ export default {
     fewerThanFiveVisits: "fewer than 5 visits",
     ofStart: "{share} of start",
     fewerThanFiveConversions: "Fewer than 5 conversions",
-    planTrial: "Free trial",
     chooseProject: "Choose a project",
     chartLegend: "{title} legend",
     tooltipRows: "{when}: {rows}",

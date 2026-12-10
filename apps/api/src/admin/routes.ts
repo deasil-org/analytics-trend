@@ -8,7 +8,7 @@ import { createInviteCodes, listInviteCodes } from "../accounts/invites.ts";
 import { prisma } from "../db.ts";
 import { domainDecisionMail } from "../mail/messages.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
-import { monthStart, usageByAccount } from "../plans/usage.ts";
+import { monthStart, usageByAccount } from "../usage/usage.ts";
 import {
     approveDomain,
     listProtected,
@@ -20,10 +20,7 @@ import {
 } from "./domain-review.ts";
 import { allOpenInvitations, resendInvitation } from "./invitations.ts";
 import { listLogins, loginDetail } from "./logins.ts";
-import { setPlan } from "./plans.ts";
 import { deleteLogin } from "../accounts/delete-login.ts";
-import { openBilling } from "../billing/open.ts";
-import type { BillingProvider } from "../billing/provider.ts";
 import { sendConfirmationByHand, sendResetByHand } from "./send-by-hand.ts";
 import { operatorReset } from "../two-factor/reset.ts";
 
@@ -57,8 +54,6 @@ export async function adminRoutes(
     options: {
         sendMail: MailSender;
         appUrl?: string;
-        billingProvider: BillingProvider | null;
-        billingOpenedAt: () => Promise<Date | null>;
     },
 ) {
     const appUrl = (options.appUrl ?? process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");
@@ -96,14 +91,6 @@ export async function adminRoutes(
                     id: true,
                     name: true,
                     createdAt: true,
-                    plan: true,
-                    billingStatus: true,
-                    trialEndsAt: true,
-                    planChanges: {
-                        select: { from: true, to: true, by: true, createdAt: true },
-                        orderBy: { createdAt: "desc" },
-                        take: 5,
-                    },
                     memberships: {
                         select: { role: true, user: { select: { email: true } } },
                         orderBy: { createdAt: "asc" },
@@ -243,46 +230,6 @@ export async function adminRoutes(
             },
         );
 
-        // The one switch that turns billing on, and whether it has been used.
-        // Billing and plans are analyticstrend.com's: a self-hosted copy has neither.
-        guarded.get("/api/admin/billing", async (request, reply) => {
-            if (!isHosted()) return notHere(request, reply);
-            return {
-                openedAt: (await options.billingOpenedAt())?.toISOString() ?? null,
-                provider: options.billingProvider?.name ?? null,
-            };
-        });
-
-        guarded.post("/api/admin/billing/open", async (request, reply) => {
-            if (!isHosted()) return notHere(request, reply);
-            const result = await openBilling({
-                now: new Date(),
-                provider: options.billingProvider,
-            });
-            if (!result.ok) return reply.code(409).send({ error: result.error });
-            request.log.info({ trials: result.trials }, "billing opened by an operator");
-            return result;
-        });
-
-        guarded.post<{ Params: { id: string } }>(
-            "/api/admin/accounts/:id/plan",
-            async (request, reply) => {
-                if (!isHosted()) return notHere(request, reply);
-                const plan = (request.body as Record<string, unknown> | undefined)?.plan;
-                const result = await setPlan({
-                    accountId: request.params.id,
-                    plan,
-                    operatorId: request.session.get("userId") as string,
-                });
-                if (!result.ok) return reply.code(result.status).send({ error: result.error });
-                request.log.info(
-                    { accountId: request.params.id, plan: result.plan },
-                    "plan set by an operator",
-                );
-                return result;
-            },
-        );
-
         guarded.get("/api/admin/invitations", async () => ({
             invitations: await allOpenInvitations(),
         }));
@@ -291,6 +238,7 @@ export async function adminRoutes(
             "/api/admin/invitations/:id/resend",
             async (request, reply) => {
                 const result = await resendInvitation({
+                    allowance: (accountId) => app.plugins.memberAllowance(accountId),
                     invitationId: request.params.id,
                     operatorId: request.session.get("userId") as string,
                     sendMail: options.sendMail,

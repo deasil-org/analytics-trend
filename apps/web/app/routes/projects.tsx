@@ -3,14 +3,12 @@ import { useT } from "../i18n/react.tsx";
 import { useLoaderData } from "react-router";
 import { Shell } from "../components/shell.tsx";
 import { ProjectCard } from "../components/project-card.tsx";
-import { UsageStrip } from "../components/usage-strip.tsx";
 import { PluginUsageStrips } from "../lib/plugins.tsx";
 import { atLeast, roleLabel, type AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
 import { apiFetch } from "../lib/api.ts";
 import { ReportOffer } from "../components/report-offer.tsx";
 import { privateMeta } from "../lib/seo.ts";
-import type { AccountUsage } from "../lib/usage.ts";
 import "../styles/dashboard-pages.css";
 
 export function meta() {
@@ -23,16 +21,13 @@ export function meta() {
  * project is one click from its numbers.
  */
 // reportOffer: the loader found this member's report off and their address
-// confirmed. usage: the account's month, for the strip
-// at the foot; null when it could not be read, and the strip is left out.
+// confirmed.
 export function ProjectsView({
     context,
     reportOffer = false,
-    usage = null,
 }: {
     context: AccountContext;
     reportOffer?: boolean;
-    usage?: AccountUsage | null;
 }) {
     const td = useT("dashboard");
     const tp = useT("projects");
@@ -89,7 +84,6 @@ export function ProjectsView({
 
             {/* With no projects there are no events to count, and the first
           project is the one thing the page asks for. */}
-            {usage && projects.length > 0 ? <UsageStrip usage={usage} /> : null}
             {projects.length > 0 ? <PluginUsageStrips me={me} /> : null}
         </Shell>
     );
@@ -98,21 +92,15 @@ export function ProjectsView({
 export async function loader({ request }: { request: Request }) {
     const context = await loadAccountContext(request);
     const account = context.me.account.id;
-    // The offer and the usage strip are extras, never a reason for the projects
-    // page to fail: either one unread is simply left out.
-    const [notifications, month] = await Promise.all([
-        context.me.emailConfirmed
-            ? apiFetch(`/api/accounts/${account}/notifications`, {}, request).catch(() => null)
-            : null,
-        apiFetch(`/api/accounts/${account}/usage`, {}, request).catch(() => null),
-    ]);
+    // The offer is an extra, never a reason for the projects page to fail:
+    // unread, it is simply left out.
+    const notifications = context.me.emailConfirmed
+        ? await apiFetch(`/api/accounts/${account}/notifications`, {}, request).catch(() => null)
+        : null;
     const reportOffer = notifications?.ok
         ? !((await notifications.json()) as { weeklyReport: boolean }).weeklyReport
         : false;
-    const usage = month?.ok
-        ? ((await month.json().catch(() => null)) as AccountUsage | null)
-        : null;
-    return { context, reportOffer, usage };
+    return { context, reportOffer };
 }
 
 export default function Projects() {

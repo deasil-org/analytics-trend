@@ -9,10 +9,8 @@ export default {
     reports: "Rapports",
     account: "Compte",
     accountGeneral: "Général",
-    accountUsage: "Offre et utilisation",
     // The same page on a self-hosted copy, which has no plan.
     accountUsageOnly: "Utilisation",
-    accountBilling: "Facturation",
     accountMembers: "Membres",
     accountNotifications: "Notifications",
     accountTokens: "Jetons d’accès",
@@ -55,23 +53,7 @@ export default {
         "Confirmez votre adresse e-mail pour inviter des personnes. Nous avons envoyé un lien à <strong>{email}</strong>.",
     sendNewLink: "Envoyer un nouveau lien",
     usage: "Utilisation",
-    usagePaused:
-        "{account} a suspendu la collecte d’événements jusqu’au {until} : le compte a dépassé {pauseAt} ce mois-ci. Tout ce qui a déjà été collecté est conservé.",
-    usageOver:
-        "{account} dépasse les {limit} événements inclus ce mois-ci dans son offre {plan}. Les événements sont toujours collectés, et la collecte s’arrête à {pauseAt} jusqu’au {until}.",
     billing: "Facturation",
-    billingPastDue: "Un paiement n’est pas passé. Mettez à jour votre carte dans Facturation.",
-    billingGrace:
-        "{account} n’a pas d’offre. Choisissez-en une d’ici le {day} pour continuer à collecter des événements.",
-    billingGraceSoon:
-        "{account} n’a pas d’offre. Choisissez-en une rapidement pour continuer à collecter des événements.",
-    billingStopped:
-        "{account} a arrêté de collecter des événements. Choisissez une offre pour reprendre ; les données seront supprimées le {day}.",
-    billingStoppedNoDay:
-        "{account} a arrêté de collecter des événements. Choisissez une offre pour reprendre.",
-    billingRemoved:
-        "Les données de {account} ont été supprimées. Choisissez une offre pour recommencer la collecte.",
-    openBilling: "Ouvrir Facturation",
 
     daysInUtc: "Jours en UTC",
     kindWeb: "Site web",
@@ -150,11 +132,6 @@ export default {
     usersTitle: "Utilisateurs",
     newPeople: "Nouveaux {people}",
 
-    usageThisMonth: "Utilisation ce mois-ci",
-    usageStripTitle: "{plan} · {count} événements ce mois-ci",
-    freeTrialNoLimit: "L’essai gratuit n’a pas de limite d’événements.",
-    planIncludes: "L’offre {plan} inclut {count} événements par mois.",
-    eventsThisMonth: "Événements ce mois-ci",
     weeklyReport: "Rapport hebdomadaire",
     weeklyReportLead: "Recevez un résumé chaque semaine par e-mail.",
     turnOn: "Activer",
@@ -261,7 +238,6 @@ export default {
     fewerThanFiveVisits: "moins de 5 visites",
     ofStart: "{share} du départ",
     fewerThanFiveConversions: "Moins de 5 conversions",
-    planTrial: "Essai gratuit",
     chooseProject: "Choisir un projet",
     chartLegend: "Légende : {title}",
     tooltipRows: "{when} : {rows}",

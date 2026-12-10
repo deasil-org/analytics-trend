@@ -23,7 +23,7 @@ dollars ($) everywhere else. The billing country you give at checkout decides.
 
 No card. The trial is free until paid plans open, and after that each new account gets three
 months. A trial has no event limit; collection pauses only past 6,000,000 events in a month, as
-on Scale. **Plan and usage**, in your account settings, shows the plan your usage fits, so you
+on Scale. **Billing**, in your account settings, shows the plan your usage fits, so you
 know what you will pay before the trial ends.
 
 ## When a trial ends
@@ -60,7 +60,7 @@ SDK's record of how long a page was visible is not an event and does not count, 
 anything from a crawler or a headless browser, which is dropped before it is stored. Counts are
 updated every hour.
 
-**Plan and usage** shows the month so far, each project's share, and the six months before.
+**Usage** shows the month so far, each project's share, and the six months before.
 Every member of the account can see it.
 
 ## Warnings

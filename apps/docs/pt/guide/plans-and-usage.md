@@ -1,5 +1,5 @@
 ---
-source: 3a25aa01b48aa649
+source: 7680907b27603aa0
 ---
 
 # Planos e uso
@@ -28,7 +28,7 @@ informa no pagamento.
 
 Sem cartão. O teste é grátis até os planos pagos abrirem, e depois disso cada conta nova ganha
 três meses. Um teste não tem limite de eventos; a coleta só pausa depois de 6.000.000 de eventos
-em um mês, como no Scale. **Plano e uso**, nas configurações da sua conta, mostra o plano que
+em um mês, como no Scale. **Cobrança**, nas configurações da sua conta, mostra o plano que
 cabe no seu uso, para você saber quanto vai pagar antes de o teste acabar.
 
 ## Quando um teste termina {#when-a-trial-ends}
@@ -66,7 +66,7 @@ relatórios. O registro que o SDK web faz de quanto tempo uma página ficou vis�
 e não conta, assim como nada que venha de um robô de busca ou de um navegador sem interface, que
 é descartado antes de ser armazenado. As contagens são atualizadas a cada hora.
 
-**Plano e uso** mostra o mês até agora, a parte de cada projeto e os seis meses anteriores.
+**Uso** mostra o mês até agora, a parte de cada projeto e os seis meses anteriores.
 Qualquer membro da conta pode ver.
 
 ## Avisos {#warnings}

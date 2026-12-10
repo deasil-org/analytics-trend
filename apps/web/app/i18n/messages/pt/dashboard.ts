@@ -9,10 +9,8 @@ export default {
     reports: "Relatórios",
     account: "Conta",
     accountGeneral: "Geral",
-    accountUsage: "Plano e uso",
     // The same page on a self-hosted copy, which has no plan.
     accountUsageOnly: "Uso",
-    accountBilling: "Cobrança",
     accountMembers: "Membros",
     accountNotifications: "Notificações",
     accountTokens: "Tokens de acesso",
@@ -55,21 +53,7 @@ export default {
         "Confirme seu endereço de e-mail para convidar pessoas. Enviamos um link para <strong>{email}</strong>.",
     sendNewLink: "Enviar um novo link",
     usage: "Uso",
-    usagePaused:
-        "{account} pausou a coleta de eventos até {until}: passou de {pauseAt} neste mês. Tudo o que já foi coletado é mantido.",
-    usageOver:
-        "{account} passou dos {limit} eventos que o plano {plan} inclui neste mês. Os eventos continuam sendo coletados, e a coleta pausa em {pauseAt} até {until}.",
     billing: "Cobrança",
-    billingPastDue: "Um pagamento não foi aprovado. Atualize seu cartão em Cobrança.",
-    billingGrace: "{account} não tem plano. Escolha um até {day} para continuar coletando eventos.",
-    billingGraceSoon:
-        "{account} não tem plano. Escolha um em breve para continuar coletando eventos.",
-    billingStopped:
-        "{account} parou de coletar eventos. Escolha um plano para recomeçar; os dados são removidos em {day}.",
-    billingStoppedNoDay: "{account} parou de coletar eventos. Escolha um plano para recomeçar.",
-    billingRemoved:
-        "Os dados de {account} foram removidos. Escolha um plano para voltar a coletar.",
-    openBilling: "Abrir Cobrança",
 
     daysInUtc: "Dias em UTC",
     kindWeb: "Site",
@@ -144,11 +128,6 @@ export default {
     usersTitle: "Usuários",
     newPeople: "Novos {people}",
 
-    usageThisMonth: "Uso neste mês",
-    usageStripTitle: "{plan} · {count} eventos neste mês",
-    freeTrialNoLimit: "O teste grátis não tem limite de eventos.",
-    planIncludes: "O plano {plan} inclui {count} eventos por mês.",
-    eventsThisMonth: "Eventos neste mês",
     weeklyReport: "Relatório semanal",
     weeklyReportLead: "Receba um resumo semanal por e-mail.",
     turnOn: "Ativar",
@@ -255,7 +234,6 @@ export default {
     fewerThanFiveVisits: "menos de 5 visitas",
     ofStart: "{share} do início",
     fewerThanFiveConversions: "Menos de 5 conversões",
-    planTrial: "Teste grátis",
     chooseProject: "Escolha um projeto",
     chartLegend: "Legenda: {title}",
     tooltipRows: "{when}: {rows}",

@@ -61,6 +61,8 @@ export async function allOpenInvitations(now = new Date()): Promise<AdminInvitat
 // A new link, the old one dead, emailed at once: what the account admin's
 // Renew does, without the daily caps, because an operator is asking on purpose.
 export async function resendInvitation(input: {
+    // A plug-in's allowance of members for the account, or none (plugins/host.ts).
+    allowance?: (accountId: string) => Promise<number | null>;
     invitationId: string;
     operatorId: string;
     sendMail: MailSender;
@@ -73,7 +75,12 @@ export async function resendInvitation(input: {
     });
     if (!found?.account) return { ok: false, status: 404, error: "No such invitation" };
 
-    const renewed = await renewInvitation(found.accountId, found.id);
+    const renewed = await renewInvitation(
+        found.accountId,
+        found.id,
+        new Date(),
+        (await input.allowance?.(found.accountId)) ?? null,
+    );
     if (!renewed.ok && renewed.reason === "missing")
         return { ok: false, status: 404, error: "No such invitation" };
     if (!renewed.ok)

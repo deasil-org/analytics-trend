@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ProjectSummary } from "../lib/dashboard.ts";
-import { ACCOUNT, APP, EXTENSION, NOW, SITE, asRole } from "../lib/test-fixtures.ts";
-import type { AccountUsage } from "../lib/usage.ts";
+import { ACCOUNT, APP, EXTENSION, SITE, asRole } from "../lib/test-fixtures.ts";
 import { ProjectsView } from "./projects.tsx";
 
 const meta: Meta<typeof ProjectsView> = {
@@ -49,32 +48,12 @@ const PROJECTS: ProjectSummary[] = [
     },
 ];
 
-const TRIAL: AccountUsage = {
-    plan: "trial",
-    trialEndsAt: null,
-    month: NOW.slice(0, 7),
-    events: 118_000,
-    limit: null,
-    pauseAt: 6_000_000,
-    fits: "growth",
-    state: "ok",
-    projects: [],
-    months: [],
-};
-
 export const Projects: Story = {
-    args: { context: { ...ACCOUNT, projects: PROJECTS }, usage: TRIAL },
-};
-
-export const OnAPaidPlan: Story = {
-    args: {
-        context: { ...ACCOUNT, projects: PROJECTS },
-        usage: { ...TRIAL, plan: "growth", limit: 500_000, pauseAt: 600_000, events: 118_000 },
-    },
+    args: { context: { ...ACCOUNT, projects: PROJECTS } },
 };
 
 export const WithTheReportOffer: Story = {
-    args: { context: { ...ACCOUNT, projects: PROJECTS }, usage: TRIAL, reportOffer: true },
+    args: { context: { ...ACCOUNT, projects: PROJECTS }, reportOffer: true },
 };
 
 export const FirstProject: Story = { args: { context: { ...ACCOUNT, projects: [] } } };

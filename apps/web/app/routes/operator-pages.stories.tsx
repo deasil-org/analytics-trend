@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import type { HistoryRow, LoginRow } from "../lib/admin-email.ts";
 import { ACCOUNT } from "../lib/test-fixtures.ts";
 import { LoginsView } from "./admin.tsx";
-import { ChangePlanView } from "./admin-account-plan.tsx";
 import { AccountsView, type AdminAccount } from "./admin-accounts.tsx";
 import { DeclineDomainView } from "./admin-domain-decline.tsx";
 import { DomainRequestsView, type DomainRequest } from "./admin-domains.tsx";
@@ -67,13 +66,6 @@ const HISTORY: HistoryRow[] = [
     },
 ];
 
-const TRIAL = {
-    plan: "trial",
-    usage: 0,
-    planChanges: [],
-    billingStatus: "none",
-    trialEndsAt: "2027-02-01T12:00:00.000Z",
-};
 const ACME: AdminAccount = {
     id: "a1",
     name: "Acme",
@@ -82,21 +74,11 @@ const ACME: AdminAccount = {
         { id: "p1", name: "Their App", kind: "extension", eventCount: 1200, distinctNames: 14 },
         { id: "p2", name: "Their Site", kind: "web", eventCount: 90, distinctNames: 200 },
     ],
-    ...TRIAL,
-    plan: "starter",
     usage: 104_000,
-    planChanges: [
-        {
-            from: "trial",
-            to: "starter",
-            by: "op@analyticstrend.test",
-            createdAt: "2026-10-03T10:00:00Z",
-        },
-    ],
 };
 const ACCOUNTS: AdminAccount[] = [
     ACME,
-    { id: "a2", name: "Empty Co", members: [], projects: [], ...TRIAL },
+    { id: "a2", name: "Empty Co", members: [], projects: [], usage: 0 },
 ];
 
 const REQUEST: DomainRequest = {
@@ -140,17 +122,7 @@ export const LoginRefused: Story = {
 };
 
 export const Accounts: Story = {
-    render: () => (
-        <AccountsView
-            context={OPERATOR}
-            accounts={ACCOUNTS}
-            billing={{ openedAt: null, provider: "fake" }}
-        />
-    ),
-};
-
-export const ChangePlan: Story = {
-    render: () => <ChangePlanView context={OPERATOR} account={ACME} />,
+    render: () => <AccountsView context={OPERATOR} accounts={ACCOUNTS} />,
 };
 
 export const Invitations: Story = {

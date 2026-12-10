@@ -6,9 +6,7 @@ import { renderRoute } from "../lib/render.tsx";
 import { SiteProvider, HOSTED_SITE } from "../lib/site.tsx";
 import { loadSite } from "../lib/site.server.ts";
 import { ACCOUNT, SELF_HOSTED_SITE } from "../lib/test-fixtures.ts";
-import { loader as billingLoader } from "./account-billing.tsx";
 import { UsageView } from "./account-usage.tsx";
-import { loader as planLoader } from "./admin-account-plan.tsx";
 import { AccountsView } from "./admin-accounts.tsx";
 import { loader as inviteCodesLoader } from "./admin-invite-codes.tsx";
 import { loader as newInviteCodesLoader } from "./admin-invite-codes-new.tsx";
@@ -44,15 +42,6 @@ afterEach(() => {
 
 describe("the hosted-only pages on a self-hosted copy", () => {
     it.each([
-        ["account billing", () => billingLoader({ request: request("/account/billing") })],
-        [
-            "an account's plan",
-            () =>
-                planLoader({
-                    request: request("/admin/accounts/a/plan"),
-                    params: { accountId: "a" },
-                } as never),
-        ],
         ["invite codes", () => inviteCodesLoader({ request: request("/admin/invite-codes") })],
         [
             "new invite codes",
@@ -133,7 +122,7 @@ describe("the screens of a self-hosted copy", () => {
             createdAt: "2026-09-01T00:00:00.000Z",
         };
         const { container } = inSite(
-            <AccountsView context={ACCOUNT} accounts={[account] as never} billing={null} />,
+            <AccountsView context={ACCOUNT} accounts={[account] as never} />,
         );
         expect(container.textContent).not.toContain("Plan");
         expect(container.textContent).not.toContain("billing");
@@ -170,7 +159,6 @@ describe("analyticstrend.com while its API is starting", () => {
     it.each([
         ["every page, through the root", () => rootLoader({ request: request("/login") } as never)],
         ["the demo", () => demoLoader({ request: request("/demo") } as never)],
-        ["account billing", () => billingLoader({ request: request("/account/billing") })],
     ])("%s answers 503, never a self-hosted page", async (_name, run) => {
         expect(await status(run)).toBe(503);
     });

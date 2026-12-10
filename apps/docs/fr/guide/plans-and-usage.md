@@ -1,5 +1,5 @@
 ---
-source: 3a25aa01b48aa649
+source: 7680907b27603aa0
 ---
 
 # Offres et utilisation
@@ -28,7 +28,7 @@ indiqué au paiement qui décide.
 
 Sans carte. L’essai est gratuit jusqu’à l’ouverture des offres payantes, puis chaque nouveau
 compte a droit à trois mois. Un essai n’a pas de limite d’événements ; la collecte ne s’arrête
-qu’au-delà de 6 000 000 d’événements dans un mois, comme sur Scale. **Offre et utilisation**,
+qu’au-delà de 6 000 000 d’événements dans un mois, comme sur Scale. **Facturation**,
 dans les paramètres de votre compte, indique l’offre qui correspond à votre utilisation, pour
 que vous sachiez ce que vous paierez avant la fin de l’essai.
 
@@ -68,7 +68,7 @@ n’est pas un événement et ne compte pas, pas plus que ce qui vient d’un ro
 d’un navigateur sans interface, écarté avant d’être stocké. Les compteurs sont mis à jour toutes
 les heures.
 
-**Offre et utilisation** affiche le mois en cours, la part de chaque projet et les six mois
+**Utilisation** affiche le mois en cours, la part de chaque projet et les six mois
 précédents. Chaque membre du compte peut le voir.
 
 ## Avertissements {#warnings}

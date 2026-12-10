@@ -222,3 +222,43 @@ describe("the plug-in lists", () => {
         expect(text(file)).toMatch(/export const \w+: [\w<>{}:;,\s]+\[\] = \[\];/);
     });
 });
+
+describe("billing", () => {
+    // The public repository bills nobody: plans, trials, usage limits and
+    // payments are analyticstrend.com's own build's, added through the plug-in
+    // points. A self-hosted copy never had any.
+    const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
+        .split("\n")
+        .filter(Boolean);
+
+    it("has no billing or plans code", () => {
+        expect(tracked.filter((file) => /^apps\/api\/src\/(billing|plans)\//.test(file))).toEqual(
+            [],
+        );
+        expect(
+            tracked.filter(
+                (file) =>
+                    /^apps\/web\/app\/routes\/[^/]*(billing|plan)[^/]*$/.test(file) &&
+                    !/\.test\.tsx?$/.test(file),
+            ),
+        ).toEqual([]);
+    });
+
+    it("depends on no payment provider", () => {
+        for (const file of tracked.filter((name) => name.endsWith("package.json"))) {
+            const pkg = JSON.parse(text(file)) as Record<
+                string,
+                Record<string, string> | undefined
+            >;
+            const deps = Object.keys({
+                ...pkg.dependencies,
+                ...pkg.devDependencies,
+                ...pkg.peerDependencies,
+            });
+            expect(
+                deps.filter((dep) => /^stripe$|^@stripe\//.test(dep)),
+                file,
+            ).toEqual([]);
+        }
+    });
+});

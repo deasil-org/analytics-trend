@@ -66,14 +66,7 @@ describe.each(ALL)("the %s email", (_name, mail) => {
 });
 
 it("carries the hostile names as text where they appear", async () => {
-    for (const name of [
-        "invitation",
-        "domain declined",
-        "no events",
-        "usage over",
-        "billing stopped",
-        "weekly report",
-    ]) {
+    for (const name of ["invitation", "domain declined", "no events", "weekly report"]) {
         const { document } = await renderEmail(ALL.find(([n]) => n === name)![1].email!);
         expect(document.body.textContent, name).toContain(HOSTILE);
     }

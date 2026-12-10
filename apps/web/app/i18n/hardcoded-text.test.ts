@@ -18,7 +18,6 @@ const UNTRANSLATED: { file: string; why: string }[] = [
     { file: "lib/admin.server.ts", why: "the operator's pages stay English" },
     { file: "lib/admin-email.ts", why: "the operator's pages stay English" },
     { file: "lib/two-factor.ts", why: "the operator's pages read the two-factor label in English" },
-    { file: "routes/admin-account-plan.tsx", why: "the operator's pages stay English" },
     { file: "routes/admin-accounts.tsx", why: "the operator's pages stay English" },
     { file: "routes/admin-domain-decline.tsx", why: "the operator's pages stay English" },
     { file: "routes/admin-domains.tsx", why: "the operator's pages stay English" },

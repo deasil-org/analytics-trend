@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BETA_MEMBER_LIMIT } from "../api/src/accounts/invitations.ts";
+import { TRIAL_MEMBER_LIMIT } from "./hosted-plans.ts";
 import type { DocsLocale } from "./.vitepress/i18n/index.ts";
 import { LOCALES, readPage, says } from "./docs-pages.ts";
 
@@ -17,7 +17,7 @@ const PEOPLE: Record<DocsLocale, string> = {
 describe.each(LOCALES)("the beta's team size in %s", (locale) => {
     it("is stated on the members page of the docs", () => {
         expect(readPage(locale, "guide/members-and-roles.md")).toMatch(
-            says(`${BETA_MEMBER_LIMIT} ${PEOPLE[locale]}`),
+            says(`${TRIAL_MEMBER_LIMIT} ${PEOPLE[locale]}`),
         );
     });
 });
