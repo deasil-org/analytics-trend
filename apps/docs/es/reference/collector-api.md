@@ -1,6 +1,6 @@
 ---
 description: La API HTTP del recolector, para enviar eventos desde una plataforma sin SDK.
-source: 8528381def1200a8
+source: f6993e32bb4f58b1
 ---
 
 # API HTTP del recolector
@@ -122,8 +122,10 @@ Un `202` no demuestra que se guardara cada evento. Un evento incorrecto no hace 
 ## `GET /v1/uninstall` {#get-v1-uninstall}
 
 Lo usa el SDK de extensiones como la página que abre un navegador cuando se elimina una extensión,
-con `k` igual a la clave de escritura y `u` al identificador anónimo. Siempre responde `204`, le
-llegue lo que le llegue, así que no puede usarse para probar qué claves existen.
+con `k` igual a la clave de escritura y `u` al identificador anónimo. Responde `204`, le llegue lo que
+le llegue, salvo que el proyecto tenga una página de desinstalación: entonces, una vez contada la
+desinstalación, responde `302` hacia esa página, tal como se guardó, sin llevar nada de la consulta
+y sin referente. Consulta [Abrir una página después de una desinstalación](/es/guide/projects#after-an-uninstall).
 
 ## Lo que el recolector deduce de cada petición {#what-the-collector-works-out-from-each-request}
 

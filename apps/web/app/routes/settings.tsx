@@ -3,6 +3,7 @@ import { RouteForm } from "../components/route-form.tsx";
 import { useLocale, useT, type MetaArgs, metaT, createTranslator } from "../i18n/react.tsx";
 import { redirect, useActionData, useLoaderData } from "react-router";
 import { AllowedOrigins, type Origins } from "../components/allowed-origins.tsx";
+import { UninstallPage, type UninstallPageSetting } from "../components/uninstall-page.tsx";
 import { CopyButton } from "../components/copy-button.tsx";
 import { ProjectHeader } from "../components/page-header.tsx";
 import { Shell } from "../components/shell.tsx";
@@ -28,6 +29,7 @@ export function SettingsView({
     notice,
     scope,
     origins = null,
+    uninstallPage = null,
     imports = null,
 }: {
     context: ProjectContext;
@@ -39,6 +41,9 @@ export function SettingsView({
     // Who may send this project events; null when it could not be read, and
     // the panel is then left out rather than the page failing.
     origins?: Origins | null;
+    // An extension's page after an uninstall; null for any other kind, or when
+    // it could not be read, and the panel is then left out.
+    uninstallPage?: UninstallPageSetting | null;
     // The range and filters this page was opened with: it does not use them,
     // but the menu carries them back to the reports.
     scope?: Scope;
@@ -135,6 +140,10 @@ export function SettingsView({
                     canWrite={canWrite}
                     timeZone={me.account.timeZone}
                 />
+            ) : null}
+
+            {uninstallPage && project.kind === "extension" ? (
+                <UninstallPage setting={uninstallPage} canWrite={canWrite} />
             ) : null}
 
             <Panel heading={tp("dataRetention")} surface="raised" className="page-panel">
@@ -244,6 +253,16 @@ export async function loader({
     );
     const origins = originsResponse.ok ? ((await originsResponse.json()) as Origins) : null;
 
+    let uninstallPage: UninstallPageSetting | null = null;
+    if (context.project.kind === "extension") {
+        const response = await apiFetch(
+            `/api/projects/${context.project.id}/uninstall-page`,
+            {},
+            request,
+        );
+        uninstallPage = response.ok ? ((await response.json()) as UninstallPageSetting) : null;
+    }
+
     // A website's imports, for its Admins.
     let imports: ImportItem[] | null = null;
     if (context.project.kind === "web" && atLeast(context.me.account.role, "admin")) {
@@ -255,6 +274,7 @@ export async function loader({
         context,
         writeKey,
         origins,
+        uninstallPage,
         imports,
         scope: readScope(new URL(request.url), boundsFor(context.project, context.now)),
     };
@@ -333,6 +353,24 @@ export async function action({
             return { notice: body.error ?? tp("originsNotSaved") };
         }
         return { notice: tp("originsSaved") };
+    }
+
+    if (intent === "save-uninstall-page") {
+        const page = String(form.get("uninstallPage") ?? "").trim();
+        const response = await apiFetch(
+            `/api/projects/${project.id}/uninstall-page`,
+            {
+                method: "PUT",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ uninstallPage: page === "" ? null : page }),
+            },
+            request,
+        );
+        if (!response.ok) {
+            const body = (await response.json().catch(() => ({}))) as { error?: string };
+            return { notice: body.error ?? tp("uninstallPageNotSaved") };
+        }
+        return { notice: tp("uninstallPageSaved") };
     }
 
     if (intent === "allow-origin") {

@@ -1,6 +1,6 @@
 ---
 description: L’API HTTP du collecteur, pour envoyer des événements depuis une plateforme sans SDK.
-source: 8528381def1200a8
+source: f6993e32bb4f58b1
 ---
 
 # API HTTP du collecteur
@@ -129,8 +129,10 @@ refuser le lot :
 ## `GET /v1/uninstall` {#get-v1-uninstall}
 
 Utilisé par le SDK d’extension comme page qu’un navigateur ouvre quand une extension est supprimée,
-avec `k` défini à la clé d’écriture et `u` à l’identifiant anonyme. Il répond toujours `204`, quoi
-qu’on lui donne, si bien qu’il ne peut pas servir à tester quelles clés existent.
+avec `k` défini à la clé d’écriture et `u` à l’identifiant anonyme. Il répond `204`, quoi qu’on lui
+donne, sauf si le projet a une page de désinstallation : une fois la désinstallation comptée, il
+répond alors `302` vers cette page, telle qu’enregistrée, sans rien reprendre de la requête et
+sans référent. Voir [Ouvrir une page après une désinstallation](/fr/guide/projects#after-an-uninstall).
 
 ## Ce que le collecteur déduit de chaque requête {#what-the-collector-works-out-from-each-request}
 

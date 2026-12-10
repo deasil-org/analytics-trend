@@ -1,6 +1,6 @@
 ---
 description: Crear un proyecto, para qué sirve su clave de escritura, renovarla y eliminar un proyecto.
-source: 111be97c03f66cb8
+source: 7e13a3988c418966
 ---
 
 # Proyectos y claves de escritura
@@ -104,6 +104,24 @@ un script, porque un script puede decir que viene de cualquier dominio.
 **Enviar desde un servidor.** Una solicitud hecha fuera de un navegador no lleva origen. En
 cuanto un proyecto tiene una lista, esas solicitudes se rechazan, así que un proyecto que también
 recibe eventos desde un servidor debe dejar su lista vacía.
+
+## Abrir una página después de una desinstalación {#after-an-uninstall}
+
+Un proyecto de extensión puede enviar a las personas a algún lugar cuando quitan la extensión: una
+página que les pregunte qué les pareció, o qué probar en su lugar. Abre la **Configuración** del
+proyecto y completa **Después de una desinstalación** con una dirección https.
+
+El enlace de desinstalación que registra el SDK apunta a AnalyticsTrend. Cuando el navegador lo
+abre, AnalyticsTrend cuenta la desinstalación y luego lleva el navegador a tu página. Tu página no
+recibe nada de la persona: ni clave de escritura, ni identificador anónimo, ni referente. Agrega tus
+propios parámetros `utm_` a la dirección si quieres ver estas visitas en los informes de tu sitio.
+
+Si lo dejas vacío, el navegador abre una página en blanco, como antes. Elegir una página no cambia
+cómo se cuentan las desinstalaciones.
+
+**Solo para quien permite los datos de uso.** Cuando alguien desactivó las estadísticas, o su
+navegador envía Global Privacy Control, el SDK borra el enlace de desinstalación: no se cuenta
+nada y no se abre ninguna página.
 
 ## Renovar la clave {#rotating-the-key}
 
