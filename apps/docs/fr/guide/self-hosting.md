@@ -29,7 +29,7 @@ propre logo, les sauvegardes et les mises à jour.
 Clonez une version publiée et créez votre fichier de réglages à partir de l’exemple :
 
 ```bash
-git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git
+git clone --branch v1.1.0 https://github.com/deasil-org/analytics-trend.git
 cd analytics-trend
 cp .env.example .env
 ```

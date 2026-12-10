@@ -29,7 +29,7 @@ danach E-Mail, Ihr eigenes Logo, Backups und Updates.
 Klonen Sie ein Release und legen Sie Ihre Einstellungsdatei aus dem Beispiel an:
 
 ```bash
-git clone --branch v1.0.0 https://github.com/deasil-org/analytics-trend.git
+git clone --branch v1.1.0 https://github.com/deasil-org/analytics-trend.git
 cd analytics-trend
 cp .env.example .env
 ```
