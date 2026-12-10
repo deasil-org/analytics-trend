@@ -1,5 +1,5 @@
 ---
-source: 88fbe3618c13ff0e
+source: d9c1cb2697e254d7
 ---
 
 # Instalar em um site
@@ -7,6 +7,9 @@ source: 88fbe3618c13ff0e
 Para um site comum: a página de apresentação da sua extensão, a sua documentação, o seu site de
 marketing. Se você está instrumentando uma extensão, use o guia do [Chrome](/pt/guide/install-chrome)
 ou do [Firefox](/pt/guide/install-firefox).
+
+O SDK é leve: cerca de 4 KB comprimido com gzip como tag script, e menos de 4 KB com `init` e
+`track` empacotados a partir do npm.
 
 ## 1. Instale o pacote {#_1-install-the-package}
 
