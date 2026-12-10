@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { provisionProject } from "../provision.ts";
+import { testPlugin } from "../plugins/test-plugin.ts";
 import { ingestBatch } from "./ingest.ts";
 
 const ACCOUNT = "vitest-uninstall";
@@ -125,5 +126,75 @@ describe("GET /v1/uninstall", () => {
         const response = await buildTestApp().inject({ method: "GET", url: "/v1/uninstall" });
 
         expect(response.statusCode).toBe(204);
+    });
+});
+
+// A project may name a page to open after the uninstall: the person lands there,
+// with nothing of theirs in the address.
+describe("GET /v1/uninstall with an uninstall page", () => {
+    const PAGE =
+        "https://deasil.space/extensions/audio-mixer?utm_source=deasil-audio-mixer&utm_medium=extension&utm_campaign=uninstall#feedback";
+    const ANON = "77776666-5555-4444-3333-222211110000";
+    let pageKey: string;
+    let pageProjectId: string;
+
+    beforeAll(async () => {
+        ({ writeKey: pageKey, projectId: pageProjectId } = await provisionProject(
+            ACCOUNT,
+            "uninstall-page-project",
+            "extension",
+        ));
+        await prisma.project.update({
+            where: { id: pageProjectId },
+            data: { uninstallPage: PAGE },
+        });
+    });
+
+    it("counts the uninstall, then sends the browser to the page exactly as saved", async () => {
+        const response = await buildTestApp().inject({
+            method: "GET",
+            url: `/v1/uninstall?k=${pageKey}&u=${ANON}&l=0`,
+        });
+
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location).toBe(PAGE);
+        expect(response.headers["referrer-policy"]).toBe("no-referrer");
+        expect(response.headers["cache-control"]).toBe("no-store");
+        expect(
+            await prisma.event.count({ where: { projectId: pageProjectId, name: "uninstall" } }),
+        ).toBe(1);
+    });
+
+    it("never carries the write key or the anonymous id along", async () => {
+        const response = await buildTestApp().inject({
+            method: "GET",
+            url: `/v1/uninstall?k=${pageKey}&u=${ANON}`,
+        });
+
+        const location = String(response.headers.location);
+        expect(location).not.toContain(pageKey);
+        expect(location).not.toContain(ANON);
+    });
+
+    it("still sends the browser to the page when the uninstall is not stored", async () => {
+        const app = buildApp({
+            plugins: [
+                testPlugin(
+                    {},
+                    { collection: async () => ({ status: 402, body: { error: "refused" } }) },
+                ),
+            ],
+        });
+        apps.push(app);
+        const before = await prisma.event.count({ where: { projectId: pageProjectId } });
+
+        const response = await app.inject({
+            method: "GET",
+            url: `/v1/uninstall?k=${pageKey}&u=${ANON}`,
+        });
+
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location).toBe(PAGE);
+        expect(await prisma.event.count({ where: { projectId: pageProjectId } })).toBe(before);
     });
 });

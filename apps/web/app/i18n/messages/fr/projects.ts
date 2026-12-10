@@ -62,6 +62,14 @@ export default {
         "Clé d’écriture renouvelée. Mettez à jour votre extrait d’installation pour continuer à envoyer des événements.",
     originsNotSaved: "Les domaines autorisés n’ont pas pu être enregistrés.",
     originsSaved: "Domaines autorisés enregistrés.",
+    uninstallPageHeading: "Après une désinstallation",
+    uninstallPageLabel: "Ouvrir cette page",
+    uninstallPageHelp:
+        "Quand quelqu’un retire votre extension, son navigateur ouvre cette page. AnalyticsTrend compte d’abord la désinstallation, puis l’y envoie sans aucun identifiant. Laissez vide pour une page blanche.",
+    uninstallPageSaved: "Page de désinstallation enregistrée.",
+    uninstallPageNotSaved: "La page de désinstallation n’a pas pu être enregistrée.",
+    uninstallPageNeedsWrite:
+        "Seuls les membres qui peuvent modifier le projet peuvent choisir cette page.",
     originNotAllowed: "Cette origine n’a pas pu être autorisée.",
     originAllowed: "{origin} est autorisée.",
     typeExactly: "Saisissez exactement {name} pour le supprimer.",

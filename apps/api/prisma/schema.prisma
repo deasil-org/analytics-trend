@@ -366,6 +366,9 @@ model Project {
   // Firefox and Safari give an extension a new address on every install, so
   // they cannot be listed; this lets them all in, or none.
   allowAnyFirefoxSafari Boolean          @default(true)
+  // Extension projects: the https page the browser opens after an uninstall,
+  // once the uninstall is counted. Null leaves the browser a blank page.
+  uninstallPage         String?
   // When the collector last stored events for it, by the server's clock, so a
   // device whose clock is wrong cannot hide a silence.
   // Written at most once a minute.

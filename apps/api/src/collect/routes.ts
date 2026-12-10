@@ -250,7 +250,8 @@ export async function collectRoutes(
         const locationDeclined = request.query.l === "0";
 
         // The browser is already tearing the extension down; nobody will read an
-        // error. Always answer 204 and drop anything we cannot attribute.
+        // error. Answer 204 (or the project's page, below) and drop anything we
+        // cannot attribute.
         //
         // These checks are stricter than they look. A repeated query parameter
         // (?k=a&k=b) arrives as an array, which would otherwise reach Prisma and
@@ -270,20 +271,35 @@ export async function collectRoutes(
 
         const project = await prisma.project.findUnique({
             where: { writeKey },
-            select: { id: true, accountId: true, isDemo: true },
+            select: { id: true, accountId: true, isDemo: true, uninstallPage: true },
         });
         if (!project || project.isDemo) return reply.code(204).send();
+
+        // The project's page, if it chose one, whether or not the uninstall is
+        // stored: the person should land there either way. The address is the
+        // project's alone, so nothing of theirs (key, id, location choice)
+        // goes along, and no referrer either.
+        const leave = () =>
+            project.uninstallPage
+                ? reply
+                      .code(302)
+                      .header("location", project.uninstallPage)
+                      .header("referrer-policy", "no-referrer")
+                      .header("cache-control", "no-store")
+                      .send()
+                : reply.code(204).send();
+
         // A paused account stores nothing, an uninstall included.
         if (
             (await limits.stopped.has(project.id)) ||
             (await limits.paused.has(project.id)) ||
             (await request.server.plugins.collection(project.accountId, new Date()))
         )
-            return reply.code(204).send();
+            return leave();
         // A plain GET anyone can repeat: it takes from the same rates as a
         // batch, and past them is dropped, unanswered as ever.
         if (takeForSender(request, project.id, 1) > 0 || limits.limiter.take(project.id, 1) > 0)
-            return reply.code(204).send();
+            return leave();
 
         // countTowardActivity: false — the event is recorded, but it writes no
         // UserDay row. An uninstall is the user leaving; counting it toward
@@ -305,6 +321,6 @@ export async function collectRoutes(
             },
         );
 
-        return reply.code(204).send();
+        return leave();
     });
 }

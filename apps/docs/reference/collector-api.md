@@ -119,8 +119,10 @@ A `202` is not proof every event was kept. One bad event does not reject the bat
 ## `GET /v1/uninstall`
 
 Used by the extension SDK as the page a browser opens when an extension is removed, with
-`k` set to the write key and `u` to the anonymous id. It always answers `204`, whatever it is
-given, so it cannot be used to test which keys exist.
+`k` set to the write key and `u` to the anonymous id. It answers `204`, whatever it is given, unless the
+project has an uninstall page: then, once the uninstall is counted, it answers `302` to that page,
+exactly as saved, with no part of the query carried along and no referrer. See
+[Open a page after an uninstall](/guide/projects#after-an-uninstall).
 
 ## What the collector works out from each request
 

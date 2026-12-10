@@ -1,5 +1,5 @@
 ---
-source: f72dece77ff428b3
+source: aa94b233816f5aa1
 ---
 
 # Referência do SDK de extensões
@@ -24,7 +24,7 @@ const analytics = initBackground({
 | `writeKey` | `string` | obrigatória | Na tela Configurações do seu painel. Pública por design. |
 | `endpoint` | `string` | `https://analyticstrend.com` | Um coletor diferente do próprio AnalyticsTrend. |
 | `appVersion` | `string` | a `version` do manifesto | A versão da sua extensão, para [Versões](/pt/guide/versions). A partir da 0.6.0, a do manifesto é enviada quando você não informa nenhuma. |
-| `uninstallTracking` | `boolean` | `false` | Registra a URL de desinstalação a cada início. Necessário para funcionar direito no Firefox: veja abaixo. |
+| `uninstallTracking` | `boolean` | `false` | Registra a URL de desinstalação a cada início. Necessário para funcionar direito no Firefox: veja abaixo. A página que o navegador abre em seguida é escolhida nas configurações do projeto. |
 | `onError` | `(error) => void` | nenhum | Só para diagnóstico. Nunca lança erro, nunca muda o comportamento. |
 | `respectGlobalPrivacyControl` | `boolean` | `true` | Enquanto o navegador envia Global Privacy Control, nada é enviado nem guardado. Use `false` só a partir de uma posição jurídica bem pensada. Veja [abaixo](#global-privacy-control). |
 | `clearDataOnGlobalPrivacyControl` | `boolean` | `false` | Também apaga o identificador e a fila guardados quando o sinal aparece. Ignorado quando o sinal não é respeitado. |

@@ -162,6 +162,8 @@
   "errors.tooManySignIns": "5846f9da0a1236be",
   "errors.typeAccountToDelete": "67490b8042e06b78",
   "errors.typeEmailToDelete": "ddf8ab39fc80d3b8",
+  "errors.uninstallPageInvalid": "2c2b6d188c6458e5",
+  "errors.uninstallPageKind": "e064a6a2a161d63e",
   "errors.unsubscribeInvalid": "5c17624e0bf79a8b",
   "errors.webflowBadKey": "c10728b27712ecba",
   "errors.webflowExpired": "9b914799a4a2b935",
