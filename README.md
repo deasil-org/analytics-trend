@@ -69,7 +69,7 @@ Firefox numbers count only people who left it on.
 
 ### Getting started
 
-You need **Node 24.22.3** or a later Node 24 (`engines` in `package.json`), pnpm 11 and
+You need **Node 24.22.3** or a later Node 24 (`engines` in `package.json`), pnpm 12 and
 Docker; the images run 24.22.3. Node 24 is required and is often not the default on a
 machine with several installed: check `node --version` first, because an older one fails the
 build and the tests in ways that do not point at the cause.
