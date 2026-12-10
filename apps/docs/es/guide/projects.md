@@ -1,6 +1,6 @@
 ---
 description: Crear un proyecto, para qué sirve su clave de escritura, renovarla y eliminar un proyecto.
-source: f10fadda93fbd46d
+source: 7e13a3988c418966
 ---
 
 # Proyectos y claves de escritura
@@ -116,8 +116,12 @@ abre, AnalyticsTrend cuenta la desinstalación y luego lleva el navegador a tu p
 recibe nada de la persona: ni clave de escritura, ni identificador anónimo, ni referente. Agrega tus
 propios parámetros `utm_` a la dirección si quieres ver estas visitas en los informes de tu sitio.
 
-Si lo dejas vacío, el navegador abre una página en blanco, como antes. Las desinstalaciones se
-cuentan en ambos casos.
+Si lo dejas vacío, el navegador abre una página en blanco, como antes. Elegir una página no cambia
+cómo se cuentan las desinstalaciones.
+
+**Solo para quien permite los datos de uso.** Cuando alguien desactivó las estadísticas, o su
+navegador envía Global Privacy Control, el SDK borra el enlace de desinstalación: no se cuenta
+nada y no se abre ninguna página.
 
 ## Renovar la clave {#rotating-the-key}
 

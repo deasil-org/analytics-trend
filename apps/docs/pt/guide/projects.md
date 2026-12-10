@@ -1,6 +1,6 @@
 ---
 description: Criar um projeto, para que serve a chave de escrita, trocá-la e excluir um projeto.
-source: f10fadda93fbd46d
+source: 7e13a3988c418966
 ---
 
 # Projetos e chaves de escrita
@@ -116,8 +116,12 @@ recebe nada sobre a pessoa: nem chave de escrita, nem identificador anônimo, ne
 Adicione os seus próprios parâmetros `utm_` ao endereço se quiser ver essas visitas nos relatórios
 do seu site.
 
-Se ficar vazio, o navegador abre uma página em branco, como antes. As desinstalações são contadas
-nos dois casos.
+Se ficar vazio, o navegador abre uma página em branco, como antes. Escolher uma página não muda
+como as desinstalações são contadas.
+
+**Só para quem permite dados de uso.** Quando alguém desativou as estatísticas, ou o navegador
+envia Global Privacy Control, o SDK apaga o link de desinstalação: nada é contado e nenhuma
+página abre.
 
 ## Trocar a chave {#rotating-the-key}
 

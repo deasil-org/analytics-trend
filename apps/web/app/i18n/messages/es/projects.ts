@@ -64,7 +64,7 @@ export default {
     uninstallPageHeading: "Después de una desinstalación",
     uninstallPageLabel: "Abrir esta página",
     uninstallPageHelp:
-        "Cuando alguien quita tu extensión, su navegador abre esta página. AnalyticsTrend cuenta primero la desinstalación y luego lo envía aquí sin ningún identificador. Déjalo vacío para una página en blanco.",
+        "Cuando alguien quita tu extensión, su navegador abre esta página, si permite los datos de uso: si los desactivó, el SDK borra el enlace de desinstalación. AnalyticsTrend cuenta primero la desinstalación y luego lo envía aquí sin ningún identificador. Déjalo vacío para una página en blanco.",
     uninstallPageSaved: "Página de desinstalación guardada.",
     uninstallPageNotSaved: "No se pudo guardar la página de desinstalación.",
     uninstallPageNeedsWrite:
