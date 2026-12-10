@@ -1,10 +1,13 @@
 ---
-source: e2eb111cddf454cc
+source: 831601adf6a80ea0
 ---
 
 # Referenz des Web-SDKs
 
 `@analyticstrend/web`. Für gewöhnliche Websites.
+
+Als Script-Tag mit gzip komprimiert etwa 4 KB; `init` und `track` bleiben unter 4 KB, wenn Ihr
+Bundler sie einbindet.
 
 ## `init(options)` {#init-options}
 

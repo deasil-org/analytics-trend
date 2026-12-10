@@ -2,6 +2,9 @@
 
 `@analyticstrend/web`. For ordinary websites.
 
+About 4 KB gzipped as a script tag; `init` and `track` come to under 4 KB when your bundler
+builds them in.
+
 ## `init(options)`
 
 Call once per page load. Returns a client.

@@ -11,7 +11,7 @@ Thank you for helping. Bug reports, fixes and translations are all welcome.
 
 ## Setting up
 
-[Getting started](README.md#getting-started) in the README has the steps: Node 24, pnpm 11,
+[Getting started](README.md#getting-started) in the README has the steps: Node 24, pnpm 12,
 Docker for Postgres, and the environment file.
 
 ```bash
@@ -23,6 +23,13 @@ pnpm fmt           # oxfmt, 4 spaces
 
 The code is formatted with oxfmt, never prettier: `pnpm lint` fails if prettier appears
 anywhere.
+
+## Dependencies
+
+Every dependency is an exact version (`1.2.3`, never `^1.2.3`), and `pnpm add` writes it that
+way. pnpm installs no release until it has been public for 6 days, so a compromised or broken
+release is usually caught first; `pnpm-workspace.yaml` lists the few exceptions, such as a
+security fix, and why.
 
 ## What every change is checked against
 

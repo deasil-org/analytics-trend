@@ -1,5 +1,5 @@
 ---
-source: 88fbe3618c13ff0e
+source: d9c1cb2697e254d7
 ---
 
 # Auf einer Website installieren
@@ -7,6 +7,9 @@ source: 88fbe3618c13ff0e
 Für eine gewöhnliche Website: die Landingpage Ihrer Erweiterung, Ihre Dokumentation, Ihre
 Marketingseiten. Wenn Sie eine Erweiterung messen, folgen Sie stattdessen der Anleitung für
 [Chrome](/de/guide/install-chrome) oder [Firefox](/de/guide/install-firefox).
+
+Das SDK ist leicht: als Script-Tag mit gzip komprimiert etwa 4 KB, mit `init` und `track` aus
+npm gebündelt unter 4 KB.
 
 ## 1. Das Paket installieren {#_1-install-the-package}
 

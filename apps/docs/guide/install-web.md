@@ -4,6 +4,9 @@ For an ordinary site: your extension's landing page, your documentation, your ma
 you are instrumenting an extension, use the [Chrome](/guide/install-chrome) or
 [Firefox](/guide/install-firefox) guide instead.
 
+The SDK is light: about 4 KB gzipped as a script tag, and under 4 KB with `init` and `track`
+bundled from npm.
+
 ## 1. Install the package
 
 ```bash

@@ -1,10 +1,13 @@
 ---
-source: e2eb111cddf454cc
+source: 831601adf6a80ea0
 ---
 
 # Referencia del SDK web
 
 `@analyticstrend/web`. Para sitios web corrientes.
+
+Unos 4 KB comprimido con gzip como etiqueta script; `init` y `track` ocupan menos de 4 KB cuando
+tu empaquetador los incluye.
 
 ## `init(options)` {#init-options}
 
