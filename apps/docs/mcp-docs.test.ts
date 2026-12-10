@@ -118,15 +118,43 @@ describe.each(LOCALES)("in %s", (locale) => {
         });
 
         it("gives steps for each client it names", () => {
-            for (const client of ["Claude Code", "Claude Desktop", "Cursor", "VS Code"]) {
-                expect(hasHeading(guide, client.toLowerCase().replace(/ /g, "-")), client).toBe(
-                    true,
-                );
+            for (const client of ["Claude Code", "Claude Desktop", "VS Code", "GitHub Copilot"]) {
                 expect(guide, client).toMatch(new RegExp(`^### ${client}( \\{#[^}]+\\})?$`, "m"));
             }
+            for (const id of ["claude-code", "claude-desktop", "cursor", "vs-code", "copilot"]) {
+                expect(hasHeading(guide, id), id).toBe(true);
+            }
+            // Cursor became Grok Build on 30 November 2026; the old name stays
+            // beside the new one, and so does the anchor older links use.
+            expect(guide).toMatch(/^### Grok Build \([^)]*Cursor\) \{#cursor\}$/m);
             expect(guide).toContain(
                 "claude mcp add --transport http analyticstrend https://analyticstrend.com/mcp",
             );
+        });
+
+        // A one-click link carries the server's address and nothing else: no
+        // token, so the app signs in, and nothing a reader could not see.
+        it("offers one-click links that add only the server, to sign in to", () => {
+            const oneClick = section(guide, "one-click");
+            const cursor = oneClick.match(
+                /\(cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?([^)]+)\)/,
+            );
+            const vscode = oneClick.match(
+                /\(https:\/\/insiders\.vscode\.dev\/redirect\/mcp\/install\?([^)]+)\)/,
+            );
+            expect(cursor, "Grok Build").not.toBeNull();
+            expect(vscode, "VS Code").not.toBeNull();
+            const grok = new URLSearchParams(cursor![1]);
+            expect(grok.get("name")).toBe("analyticstrend");
+            expect(JSON.parse(atob(grok.get("config")!))).toEqual({
+                url: "https://analyticstrend.com/mcp",
+            });
+            const code = new URLSearchParams(vscode![1]);
+            expect(code.get("name")).toBe("analyticstrend");
+            expect(JSON.parse(code.get("config")!)).toEqual({
+                type: "http",
+                url: "https://analyticstrend.com/mcp",
+            });
         });
 
         it("names the manage access as the approval page does", async () => {
@@ -140,14 +168,18 @@ describe.each(LOCALES)("in %s", (locale) => {
             expect(guide).toMatch(says(words.anAdmin));
         });
 
-        it("leads with signing in, with steps for Claude's and ChatGPT's connectors", () => {
+        it("leads with one click, then signing in, with steps for Claude, ChatGPT and Gemini", () => {
             const afterStart = guide.slice(guide.search(/^## .*{#before-you-start}$/m));
             const headings = [...afterStart.matchAll(/^## .*$/gm)].map(([line]) => line);
-            expect(headings[1], "the first section after Before you start").toMatch(/{#sign-in}$/);
+            expect(headings[1], "the first section after Before you start").toMatch(
+                /{#one-click}$/,
+            );
+            expect(headings[2], "the second").toMatch(/{#sign-in}$/);
             expect(hasHeading(guide, "sign-in")).toBe(true);
             const signIn = section(guide, "sign-in");
             expect(signIn).toMatch(/^### Claude( {#[^}]+})?$/m);
             expect(signIn).toMatch(/^### ChatGPT( {#[^}]+})?$/m);
+            expect(signIn).toMatch(/^### Gemini( {#[^}]+})?$/m);
             expect(signIn).toContain("https://analyticstrend.com/mcp");
         });
 
