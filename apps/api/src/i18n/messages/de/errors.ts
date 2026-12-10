@@ -101,6 +101,9 @@ export default {
 
     projectKind: "Die Art muss 'web', 'extension' oder 'app' sein",
     originsList: "allowedOrigins muss eine Liste sein",
+    uninstallPageInvalid:
+        "Die Seite muss eine https-Adresse sein, etwa https://example.com/auf-wiedersehen",
+    uninstallPageKind: "Nur ein Erweiterungsprojekt hat eine Seite nach der Deinstallation",
     appAnyOrigin:
         "Eine App nimmt Anfragen von überall an: Ihr Schreibschlüssel ist ihr Berechtigungsnachweis",
     originExtensionId:
