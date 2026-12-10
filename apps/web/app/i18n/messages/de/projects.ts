@@ -61,6 +61,14 @@ export default {
         "Schreibschlüssel erneuert. Aktualisieren Sie Ihr Installations-Snippet, um weiter Ereignisse zu senden.",
     originsNotSaved: "Die zugelassenen Domains konnten nicht gespeichert werden.",
     originsSaved: "Zugelassene Domains gespeichert.",
+    uninstallPageHeading: "Nach einer Deinstallation",
+    uninstallPageLabel: "Diese Seite öffnen",
+    uninstallPageHelp:
+        "Wenn jemand Ihre Erweiterung entfernt, öffnet der Browser diese Seite. AnalyticsTrend zählt zuerst die Deinstallation und schickt die Person dann ohne jede Kennung hierher. Leer lassen für eine leere Seite.",
+    uninstallPageSaved: "Seite nach der Deinstallation gespeichert.",
+    uninstallPageNotSaved: "Die Seite nach der Deinstallation konnte nicht gespeichert werden.",
+    uninstallPageNeedsWrite:
+        "Nur Mitglieder, die das Projekt ändern dürfen, können diese Seite festlegen.",
     originNotAllowed: "Diese Herkunft konnte nicht zugelassen werden.",
     originAllowed: "{origin} ist zugelassen.",
     typeExactly: "Geben Sie {name} genau ein, um es zu löschen.",

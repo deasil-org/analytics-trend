@@ -61,6 +61,14 @@ export default {
         "Clave de escritura renovada. Actualiza tu fragmento de instalación para seguir enviando eventos.",
     originsNotSaved: "No se pudieron guardar los dominios permitidos.",
     originsSaved: "Dominios permitidos guardados.",
+    uninstallPageHeading: "Después de una desinstalación",
+    uninstallPageLabel: "Abrir esta página",
+    uninstallPageHelp:
+        "Cuando alguien quita tu extensión, su navegador abre esta página. AnalyticsTrend cuenta primero la desinstalación y luego lo envía aquí sin ningún identificador. Déjalo vacío para una página en blanco.",
+    uninstallPageSaved: "Página de desinstalación guardada.",
+    uninstallPageNotSaved: "No se pudo guardar la página de desinstalación.",
+    uninstallPageNeedsWrite:
+        "Solo los miembros que pueden cambiar el proyecto pueden elegir esta página.",
     originNotAllowed: "No se pudo permitir ese origen.",
     originAllowed: "{origin} está permitido.",
     typeExactly: "Escribe {name} exactamente para eliminarlo.",
