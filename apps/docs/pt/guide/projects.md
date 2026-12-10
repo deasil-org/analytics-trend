@@ -1,6 +1,6 @@
 ---
 description: Criar um projeto, para que serve a chave de escrita, trocá-la e excluir um projeto.
-source: 111be97c03f66cb8
+source: f10fadda93fbd46d
 ---
 
 # Projetos e chaves de escrita
@@ -103,6 +103,21 @@ eventos de um script, porque um script pode dizer que vem de qualquer domínio.
 **Enviando de um servidor.** Uma requisição feita fora de um navegador não carrega origem. Assim
 que um projeto tem uma lista, essas requisições são recusadas, então um projeto que também recebe
 eventos de um servidor deve manter a lista vazia.
+
+## Abrir uma página depois de uma desinstalação {#after-an-uninstall}
+
+Um projeto de extensão pode mandar as pessoas para algum lugar quando elas removem a extensão: uma
+página que pergunta o que acharam, ou o que experimentar no lugar. Abra as **Configurações** do
+projeto e preencha **Depois de uma desinstalação** com um endereço https.
+
+O link de desinstalação que o SDK registra aponta para o AnalyticsTrend. Quando o navegador o abre,
+o AnalyticsTrend conta a desinstalação e depois leva o navegador para a sua página. A sua página não
+recebe nada sobre a pessoa: nem chave de escrita, nem identificador anônimo, nem referenciador.
+Adicione os seus próprios parâmetros `utm_` ao endereço se quiser ver essas visitas nos relatórios
+do seu site.
+
+Se ficar vazio, o navegador abre uma página em branco, como antes. As desinstalações são contadas
+nos dois casos.
 
 ## Trocar a chave {#rotating-the-key}
 

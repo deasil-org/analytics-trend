@@ -1,6 +1,6 @@
 ---
 description: Créer un projet, à quoi sert sa clé d’écriture, la renouveler, et supprimer un projet.
-source: 111be97c03f66cb8
+source: f10fadda93fbd46d
 ---
 
 # Projets et clés d’écriture
@@ -110,6 +110,21 @@ venir de n’importe quel domaine.
 **Envoyer depuis un serveur.** Une requête faite hors d’un navigateur ne porte aucune origine.
 Dès qu’un projet a une liste, ces requêtes sont refusées, alors un projet qui reçoit aussi des
 événements d’un serveur doit garder sa liste vide.
+
+## Ouvrir une page après une désinstallation {#after-an-uninstall}
+
+Un projet d’extension peut envoyer les gens quelque part quand ils retirent l’extension : une page
+qui leur demande leur avis, ou quoi essayer à la place. Ouvrez les **Paramètres** du projet et
+remplissez **Après une désinstallation** avec une adresse https.
+
+Le lien de désinstallation que le SDK enregistre pointe vers AnalyticsTrend. Quand le navigateur
+l’ouvre, AnalyticsTrend compte la désinstallation, puis envoie le navigateur vers votre page. Votre
+page ne reçoit rien sur la personne : ni clé d’écriture, ni identifiant anonyme, ni référent.
+Ajoutez vos propres paramètres `utm_` à l’adresse pour voir ces visites dans les rapports de
+votre site.
+
+Laissé vide, le navigateur ouvre une page blanche, comme avant. Les désinstallations sont comptées
+dans les deux cas.
 
 ## Renouveler la clé {#rotating-the-key}
 

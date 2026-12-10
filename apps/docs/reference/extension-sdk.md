@@ -20,7 +20,7 @@ const analytics = initBackground({
 | `writeKey` | `string` | required | From your dashboard's Settings screen. Public by design. |
 | `endpoint` | `string` | `https://analyticstrend.com` | A collector other than AnalyticsTrend's own. |
 | `appVersion` | `string` | the manifest's `version` | Your extension's version, for [Versions](/guide/versions). From 0.6.0 the manifest's is sent when you give none. |
-| `uninstallTracking` | `boolean` | `false` | Registers the uninstall URL on every start. Required for correct behaviour on Firefox — see below. |
+| `uninstallTracking` | `boolean` | `false` | Registers the uninstall URL on every start. Required for correct behaviour on Firefox — see below. The page the browser then opens is set in the project's settings. |
 | `onError` | `(error) => void` | none | Diagnostic only. Never throws, never changes behaviour. |
 | `respectGlobalPrivacyControl` | `boolean` | `true` | While the browser sends Global Privacy Control, nothing is sent or stored. Set `false` only on a considered legal position. See [below](#global-privacy-control). |
 | `clearDataOnGlobalPrivacyControl` | `boolean` | `false` | Also delete the stored identifier and queue when the signal appears. Ignored when the signal is not respected. |

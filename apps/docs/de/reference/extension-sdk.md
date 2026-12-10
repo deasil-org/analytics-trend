@@ -1,5 +1,5 @@
 ---
-source: f72dece77ff428b3
+source: aa94b233816f5aa1
 ---
 
 # Referenz des Erweiterungs-SDKs
@@ -24,7 +24,7 @@ const analytics = initBackground({
 | `writeKey` | `string` | Pflicht | Aus dem Bereich Einstellungen Ihres Dashboards. Absichtlich öffentlich. |
 | `endpoint` | `string` | `https://analyticstrend.com` | Ein anderer Collector als der von AnalyticsTrend. |
 | `appVersion` | `string` | die `version` des Manifests | Die Version Ihrer Erweiterung, für [Versionen](/de/guide/versions). Ab 0.6.0 wird die des Manifests gesendet, wenn Sie keine angeben. |
-| `uninstallTracking` | `boolean` | `false` | Registriert die Deinstallations-URL bei jedem Start. Nötig für korrektes Verhalten in Firefox, siehe unten. |
+| `uninstallTracking` | `boolean` | `false` | Registriert die Deinstallations-URL bei jedem Start. Nötig für korrektes Verhalten in Firefox, siehe unten. Welche Seite der Browser danach öffnet, legen Sie in den Einstellungen des Projekts fest. |
 | `onError` | `(error) => void` | keine | Nur zur Diagnose. Wirft nie, ändert nie das Verhalten. |
 | `respectGlobalPrivacyControl` | `boolean` | `true` | Solange der Browser Global Privacy Control sendet, wird nichts gesendet oder gespeichert. Setzen Sie `false` nur auf Grundlage einer durchdachten rechtlichen Einschätzung. Siehe [unten](#global-privacy-control). |
 | `clearDataOnGlobalPrivacyControl` | `boolean` | `false` | Löscht außerdem die gespeicherte Kennung und Warteschlange, wenn das Signal erscheint. Wird ignoriert, wenn das Signal nicht befolgt wird. |

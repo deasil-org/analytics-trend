@@ -100,6 +100,19 @@ because a script can claim to come from any domain.
 a list, such requests are turned away, so a project that also receives events from a server
 should keep its list empty.
 
+## Open a page after an uninstall {#after-an-uninstall}
+
+An extension project can send people somewhere when they remove the extension: a page asking what
+they thought, or what to try instead. Open the project's **Settings** and fill in **After an
+uninstall** with an https address.
+
+The uninstall link the SDK registers points at AnalyticsTrend. When the browser opens it,
+AnalyticsTrend counts the uninstall, then sends the browser on to your page. Your page receives
+nothing about the person: no write key, no anonymous id, no referrer. Add your own `utm_`
+parameters to the address if you want to see these visits in your site's reports.
+
+Left empty, the browser opens a blank page, as before. Uninstalls are counted either way.
+
 ## Rotating the key
 
 Rotate the key under **Settings** if it is being used to send junk to your project. The new

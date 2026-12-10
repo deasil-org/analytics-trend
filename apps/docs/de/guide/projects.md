@@ -1,6 +1,6 @@
 ---
 description: Ein Projekt anlegen, wofür sein Schreibschlüssel da ist, ihn erneuern und ein Projekt löschen.
-source: 111be97c03f66cb8
+source: f10fadda93fbd46d
 ---
 
 # Projekte und Schreibschlüssel
@@ -108,6 +108,22 @@ beliebigen Domain zu kommen.
 **Von einem Server senden.** Eine Anfrage außerhalb eines Browsers trägt keine Origin. Sobald ein
 Projekt eine Liste hat, werden solche Anfragen abgewiesen, also sollte ein Projekt, das auch
 Ereignisse von einem Server empfängt, seine Liste leer lassen.
+
+## Nach einer Deinstallation eine Seite öffnen {#after-an-uninstall}
+
+Ein Erweiterungsprojekt kann Menschen irgendwohin schicken, wenn sie die Erweiterung entfernen: auf
+eine Seite, die nach ihrer Meinung fragt, oder darauf, was sie stattdessen ausprobieren können.
+Öffnen Sie die **Einstellungen** des Projekts und tragen Sie unter **Nach einer Deinstallation**
+eine https-Adresse ein.
+
+Der Deinstallationslink, den das SDK registriert, zeigt auf AnalyticsTrend. Wenn der Browser ihn
+öffnet, zählt AnalyticsTrend die Deinstallation und leitet den Browser dann auf Ihre Seite weiter.
+Ihre Seite erfährt nichts über die Person: keinen Schreibschlüssel, keine anonyme ID, keinen
+Referrer. Hängen Sie eigene `utm_`-Parameter an die Adresse, wenn Sie diese Besuche in den
+Berichten Ihrer Website sehen möchten.
+
+Bleibt das Feld leer, öffnet der Browser wie bisher eine leere Seite. Deinstallationen werden in
+beiden Fällen gezählt.
 
 ## Den Schlüssel erneuern {#rotating-the-key}
 
