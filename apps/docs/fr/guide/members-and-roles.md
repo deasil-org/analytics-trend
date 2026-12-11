@@ -1,12 +1,12 @@
 ---
 description: Inviter des personnes dans un compte, ce que chaque rôle permet, et comment le dernier admin est protégé.
-source: 08b110464c41754f
+source: 137452e51db5412c
 ---
 
 # Membres et rôles
 
-Avec l’essai gratuit, un compte accueille 5 personnes, invitations en attente comprises : vous et
-quatre autres. Révoquer une invitation ou retirer un membre libère une place. Un compte avec
+Avec l’essai gratuit, un compte accueille 100 personnes, invitations en attente comprises : vous et
+99 autres. Révoquer une invitation ou retirer un membre libère une place. Un compte avec
 une offre payante a des membres illimités.
 
 Un même identifiant peut appartenir à plusieurs comptes. Passez de l’un à l’autre depuis le nom

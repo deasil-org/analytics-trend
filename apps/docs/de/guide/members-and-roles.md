@@ -1,11 +1,11 @@
 ---
 description: Menschen in ein Konto einladen, was jede Rolle darf und wie der letzte Admin geschützt ist.
-source: 08b110464c41754f
+source: 137452e51db5412c
 ---
 
 # Mitglieder und Rollen
 
-In der kostenlosen Testphase fasst ein Konto 5 Personen, offene Einladungen mitgezählt: Sie und vier weitere.
+In der kostenlosen Testphase fasst ein Konto 100 Personen, offene Einladungen mitgezählt: Sie und 99 weitere.
 Eine Einladung zu widerrufen oder ein Mitglied zu entfernen macht einen Platz frei. Ein Konto
 mit einem bezahlten Tarif hat unbegrenzt viele Mitglieder.
 

@@ -25,7 +25,7 @@ export const PAUSE_PERCENT = 120;
 export const WARN_PERCENT = 80;
 export const YEAR_IN_MONTHS = 10;
 // People on an account during the free trial, open invitations included.
-export const TRIAL_MEMBER_LIMIT = 5;
+export const TRIAL_MEMBER_LIMIT = 100;
 // The day after its trial or subscription ends that an account with no plan has its collected data removed.
 export const REMOVAL_DAY = 60;
 
