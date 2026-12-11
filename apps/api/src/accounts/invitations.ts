@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db.ts";
 import type { Role } from "./access.ts";
+import type { ProjectAccess } from "./members.ts";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "./auth.ts";
 import { withAccountLock } from "./members.ts";
 
@@ -54,13 +55,23 @@ export async function mayEmailInvitation(
     );
 }
 
+// projects: what the invitation gives; "all" for an Admin, who sees every one.
 export type InvitationView = {
     id: string;
     email: string;
     role: Role;
     invitedByEmail: string;
     expiresAt: string;
+    projects: ProjectAccess;
 };
+
+// What view() needs of an invitation's projects.
+const PROJECTS_SELECT = {
+    projects: {
+        select: { project: { select: { id: true, name: true } } },
+        orderBy: { project: { createdAt: "asc" } },
+    },
+} as const;
 
 type Tx = Prisma.TransactionClient;
 type Issued = { invitation: InvitationView; token: string };
@@ -75,6 +86,7 @@ function view(row: {
     role: string;
     invitedByEmail: string;
     expiresAt: Date;
+    projects: { project: { id: string; name: string } }[];
 }): InvitationView {
     return {
         id: row.id,
@@ -82,6 +94,7 @@ function view(row: {
         role: row.role as Role,
         invitedByEmail: row.invitedByEmail,
         expiresAt: row.expiresAt.toISOString(),
+        projects: row.role === "admin" ? "all" : row.projects.map(({ project }) => project),
     };
 }
 
@@ -94,6 +107,7 @@ async function issue(
         invitedBy: string | null;
         invitedByEmail: string;
         now: Date;
+        projects: string[];
     },
 ): Promise<Issued> {
     // 32 random bytes, base64url so it survives a URL and a chat client's line
@@ -109,7 +123,9 @@ async function issue(
             invitedByEmail: data.invitedByEmail,
             expiresAt: new Date(data.now.getTime() + INVITATION_TTL_MS),
             createdAt: data.now,
+            projects: { create: data.projects.map((projectId) => ({ projectId })) },
         },
+        include: PROJECTS_SELECT,
     });
     return { invitation: view(row), token };
 }
@@ -121,6 +137,7 @@ export async function openInvitations(
     const rows = await prisma.invitation.findMany({
         where: { accountId, ...openWhere(now) },
         orderBy: { createdAt: "asc" },
+        include: PROJECTS_SELECT,
     });
     return rows.map(view);
 }
@@ -148,13 +165,16 @@ export async function createInvitation(input: {
     accountId: string;
     email: string;
     role: Role;
+    // The projects a Read or Write invitation gives: at least one, all of this
+    // account's. An Admin's gives none, and sees every project.
+    projects: string[];
     invitedBy: { id: string; email: string };
     now?: Date;
     // A plug-in's allowance of members, or null for none.
     allowance?: number | null;
 }): Promise<
     | ({ ok: true } & Issued)
-    | { ok: false; reason: "member" }
+    | { ok: false; reason: "member" | "admin" | "unknown-project" }
     | { ok: false; reason: "seats"; limit: number }
 > {
     const now = input.now ?? new Date();
@@ -169,6 +189,8 @@ export async function createInvitation(input: {
             select: { userId: true },
         });
         if (member) return { ok: false, reason: "member" } as const;
+        const problem = await projectsProblem(tx, accountId, input.role, input.projects);
+        if (problem) return { ok: false, reason: problem } as const;
 
         // Checked before anything changes, and without this address: a re-invite
         // replaces its own invitation, so it never needs a new place.
@@ -186,6 +208,7 @@ export async function createInvitation(input: {
             invitedBy: input.invitedBy.id,
             invitedByEmail: input.invitedBy.email,
             now,
+            projects: input.role === "admin" ? [] : [...new Set(input.projects)],
         });
         return { ok: true, ...issued } as const;
     });
@@ -206,6 +229,7 @@ export async function renewInvitation(
     return withAccountLock(accountId, async (tx) => {
         const old = await tx.invitation.findFirst({
             where: { id: invitationId, accountId, acceptedAt: null, revokedAt: null },
+            include: { projects: { select: { projectId: true } } },
         });
         if (!old) return { ok: false, reason: "missing" } as const;
         // An open invitation keeps its own place. An expired one gave it up, so
@@ -222,6 +246,8 @@ export async function renewInvitation(
             invitedBy: old.invitedBy,
             invitedByEmail: old.invitedByEmail,
             now,
+            // The same projects: renewing never changes what it gives.
+            projects: old.projects.map(({ projectId }) => projectId),
         });
         return { ok: true, ...issued } as const;
     });
@@ -246,6 +272,9 @@ export type InvitationSummary = {
     invitedByEmail: string;
     open: boolean;
     hasLogin: boolean;
+    // A Read or Write invitation none of whose projects is left: it cannot be
+    // accepted, and the page says so.
+    projectGone: boolean;
 };
 
 // What the public invitation page shows. Only someone holding the link can
@@ -265,6 +294,7 @@ export async function readInvitation(
             acceptedAt: true,
             revokedAt: true,
             account: { select: { name: true } },
+            _count: { select: { projects: true } },
         },
     });
     // row.account is null if the account went between the two queries.
@@ -281,12 +311,13 @@ export async function readInvitation(
         invitedByEmail: row.invitedByEmail,
         open: !row.acceptedAt && !row.revokedAt && row.expiresAt > now,
         hasLogin: login !== null,
+        projectGone: row.role !== "admin" && row._count.projects === 0,
     };
 }
 
 export type Acceptance =
     | { ok: true; accountId: string }
-    | { ok: false; reason: "closed" }
+    | { ok: false; reason: "closed" | "project-gone" }
     | { ok: false; reason: "wrong-email"; email: string };
 
 export async function acceptInvitation(
@@ -308,14 +339,18 @@ export async function acceptInvitation(
 
     const { accountId } = invitation;
     return prisma.$transaction(async (tx): Promise<Acceptance> => {
+        const existing = await tx.membership.findUnique({
+            where: { userId_accountId: { userId, accountId } },
+        });
+        // What it gives, read before the link is used: with none of its
+        // projects left it gives nothing, and stays open for an Admin to revoke.
+        const projects = await givenProjects(tx, invitation);
+        if (!existing && projects === null) return { ok: false, reason: "project-gone" };
         // A conditional update, as invite-code redemption does: the database
         // decides which of two simultaneous clicks claims the link.
         const claimed = await tx.invitation.updateMany({
             where: { id: invitation.id, ...openWhere(now) },
             data: { acceptedAt: now },
-        });
-        const existing = await tx.membership.findUnique({
-            where: { userId_accountId: { userId, accountId } },
         });
 
         if (claimed.count === 0) {
@@ -323,17 +358,19 @@ export async function acceptInvitation(
             // than calling the link closed.
             return existing ? { ok: true, accountId } : { ok: false, reason: "closed" };
         }
-        // An existing member keeps their role: an invitation is not a way to
-        // change one.
+        // An existing member keeps their role and projects: an invitation is not
+        // a way to change either.
         if (!existing)
-            await tx.membership.create({ data: { userId, accountId, role: invitation.role } });
+            await tx.membership.create({
+                data: { userId, accountId, role: invitation.role, projects: given(projects) },
+            });
         return { ok: true, accountId };
     });
 }
 
 export type InvitedSignup =
     | { ok: true; userId: string; accountId: string }
-    | { ok: false; reason: "closed" | "weak" | "has-login" };
+    | { ok: false; reason: "closed" | "weak" | "has-login" | "project-gone" };
 
 // A new login made from an invitation: no beta code, because an admin vouched
 // for this address. The address is the invitation's, never typed.
@@ -364,6 +401,8 @@ export async function signUpWithInvitation(
     const passwordHash = await hashPassword(password);
     try {
         return await prisma.$transaction(async (tx): Promise<InvitedSignup> => {
+            const projects = await givenProjects(tx, invitation);
+            if (projects === null) return { ok: false, reason: "project-gone" };
             const claimed = await tx.invitation.updateMany({
                 where: { id: invitation.id, ...openWhere(now) },
                 data: { acceptedAt: now },
@@ -380,7 +419,11 @@ export async function signUpWithInvitation(
                     // proves nothing about who reads mail at the address. The route
                     // sends a confirmation email instead (open beta review I5).
                     memberships: {
-                        create: { accountId: invitation.accountId, role: invitation.role },
+                        create: {
+                            accountId: invitation.accountId,
+                            role: invitation.role,
+                            projects: given(projects),
+                        },
                     },
                 },
             });
@@ -393,4 +436,40 @@ export async function signUpWithInvitation(
         }
         throw error;
     }
+}
+
+// Why a role and a list of projects cannot go together, or null when they can:
+// an Admin has no list, and anyone else needs one, all of this account's.
+export async function projectsProblem(
+    tx: Tx,
+    accountId: string,
+    role: Role,
+    projects: string[],
+): Promise<"admin" | "unknown-project" | null> {
+    if (role === "admin") return projects.length > 0 ? "admin" : null;
+    const ids = [...new Set(projects)];
+    if (ids.length === 0) return "unknown-project";
+    const found = await tx.project.count({ where: { accountId, id: { in: ids } } });
+    return found === ids.length ? null : "unknown-project";
+}
+
+// The projects an invitation gives now, as ids: "all" for an Admin's, and
+// null for a Read or Write one none of whose projects is left.
+async function givenProjects(
+    tx: Tx,
+    invitation: { id: string; role: string },
+): Promise<string[] | "all" | null> {
+    if (invitation.role === "admin") return "all";
+    const rows = await tx.invitationProject.findMany({
+        where: { invitationId: invitation.id },
+        select: { projectId: true },
+    });
+    return rows.length > 0 ? rows.map(({ projectId }) => projectId) : null;
+}
+
+// A new membership's project rows, from givenProjects.
+function given(projects: string[] | "all" | null) {
+    return Array.isArray(projects)
+        ? { create: projects.map((projectId) => ({ projectId })) }
+        : undefined;
 }

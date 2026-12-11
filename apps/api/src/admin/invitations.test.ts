@@ -4,6 +4,7 @@ import { prisma } from "../db.ts";
 import { recordingSender } from "../mail/record.ts";
 import type { Mail } from "../mail/send.ts";
 import { allOpenInvitations, resendInvitation } from "./invitations.ts";
+import { everyProjectFor } from "../test-utils/member-projects.ts";
 
 // Every open invitation, and a way to send one again past the daily caps.
 
@@ -39,6 +40,16 @@ async function seed() {
     await prisma.membership.create({
         data: { userId: admin.id, accountId: account.id, role: "admin" },
     });
+    // A project for Read and Write invitations to give.
+    await prisma.project.create({
+        data: {
+            name: "site",
+            kind: "web",
+            writeKey: `wk_admin_invites_${account.id}`,
+            accountId: account.id,
+        },
+    });
+
     const op = await prisma.user.create({
         data: { email: `op${DOMAIN}`, passwordHash: "x", isOperator: true },
     });
@@ -47,6 +58,7 @@ async function seed() {
             accountId: account.id,
             email,
             role: "write",
+            projects: await everyProjectFor(account.id, "write"),
             invitedBy: { id: admin.id, email: admin.email },
         });
         if (!result.ok) throw new Error(result.reason);

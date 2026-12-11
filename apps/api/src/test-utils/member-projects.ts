@@ -19,3 +19,11 @@ export async function listEveryProject(accountId: string): Promise<void> {
         skipDuplicates: true,
     });
 }
+
+// For tests whose subject is not which projects an invitation gives: every
+// project the account has now, or none for an Admin's.
+export async function everyProjectFor(accountId: string, role: string): Promise<string[]> {
+    if (role === "admin") return [];
+    const projects = await prisma.project.findMany({ where: { accountId }, select: { id: true } });
+    return projects.map(({ id }) => id);
+}
