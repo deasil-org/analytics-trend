@@ -54,7 +54,7 @@ export default {
     claimNoFingerprintingText: "Eine zufällige ID, auf ein Projekt beschränkt.",
     claimNoIp: "Keine IP-Adressen gespeichert",
     claimNoIpText: "Die IP-Adresse ergibt eine Region und wird dann verworfen.",
-    trial: "Keine Karte. Kostenlos, bis die kostenpflichtigen Tarife starten, danach drei Monate gratis für jedes neue Konto.",
+    trial: "Keine Karte. Drei Monate gratis für jedes neue Konto.",
 
     lastUpdated: "Zuletzt aktualisiert: {date}",
     onThisPage: "Auf dieser Seite",

@@ -1,12 +1,12 @@
 ---
-source: 7680907b27603aa0
+source: fefa84ef6c7a08eb
 ---
 
 # Tarife und Nutzung
 
-AnalyticsTrend berechnet nach den Ereignissen, die Ihre Projekte jeden Monat senden. Jeder Tarif
-hat alle Funktionen und unbegrenzt viele Projekte. Kostenpflichtige Tarife sind noch nicht
-geöffnet: Bis dahin ist jedes Konto in der kostenlosen Testphase.
+AnalyticsTrend berechnet nach den Ereignissen, die Ihre Projekte jeden Monat senden. Jeder Tarif hat
+alle Funktionen und unbegrenzt viele Projekte. Jedes neue Konto beginnt mit einer kostenlosen
+Testphase von drei Monaten.
 
 | Tarif | Ereignisse im Monat | Erfassung pausiert bei | US-Dollar | Kanadische Dollar | Euro |
 | --- | --- | --- | --- | --- | --- |
@@ -20,22 +20,21 @@ geöffnet: Bis dahin ist jedes Konto in der kostenlosen Testphase.
 | Scale jährlich | 5.000.000 | 6.000.000 | 790 $ | 1.090 CA$ | 790 € |
 
 Ein Jahr kostet zehn Monate. Bei einem Jahrestarif bleiben die Ereignisse eine monatliche Grenze.
-Zu den Preisen kommen die geltenden Steuern: Kanadische Dollar (CA$) in Kanada, Euro (€) in der
-Europäischen Union und US-Dollar ($) überall sonst. Es entscheidet das Rechnungsland, das Sie
-beim Bezahlen angeben.
+Die Preise gelten in kanadischen Dollar (CA$) in Kanada, in Euro (€) in der Europäischen Union und
+in US-Dollar ($) überall sonst. Es entscheidet das Rechnungsland, das Sie beim Bezahlen angeben.
+Euro-Preise enthalten die Mehrwertsteuer; Dollar-Preise verstehen sich zuzüglich anfallender
+Steuern, die beim Bezahlen hinzukommen.
 
 ## Die kostenlose Testphase {#the-free-trial}
 
-Keine Karte. Die Testphase ist kostenlos, bis die kostenpflichtigen Tarife starten, danach
-bekommt jedes neue Konto drei Monate. Eine Testphase hat keine Ereignisgrenze; die Erfassung
-pausiert erst jenseits von 6.000.000 Ereignissen im Monat, wie bei Scale. **Abrechnung**
+Keine Karte. Jedes neue Konto bekommt drei Monate. Eine Testphase hat keine Ereignisgrenze; die
+Erfassung pausiert erst jenseits von 6.000.000 Ereignissen im Monat, wie bei Scale. **Abrechnung**
 in Ihren Kontoeinstellungen zeigt den Tarif, zu dem Ihre Nutzung passt, damit Sie wissen, was Sie
 zahlen werden, bevor die Testphase endet.
 
 ## Wenn eine Testphase endet {#when-a-trial-ends}
 
-Sobald die kostenpflichtigen Tarife geöffnet sind, dauert eine Testphase drei Monate. Endet sie
-ohne Tarif, geht nicht sofort etwas verloren:
+Eine Testphase dauert drei Monate. Endet sie ohne Tarif, geht nicht sofort etwas verloren:
 
 | Tage nach Ende der Testphase | Was passiert |
 | --- | --- |
@@ -55,10 +54,19 @@ ab dem Ende des bezahlten Zeitraums.
 
 ## Bezahlen {#paying}
 
-Die Admins eines Kontos wählen einen Tarif unter **Abrechnung** in den Kontoeinstellungen,
-monatlich oder jährlich, und verwalten dort Karte, Rechnungen und Kündigung. Die Zahlung erfolgt
-auf den eigenen Seiten unseres Zahlungsanbieters; Ihre E-Mail-Adresse und Ihr Kontoname gehen an
-ihn, um das Abonnement einzurichten.
+Die Admins eines Kontos wählen einen Tarif unter **Abrechnung** in den Kontoeinstellungen, monatlich
+oder jährlich, und verwalten dort Karte, Rechnungen und Kündigung. Ein Tarif verlängert sich, bis er
+gekündigt wird.
+
+Die Tarife werden über Link verkauft, die Bezahlseite von Stripe, die als Verkäufer auftritt:
+Bezahlt wird auf den Seiten von Link, die Belege kommen von Link, und auf der Kartenabrechnung steht
+`LINK.COM*`. Ihre E-Mail-Adresse, der Name des Kontos und was Link beim Bezahlen abfragt, gehen an
+Stripe und Link, um das Abonnement einzurichten. Kartendaten erreichen uns nie.
+
+Eine Kündigung unter **Abrechnung** beendet den Tarif sofort und erstattet die ungenutzte Zeit auf
+die Karte, mit der bezahlt wurde, abzüglich der Zahlungsgebühren dieser Zahlung. Das Löschen des
+Kontos tut dasselbe. Die [Erstattungsrichtlinie](https://analyticstrend.com/de/refunds) nennt die
+Einzelheiten.
 
 ## Was zählt {#what-counts}
 

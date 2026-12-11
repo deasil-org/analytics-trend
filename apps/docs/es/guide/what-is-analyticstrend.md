@@ -1,5 +1,5 @@
 ---
-source: e4f1b24949d40a2a
+source: 1e196edd1e12135d
 ---
 
 # Qué es AnalyticsTrend
@@ -155,9 +155,8 @@ cualquiera de fuera del dominio aparece como Externo. Consulta [tu cuenta](/es/g
 
 ## Cuánto cuesta {#what-it-costs}
 
-Una prueba gratuita, sin tarjeta: gratis hasta que abran los planes de pago, y después tres
-meses para cada cuenta nueva. Los planes empiezan en 9 US$, 12 CAD o 9 € al mes; consulta
-[Planes y uso](/es/guide/plans-and-usage).
+Una prueba gratuita de tres meses para cada cuenta nueva, sin tarjeta. Los planes empiezan en 9 US$,
+12 CAD o 9 € al mes; consulta [Planes y uso](/es/guide/plans-and-usage).
 
 ## Dónde están los datos {#where-the-data-lives}
 

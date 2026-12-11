@@ -1,12 +1,12 @@
 ---
-source: 7680907b27603aa0
+source: fefa84ef6c7a08eb
 ---
 
 # Planes y uso
 
 AnalyticsTrend cobra según los eventos que tus proyectos envían cada mes. Cada plan incluye todas
-las funciones y proyectos ilimitados. Los planes de pago aún no están abiertos: hasta entonces,
-todas las cuentas están en la prueba gratuita.
+las funciones y proyectos ilimitados. Cada cuenta nueva empieza con una prueba gratuita de tres
+meses.
 
 | Plan | Eventos al mes | La recopilación se pausa en | Dólares estadounidenses | Dólares canadienses | Euros |
 | --- | --- | --- | --- | --- | --- |
@@ -19,23 +19,22 @@ todas las cuentas están en la prueba gratuita.
 | Pro anual | 2.000.000 | 2.400.000 | 390 US$ | 540 CAD | 390 € |
 | Scale anual | 5.000.000 | 6.000.000 | 790 US$ | 1090 CAD | 790 € |
 
-Un año cuesta diez meses. En un plan anual, los eventos siguen siendo un límite mensual. A los
-precios se suman los impuestos aplicables: dólares canadienses (CAD) en Canadá, euros (€) en la
-Unión Europea y dólares estadounidenses (US$) en el resto. Decide el país de facturación que
-indiques al pagar.
+Un año cuesta diez meses. En un plan anual, los eventos siguen siendo un límite mensual. Los precios
+están en dólares canadienses (CAD) en Canadá, en euros (€) en la Unión Europea y en dólares
+estadounidenses (US$) en el resto. Decide el país de facturación que indiques al pagar. Los precios
+en euros incluyen el IVA; a los precios en dólares se suman los impuestos donde correspondan, al
+pagar.
 
 ## La prueba gratuita {#the-free-trial}
 
-Sin tarjeta. La prueba es gratuita hasta que abran los planes de pago, y después cada cuenta
-nueva tiene tres meses. Una prueba no tiene límite de eventos; la recopilación solo se pausa
-pasados 6.000.000 de eventos en un mes, como en Scale. **Facturación**, en los ajustes de tu
-cuenta, muestra el plan que encaja con tu uso, para que sepas cuánto pagarás antes de que acabe
-la prueba.
+Sin tarjeta. Cada cuenta nueva tiene tres meses. Una prueba no tiene límite de eventos; la
+recopilación solo se pausa pasados 6.000.000 de eventos en un mes, como en Scale. **Facturación**,
+en los ajustes de tu cuenta, muestra el plan que encaja con tu uso, para que sepas cuánto pagarás
+antes de que acabe la prueba.
 
 ## Cuando termina una prueba {#when-a-trial-ends}
 
-Una vez abiertos los planes de pago, una prueba dura tres meses. Si termina sin un plan, no se
-pierde nada de inmediato:
+Una prueba dura tres meses. Si termina sin un plan, no se pierde nada de inmediato:
 
 | Días después del fin de la prueba | Qué pasa |
 | --- | --- |
@@ -56,9 +55,17 @@ desde el final del periodo pagado.
 ## Pagar {#paying}
 
 Los Admins de una cuenta eligen un plan en **Facturación**, en los ajustes de la cuenta, mensual o
-anual, y gestionan desde ahí la tarjeta, las facturas y la cancelación. El pago se hace en las
-propias páginas de nuestro proveedor de pagos; tu correo y el nombre de tu cuenta se le envían
-para configurar la suscripción.
+anual, y gestionan desde ahí la tarjeta, las facturas y la cancelación. Un plan se renueva hasta que
+se cancela.
+
+Los planes se venden a través de Link, la página de pago de Stripe, que es el vendedor: el pago se
+hace en las páginas de Link, los recibos vienen de Link y en el extracto de la tarjeta aparece
+`LINK.COM*`. Tu correo, el nombre de la cuenta y lo que Link pida al pagar van a Stripe y a Link
+para configurar la suscripción. Los datos de la tarjeta nunca nos llegan.
+
+Cancelar en **Facturación** termina el plan de inmediato y reembolsa el tiempo no usado a la tarjeta
+que pagó, menos las comisiones de ese pago. Eliminar la cuenta hace lo mismo. La [política de
+reembolsos](https://analyticstrend.com/es/refunds) tiene los detalles.
 
 ## Qué cuenta {#what-counts}
 
