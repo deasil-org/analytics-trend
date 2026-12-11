@@ -12,6 +12,9 @@ const ACCOUNT = "vitest-plugin-context";
 const DOMAIN = "@plugin-context.test";
 // Outside the rollup's window, so rollup.test.ts never rewrites these rows.
 const LONG_AGO = new Date("2020-01-15T00:00:00.000Z");
+// A raw event within the 90 days kept, and outside the rollup's recomputed days: a
+// rollup elsewhere in the suite prunes older raw events in every project.
+const RAW_EVENT_AT = new Date(Date.now() - 30 * 86_400_000);
 
 async function cleanup() {
     const ids = (
@@ -91,7 +94,7 @@ async function project(accountId: string, name: string, isDemo = false) {
             projectId,
             name: "page_view",
             anonymousId: "anon-1",
-            ts: LONG_AGO,
+            ts: RAW_EVENT_AT,
             client: "web",
             clientVersion: "0.1.0",
         },
