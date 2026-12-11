@@ -1,5 +1,5 @@
 ---
-source: 7680907b27603aa0
+source: dadf85628b99d04b
 ---
 
 # Tarife und Nutzung
@@ -68,14 +68,14 @@ zählt nicht, ebenso wenig wie alles von einem Crawler oder einem Headless-Brows
 wird, bevor es gespeichert wird. Die Zahlen werden stündlich aktualisiert.
 
 **Nutzung** zeigt den bisherigen Monat, den Anteil jedes Projekts und die sechs Monate
-davor. Jedes Mitglied des Kontos kann es sehen.
+davor. Nur die Admins des Kontos können es sehen.
 
 ## Warnungen {#warnings}
 
 Bei einem kostenpflichtigen Tarif bekommen die Admins des Kontos eine E-Mail, wenn seine
 Ereignisse in diesem Monat 80 % des Tarifs erreichen, und erneut bei 100 %. War das Konto auch im
-Vormonat darüber, nennt die zweite E-Mail den passenden Tarif. Admins und Mitglieder mit
-Schreiben sehen außerdem ein Banner im Dashboard, solange das Konto darüber liegt.
+Vormonat darüber, nennt die zweite E-Mail den passenden Tarif. Admins sehen außerdem ein
+Banner im Dashboard, solange das Konto darüber liegt.
 
 Diese E-Mails betreffen Ihr Konto, also gehen sie immer an seine Admins.
 

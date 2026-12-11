@@ -1,6 +1,6 @@
 ---
-description: Convidar pessoas para uma conta, o que cada papel pode fazer e como o último admin é protegido.
-source: 137452e51db5412c
+description: Convidar pessoas para uma conta, o que cada papel pode fazer, quais projetos cada membro vê e como o último admin é protegido.
+source: 7db7b38d90fb9fd1
 ---
 
 # Membros e papéis
@@ -18,14 +18,18 @@ Todo membro tem um de três papéis em cada conta a que pertence.
 
 | Ação | Leitura | Escrita | Admin |
 |---|---|---|---|
-| Ver todos os relatórios e configurações de projeto | ✓ | ✓ | ✓ |
-| Ver a chave de escrita de um projeto | ✓ | ✓ | ✓ |
-| Ver os membros e os convites em aberto | ✓ | ✓ | ✓ |
+| Ver todos os relatórios e configurações dos seus projetos | ✓ | ✓ | ✓ |
+| Ver a chave de escrita dos seus projetos | ✓ | ✓ | ✓ |
+| Ver os membros e os convites em aberto | | | ✓ |
+| Ver o uso | | | ✓ |
 | Criar um projeto; trocar uma chave de escrita | | ✓ | ✓ |
 | Excluir um projeto | | | ✓ |
 | Convidar pessoas; mudar papéis; remover membros | | | ✓ |
 | Adicionar e verificar domínios | | | ✓ |
 | Renomear ou excluir a conta | | | ✓ |
+
+Um Admin vê todos os projetos da conta. Um membro com Leitura ou Escrita vê só os projetos que um
+Admin escolheu para ele: veja [escolher os projetos de um membro](#choosing-a-members-projects).
 
 A cobrança também vai ser só para admins quando chegar. Até lá, toda conta está no teste grátis.
 
@@ -38,8 +42,9 @@ rebaixado até que outra pessoa vire admin.
 
 ## Convidar alguém {#inviting-someone}
 
-Em **Conta → Membros**, um admin escolhe **Convidar alguém** e digita um endereço de e-mail e um
-papel. Leitura é o padrão, porque é o mais seguro de entregar por engano.
+Em **Conta → Membros**, um admin escolhe **Convidar alguém** e digita um endereço de e-mail, um
+papel e, para Leitura ou Escrita, os projetos que a pessoa vai ver. Leitura é o padrão, porque é o
+mais seguro de entregar por engano.
 
 Convidar espera o seu próprio endereço de e-mail ser confirmado. Até lá, o painel avisa, com um
 botão que envia um novo link de confirmação.
@@ -96,6 +101,32 @@ Quando um membro pede uma redefinição por e-mail, todos os admins das contas d
 e a redefinição espera 7 dias. Se algo parecer estranho, escolha **Cancelar a redefinição** no menu
 dele. O seu próprio login em duas etapas fica em **Conta → Geral**. Veja
 [entrar e sair](/pt/guide/accounts#signing-in-and-out).
+
+## Escolher os projetos de um membro {#choosing-a-members-projects}
+
+Um Admin vê todos os projetos da conta, inclusive os criados depois. Um membro com Leitura ou
+Escrita vê só os projetos da lista dele. Um admin os marca em **Projetos** ao convidar alguém, e os
+muda com **Editar**, no menu do membro. A coluna **Projetos** em **Conta → Membros** diz **Todos**
+para um Admin, ou quantos projetos cada um dos outros tem.
+
+- **Todos os projetos** marca todos os projetos que existem agora. Um projeto criado depois não é
+  adicionado: um admin o adiciona na página do membro.
+- Um membro com Escrita que cria um projeto o recebe na lista dele.
+- Um projeto que não está na lista de um membro não existe para ele: as páginas, os links e a API
+  respondem como se ele não existisse. Os e-mails e os tokens de acesso do membro cobrem só os
+  projetos dele.
+- Um membro com Leitura ou Escrita não vê nada da conta como um todo: nem os membros, nem os
+  convites, nem o uso.
+- Tornar alguém Admin dá a essa pessoa todos os projetos. Mudar um Admin para Escrita ou Leitura
+  mantém marcados todos os projetos que existem naquele momento; desmarque os que ele não deve
+  mais ver.
+- Um convite dá os projetos para os quais foi feito, e nenhum outro, mesmo quando o link é
+  renovado. Se todos forem excluídos antes de ele ser aceito, a página do convite diz que o
+  projeto não está mais disponível, e o convite não pode ser aceito. Convide a pessoa de novo para
+  outro projeto.
+
+Uma agência pode manter uma só conta para todos os clientes, e convidar cada cliente como membro
+com Leitura que vê só os próprios sites.
 
 ## Tokens de acesso {#access-tokens}
 

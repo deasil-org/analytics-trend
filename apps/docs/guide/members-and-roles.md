@@ -1,5 +1,5 @@
 ---
-description: Inviting people to an account, what each role can do, and how the last admin is protected.
+description: Inviting people to an account, what each role can do, choosing which projects each member sees, and how the last admin is protected.
 ---
 
 # Members and roles
@@ -17,14 +17,18 @@ Every member has one of three roles in each account they belong to.
 
 | Action | Read | Write | Admin |
 |---|---|---|---|
-| View every report and project setting | ✓ | ✓ | ✓ |
-| See a project's write key | ✓ | ✓ | ✓ |
-| See members and open invitations | ✓ | ✓ | ✓ |
+| View every report and setting of their projects | ✓ | ✓ | ✓ |
+| See the write key of their projects | ✓ | ✓ | ✓ |
+| See members and open invitations | | | ✓ |
+| See usage | | | ✓ |
 | Create a project; rotate a write key | | ✓ | ✓ |
 | Delete a project | | | ✓ |
 | Invite people; change roles; remove members | | | ✓ |
 | Add and verify domains | | | ✓ |
 | Rename or delete the account | | | ✓ |
+
+An Admin sees every project in the account. A Read or Write member sees only the projects an
+Admin chose for them: see [choosing a member's projects](#choosing-a-members-projects).
 
 Billing will be admin-only too when it arrives. Until then every account is on the free trial.
 
@@ -36,8 +40,9 @@ demoted until someone else is made an admin.
 
 ## Inviting someone
 
-Under **Account → Members**, an admin chooses **Invite someone**, then enters an email address and a
-role. Read is the default, because it is the safest thing to hand out by mistake.
+Under **Account → Members**, an admin chooses **Invite someone**, then enters an email address, a
+role and, for Read or Write, the projects they will see. Read is the default, because it is the
+safest thing to hand out by mistake.
 
 Inviting waits until your own email address is confirmed. Until then the dashboard says so, with
 a button that sends a new confirmation link.
@@ -93,6 +98,31 @@ When a member asks for a reset by email, every admin of their accounts is emaile
 waits 7 days. If it does not sound right, choose **Cancel the reset** from their menu. Your own
 two-factor sign-in is on **Account → General**. See
 [signing in and out](/guide/accounts#signing-in-and-out).
+
+## Choosing a member's projects {#choosing-a-members-projects}
+
+An Admin sees every project in the account, including the ones created later. A Read or Write
+member sees only the projects on their list. An admin ticks them under **Projects** when inviting
+someone, and changes them with **Edit**, in the member's menu. The **Projects** column on
+**Account → Members** says **All** for an Admin, or how many projects anyone else has.
+
+- **All projects** ticks every project there is now. A project created later is not added: an
+  admin adds it on the member's page.
+- A Write member who creates a project gets it on their list.
+- A project that is not on a member's list does not exist for them: its pages, its links and the
+  API answer as if it were missing. Their emails and their access tokens cover their projects
+  only.
+- A Read or Write member sees nothing of the account as a whole: not its members, its invitations
+  or its usage.
+- Making someone an Admin gives them every project. Changing an Admin to Write or Read keeps every
+  project there is then ticked; untick the ones they should no longer see.
+- An invitation grants the projects it was made for and no others, even when its link is renewed.
+  If every one of them is deleted before it is accepted, the invitation page says the project is
+  no longer available, and the invitation cannot be accepted. Invite them again to another
+  project.
+
+An agency can keep one account for all its clients, and invite each client as a Read member who
+sees only their own sites.
 
 ## Access tokens
 

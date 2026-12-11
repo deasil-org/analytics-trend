@@ -1,5 +1,5 @@
 ---
-source: 7680907b27603aa0
+source: dadf85628b99d04b
 ---
 
 # Offres et utilisation
@@ -69,14 +69,14 @@ d’un navigateur sans interface, écarté avant d’être stocké. Les compteur
 les heures.
 
 **Utilisation** affiche le mois en cours, la part de chaque projet et les six mois
-précédents. Chaque membre du compte peut le voir.
+précédents. Seuls les Admins du compte peuvent le voir.
 
 ## Avertissements {#warnings}
 
 Sur une offre payante, les Admins du compte reçoivent un e-mail quand ses événements du mois
 atteignent 80 % de l’offre, puis de nouveau à 100 %. Si le compte avait aussi dépassé le mois
-précédent, le second e-mail nomme l’offre qui convient. Les Admins et les membres Écriture voient
-aussi un bandeau dans le tableau de bord tant que le compte dépasse.
+précédent, le second e-mail nomme l’offre qui convient. Les Admins voient aussi un
+bandeau dans le tableau de bord tant que le compte dépasse.
 
 Ces e-mails concernent votre compte, alors ils vont toujours à ses Admins.
 

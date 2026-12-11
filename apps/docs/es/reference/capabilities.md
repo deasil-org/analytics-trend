@@ -1,6 +1,6 @@
 ---
 description: "Lo que AnalyticsTrend mide para sitios web, extensiones de navegador y aplicaciones, con cada cifra que lo limita: objetivos, embudos, recorridos, cuánto tiempo se guardan los datos, planes, miembros y tokens."
-source: 4cf9a3f9924f8701
+source: aed15eb3db96e5e6
 ---
 
 # Capacidades y límites
@@ -81,7 +81,7 @@ cada filtro, y compara el periodo con el anterior.
 
 | Qué | Detalle |
 | --- | --- |
-| Miembros | 100 por cuenta con la prueba gratuita, ilimitados con un plan de pago, como Lectura, Escritura o Admin. Consulta [Miembros y roles](/es/guide/members-and-roles) |
+| Miembros | 100 por cuenta con la prueba gratuita, ilimitados con un plan de pago, como Lectura, Escritura o Admin. Un Admin ve todos los proyectos; un miembro con Lectura o Escritura solo ve los que un Admin eligió. Consulta [Miembros y roles](/es/guide/members-and-roles) |
 | Tokens de acceso | Hasta 10 por persona en cada cuenta, cada uno con caducidad de una semana, 2 semanas, un mes o 6 meses. Una aplicación conectada desde Claude o ChatGPT es uno de ellos |
 | Asistentes de IA | Por MCP, al iniciar sesión o con un token: los totales que muestra el panel, cada uno con un enlace a la página que los muestra, qué eventos y propiedades tiene un proyecto, una comprobación de que llegan eventos, la búsqueda en esta documentación, proyectos creados, y objetivos y embudos creados o cambiados. Nunca eventos sin procesar ni identificadores. Consulta [Conectar un asistente de IA](/es/guide/connect-ai) |
 | Exportaciones | Cada tabla de informe en CSV, por cualquiera que pueda leerla; los eventos sin procesar de los últimos 7, 30 o 90 días por un Admin, con los identificadores sustituidos |
