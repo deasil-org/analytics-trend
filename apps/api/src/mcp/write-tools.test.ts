@@ -329,3 +329,50 @@ describe("who may write", () => {
         expect(await prisma.project.count({ where: { accountId: account.id } })).toBe(1);
     });
 });
+
+describe("a member's projects, through MCP", () => {
+    // The writer's list has Site only; B is the account's too, off their list.
+    async function withUnlisted() {
+        const seeded = await setUp();
+        const unlisted = await prisma.project.create({
+            data: {
+                name: "B",
+                kind: "web",
+                writeKey: `wk_mcp_write_b_${seeded.account.id}`,
+                accountId: seeded.account.id,
+            },
+        });
+        const listed = async (secret: string) => {
+            const answer = await seeded.call(secret, "tools/call", {
+                name: "list_projects",
+                arguments: {},
+            });
+            return (answer.structuredContent.projects as { name: string }[])
+                .map(({ name }) => name)
+                .sort();
+        };
+        return { ...seeded, unlisted, listed };
+    }
+
+    it("list_projects lists only the projects on the member's list", async () => {
+        const { token, listed } = await withUnlisted();
+        expect(await listed(await token("read"))).toEqual(["Site"]);
+    });
+
+    it("a report on a project off the list is refused as an unknown project", async () => {
+        const { token, tool, unlisted } = await withUnlisted();
+        const answer = await tool(await token("read"), "get_overview", { projectId: unlisted.id });
+        expect(answer.isError).toBe(true);
+    });
+
+    it("a project the member creates joins their list", async () => {
+        const { token, listed, call } = await withUnlisted();
+        const secret = await token("manage");
+        const made = await call(secret, "tools/call", {
+            name: "create_project",
+            arguments: { name: "C", kind: "web" },
+        });
+        expect(made.isError).toBeFalsy();
+        expect(await listed(secret)).toEqual(["C", "Site"]);
+    });
+});
