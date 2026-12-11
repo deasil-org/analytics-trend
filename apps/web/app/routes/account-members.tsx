@@ -12,7 +12,7 @@ import { PageHeader } from "deasil-components/views";
 import { Icon } from "deasil-components/icons";
 import { Ban, LogOut, Pencil, Plus, RefreshCw, RotateCcw, Undo2, UserMinus } from "lucide-react";
 import { useState } from "react";
-import { useActionData, useLoaderData, useSubmit } from "react-router";
+import { redirect, useActionData, useLoaderData, useSubmit } from "react-router";
 import { InvitationLink, type InvitationLinkData } from "../components/invitation-link.tsx";
 import { RowMenu } from "../components/item-page.tsx";
 import { Shell } from "../components/shell.tsx";
@@ -30,6 +30,9 @@ export function meta({ matches = [] }: MetaArgs = {}) {
     return privateMeta(metaT(matches, "dashboard").t("accountMembers"));
 }
 
+// The projects a member sees: every one for an Admin, otherwise their list.
+export type ProjectAccess = "all" | { id: string; name: string }[];
+
 // external: null when the account has no verified domain, so nobody is
 // labelled; otherwise whether the address is outside them.
 export type Member = {
@@ -40,6 +43,7 @@ export type Member = {
     external: boolean | null;
     tokensAllowed: boolean;
     twoFactor: TwoFactorState;
+    projects: ProjectAccess;
 };
 export type OpenInvitation = {
     id: string;
@@ -48,6 +52,7 @@ export type OpenInvitation = {
     invitedByEmail: string;
     expiresAt: string;
     external: boolean | null;
+    projects: ProjectAccess;
 };
 export type MembersData = { domains: string[]; members: Member[]; invitations: OpenInvitation[] };
 export type MembersResult = {
@@ -62,6 +67,12 @@ export function isOnlyAdmin(member: Member, members: Member[]): boolean {
     return (
         member.role === "admin" && members.filter((other) => other.role === "admin").length === 1
     );
+}
+
+// "All" for an Admin, or how many projects are on someone's list.
+function ProjectsCell({ projects }: { projects: ProjectAccess }) {
+    const ta = useT("account");
+    return projects === "all" ? ta("projectsAll") : ta("projectsCount", { count: projects.length });
 }
 
 // Text, not only a colour: the label has to read the same to a screen reader
@@ -138,6 +149,7 @@ export function MembersView({
                     columns={[
                         { id: "email", label: ta("email") },
                         { id: "role", label: ta("role") },
+                        { id: "projects", label: ta("projectsLabel") },
                         { id: "joined", label: ta("joined") },
                         ...(isAdmin
                             ? [
@@ -167,6 +179,8 @@ export function MembersView({
                                 );
                             case "role":
                                 return roleLabel(member.role, td);
+                            case "projects":
+                                return <ProjectsCell projects={member.projects} />;
                             case "joined":
                                 return formatDate(
                                     member.joinedAt,
@@ -265,6 +279,7 @@ export function MembersView({
                         columns={[
                             { id: "email", label: ta("email") },
                             { id: "role", label: ta("role") },
+                            { id: "projects", label: ta("projectsLabel") },
                             { id: "invitedBy", label: ta("invitedBy") },
                             { id: "expires", label: ta("expires") },
                             ...(isAdmin ? [{ id: "actions", label: ta("actions") }] : []),
@@ -287,6 +302,8 @@ export function MembersView({
                                     );
                                 case "role":
                                     return roleLabel(invitation.role, td);
+                                case "projects":
+                                    return <ProjectsCell projects={invitation.projects} />;
                                 case "invitedBy":
                                     return invitation.invitedByEmail;
                                 case "expires":
@@ -365,6 +382,9 @@ export function MembersView({
 
 export async function loader({ request }: { request: Request }) {
     const context = await loadAccountContext(request);
+    // The account's members are an Admin's to see: anyone else sees only the
+    // projects on their list, and nobody else on it.
+    if (!atLeast(context.me.account.role, "admin")) throw redirect("/projects");
     const response = await apiFetch(`/api/accounts/${context.me.account.id}/members`, {}, request);
     if (!response.ok) throw new Error(`Members responded ${response.status}`);
     return { context, data: (await response.json()) as MembersData };

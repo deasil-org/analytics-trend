@@ -54,6 +54,15 @@ export default {
     allowTokensHelp:
         "Tant que cette option est désactivée, ce membre n’a pas de jetons d’accès, et l’enregistrement supprime ceux qu’il a dans ce compte.",
     adminAlwaysTokens: "Un Admin peut toujours utiliser des jetons d’accès.",
+    projectsLabel: "Projets",
+    projectsAllButton: "Tous les projets",
+    projectsAllHint:
+        "Coche tous les projets qui existent maintenant. Les projets créés plus tard sont ajoutés par un Admin.",
+    accessAdminNote: "Les Admins voient tous les projets.",
+    inviteNeedsProject: "Créez d’abord un projet, ou invitez un Admin.",
+    projectsAll: "Tous",
+    projectsCount: { one: "{count} projet", many: "{count} projets", other: "{count} projets" },
+    projectsChoice: "Choisissez au moins un projet de ce compte.",
     leaveThis: "Quitter ce compte",
     removeNamed: "Retirer {email}",
     remove: "Retirer",

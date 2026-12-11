@@ -18,6 +18,7 @@ const INVITATION: InvitationInfo = {
     invitedByEmail: "ana@acme.test",
     open: true,
     hasLogin: false,
+    projectGone: false,
 };
 
 const PAGES = {

@@ -20,6 +20,9 @@ export type InvitationInfo = {
     invitedByEmail: string;
     open: boolean;
     hasLogin: boolean;
+    // Every project a Read or Write invitation was for has been deleted since:
+    // it still stands, but joining would show nothing, so it cannot be accepted.
+    projectGone: boolean;
 };
 
 /**
@@ -52,7 +55,10 @@ export function InvitationPage({
         <AuthShell
             title={title}
             aside={
-                invitation?.open && !signedInAs && !invitation.hasLogin ? (
+                invitation?.open &&
+                !invitation.projectGone &&
+                !signedInAs &&
+                !invitation.hasLogin ? (
                     <AuthReassurance />
                 ) : undefined
             }
@@ -61,6 +67,8 @@ export function InvitationPage({
                 <Text muted>{tl("checkLink")}</Text>
             ) : !invitation.open ? (
                 <Text muted>{tl("expiredAsk", { inviter: invitation.invitedByEmail })}</Text>
+            ) : invitation.projectGone ? (
+                <Text muted>{tl("invitationProjectGone")}</Text>
             ) : (
                 <>
                     <Text muted>

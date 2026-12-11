@@ -54,6 +54,15 @@ export default {
     allowTokensHelp:
         "Enquanto estiver desativado, este membro não tem tokens de acesso, e salvar exclui os que ele tiver nesta conta.",
     adminAlwaysTokens: "Um Admin sempre pode usar tokens de acesso.",
+    projectsLabel: "Projetos",
+    projectsAllButton: "Todos os projetos",
+    projectsAllHint:
+        "Marca todos os projetos que existem agora. Os projetos criados depois são adicionados por um Admin.",
+    accessAdminNote: "Os Admins veem todos os projetos.",
+    inviteNeedsProject: "Crie primeiro um projeto, ou convide um Admin.",
+    projectsAll: "Todos",
+    projectsCount: { one: "{count} projeto", many: "{count} projetos", other: "{count} projetos" },
+    projectsChoice: "Escolha pelo menos um projeto desta conta.",
     leaveThis: "Sair desta conta",
     removeNamed: "Remover {email}",
     remove: "Remover",

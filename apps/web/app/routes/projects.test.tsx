@@ -20,11 +20,29 @@ describe("ProjectsView", () => {
         );
     });
 
-    it("offers a reader no way to create a project, and says why", () => {
+    it("tells a reader with no projects that none have been shared with them yet", () => {
         renderRoute(<ProjectsView context={{ ...asRole(ACCOUNT, "read"), projects: [] }} />);
 
         expect(screen.queryByRole("link", { name: /new project|create a project/i })).toBeNull();
-        expect(screen.getByText(/your role in Acme is Read/i)).toBeTruthy();
+        expect(
+            screen.getByText(
+                "No projects have been shared with you in this account yet. An Admin can add some.",
+            ),
+        ).toBeTruthy();
+    });
+
+    it("still offers a writer with no projects shared the way to create one", () => {
+        renderRoute(<ProjectsView context={{ ...asRole(ACCOUNT, "write"), projects: [] }} />);
+
+        expect(screen.getByRole("link", { name: /create a project/i })).toHaveAttribute(
+            "href",
+            "/projects/new",
+        );
+        expect(
+            screen.getByText(
+                "No projects have been shared with you in this account yet. An Admin can add some.",
+            ),
+        ).toBeTruthy();
     });
 
     it("offers one way to create the first project", () => {

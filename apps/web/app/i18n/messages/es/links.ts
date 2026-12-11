@@ -37,6 +37,7 @@ export default {
     joinNamed: "Unirse a {account}",
     checkLink: "Revisa el enlace, o pide uno nuevo a quien lo envió.",
     expiredAsk: "Ha caducado o se ha retirado. Pide una nueva a {inviter}.",
+    invitationProjectGone: "El proyecto de esta invitación ya no está disponible.",
     invitedAdmin: "{inviter} invitó a {email} a unirse con el rol Admin.",
     invitedWrite: "{inviter} invitó a {email} a unirse con el rol Escritura.",
     invitedRead: "{inviter} invitó a {email} a unirse con el rol Lectura.",

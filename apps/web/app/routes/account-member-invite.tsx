@@ -10,6 +10,7 @@ import {
 } from "deasil-components";
 import { useActionData, useLoaderData } from "react-router";
 import { InvitationLink, type InvitationLinkData } from "../components/invitation-link.tsx";
+import { ProjectChecklist } from "../components/project-checklist.tsx";
 import { ItemHeader, ItemPage, RouteForm } from "../components/item-page.tsx";
 import { Shell } from "../components/shell.tsx";
 import { loadMessages } from "../i18n/messages.server.ts";
@@ -36,7 +37,12 @@ export type InviteResult = {
     link?: InvitationLinkData;
     // The API refused to invite an address outside the verified domains until
     // the admin confirms; carried back so "Invite anyway" resends it.
-    confirmExternal?: { email: string; role: Role; domains: string[] };
+    confirmExternal?: { email: string; role: Role; projects: string[]; domains: string[] };
+    // A Read or Write invitation with no project ticked, refused before it was
+    // sent; the address and role come back to start the form from.
+    projectsError?: string;
+    email?: string;
+    role?: Role;
 } | null;
 
 export const ROLES: Role[] = ["read", "write", "admin"];
@@ -54,6 +60,7 @@ export function InviteView({ context, result }: { context: AccountContext; resul
     const { me } = context;
     const link = result?.link;
     const asked = result?.confirmExternal;
+    const again = asked ?? result;
     const title = link ? ta("invitationLink") : ta("inviteSomeone");
     return (
         <Shell context={context} page="account-members">
@@ -93,6 +100,9 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                                 <RouteForm aria-label={ta("outsideDomain")}>
                                     <input type="hidden" name="email" value={asked.email} />
                                     <input type="hidden" name="role" value={asked.role} />
+                                    {asked.projects.map((id) => (
+                                        <input key={id} type="hidden" name="projects" value={id} />
+                                    ))}
                                     <input type="hidden" name="confirmExternal" value="yes" />
                                     <FormActions>
                                         <Button type="submit" variant="outlined">
@@ -102,11 +112,16 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                                 </RouteForm>
                             </section>
                         ) : null}
-                        {/* Keyed by what came back, so the address and role that were
-                asked about are the ones the form starts from. */}
+                        {/* Keyed by what came back, so the address, role and projects
+                that were asked about are the ones the form starts from. */}
                         <RouteForm
-                            key={asked ? `${asked.email} ${asked.role}` : "new"}
+                            key={
+                                again?.email
+                                    ? `${again.email} ${again.role} ${asked?.projects.join(" ") ?? ""}`
+                                    : "new"
+                            }
                             aria-label={title}
+                            className="member-fields"
                         >
                             <TextField
                                 label={ta("email")}
@@ -114,14 +129,14 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                                 type="email"
                                 isRequired
                                 autoComplete="off"
-                                defaultValue={asked?.email}
+                                defaultValue={again?.email}
                             />
                             {/* Read by default: the least a new member can do is the safest
                   thing to hand out by accident. */}
                             <RadioGroup
                                 label={ta("role")}
                                 name="role"
-                                defaultValue={asked?.role ?? "read"}
+                                defaultValue={again?.role ?? "read"}
                             >
                                 {ROLES.map((role) => (
                                     <Radio key={role} value={role}>
@@ -129,6 +144,13 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                                     </Radio>
                                 ))}
                             </RadioGroup>
+                            {/* None ticked to start: what a new member sees is chosen,
+                  not assumed. */}
+                            <ProjectChecklist
+                                projects={context.projects}
+                                defaultValue={asked?.projects ?? []}
+                                error={result?.projectsError}
+                            />
                             <FormActions>
                                 <Button type="submit">{ta("createInvitation")}</Button>
                                 <LinkButton variant="plain" href={BACK}>
@@ -151,6 +173,18 @@ export async function action({ request }: { request: Request }): Promise<InviteR
     const form = await request.formData();
     // The account comes from the session, checked by the API, never the form.
     const { me } = await loadAccountContext(request);
+    const ta = createTranslator(me.locale, loadMessages(me.locale, ["account"]), "account");
+    const role = (form.get("role") ?? "read") as Role;
+    // An Admin sees every project, so the boxes, hidden for them, are not sent.
+    const projects = role === "admin" ? [] : form.getAll("projects").map(String);
+    if (role !== "admin" && projects.length === 0) {
+        // Refused here, before anything is sent: such a member would see nothing.
+        return {
+            projectsError: ta("projectsChoice"),
+            email: String(form.get("email") ?? "").trim(),
+            role,
+        };
+    }
     const response = await apiFetch(
         `/api/accounts/${me.account.id}/invitations`,
         {
@@ -158,7 +192,8 @@ export async function action({ request }: { request: Request }): Promise<InviteR
             headers: { "content-type": "application/json" },
             body: JSON.stringify({
                 email: form.get("email"),
-                role: form.get("role"),
+                role,
+                ...(role === "admin" ? {} : { projects }),
                 ...(form.get("confirmExternal") === "yes" ? { confirmExternal: true } : {}),
             }),
         },
@@ -179,21 +214,14 @@ export async function action({ request }: { request: Request }): Promise<InviteR
                 email: String(form.get("email") ?? "")
                     .trim()
                     .toLowerCase(),
-                role: (form.get("role") ?? "read") as Role,
+                role,
+                projects,
                 domains: body.domains ?? [],
             },
         };
     }
     if (!response.ok || !body.invitation || !body.link) {
-        return {
-            error:
-                body.error ??
-                createTranslator(
-                    me.locale,
-                    loadMessages(me.locale, ["account"]),
-                    "account",
-                )("invitationNotCreated"),
-        };
+        return { error: body.error ?? ta("invitationNotCreated") };
     }
     // Answered, not redirected: a redirect would drop the link, and this is the
     // one time it can be shown.

@@ -39,6 +39,7 @@ export default {
     joinNamed: "{account} beitreten",
     checkLink: "Prüfen Sie den Link, oder bitten Sie den Absender um einen neuen.",
     expiredAsk: "Sie ist abgelaufen oder wurde zurückgezogen. Bitten Sie {inviter} um eine neue.",
+    invitationProjectGone: "Das Projekt dieser Einladung ist nicht mehr verfügbar.",
     invitedAdmin: "{inviter} hat {email} eingeladen, mit der Rolle Admin beizutreten.",
     invitedWrite: "{inviter} hat {email} eingeladen, mit der Rolle Schreiben beizutreten.",
     invitedRead: "{inviter} hat {email} eingeladen, mit der Rolle Lesen beizutreten.",

@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { Shell } from "../components/shell.tsx";
 import { ProjectCard } from "../components/project-card.tsx";
 import { PluginUsageStrips } from "../lib/plugins.tsx";
-import { atLeast, roleLabel, type AccountContext } from "../lib/dashboard.ts";
+import { atLeast, type AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
 import { apiFetch } from "../lib/api.ts";
 import { ReportOffer } from "../components/report-offer.tsx";
@@ -35,6 +35,7 @@ export function ProjectsView({
     // A reader can open every project but not make one; the API refuses them
     // regardless, so the screen does not offer what would only be refused.
     const canWrite = atLeast(me.account.role, "write");
+    const isAdmin = atLeast(me.account.role, "admin");
 
     return (
         <Shell context={context} page="projects">
@@ -58,20 +59,18 @@ export function ProjectsView({
 
             {reportOffer ? <ReportOffer accountId={me.account.id} /> : null}
 
+            {/* A member who is not an Admin sees only the projects on their
+                list, so none here may mean none shared yet, not none made. */}
             {projects.length === 0 && !canWrite ? (
                 <section className="empty-state">
                     <h2>{tp("noProjectsYet")}</h2>
-                    <p>
-                        {tp("roleCannotCreate", {
-                            account: me.account.name,
-                            role: roleLabel(me.account.role, td),
-                        })}
-                    </p>
+                    <p>{tp("noProjectsShared")}</p>
                 </section>
             ) : projects.length === 0 ? (
                 <section className="empty-state">
                     <h2>{tp("createFirst")}</h2>
                     <p>{tp("createFirstLead")}</p>
+                    {isAdmin ? null : <p>{tp("noProjectsShared")}</p>}
                     <LinkButton href="/projects/new">{tp("createAProject")}</LinkButton>
                 </section>
             ) : (

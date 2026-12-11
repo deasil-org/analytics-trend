@@ -63,9 +63,9 @@ function Brand() {
     );
 }
 
-// The account's own pages, in the sidebar when no project is open. Domains
-// are the admins'; Access tokens are an Admin's, and anyone's once an Admin
-// allows them.
+// The account's own pages, in the sidebar when no project is open. Usage,
+// Members and Domains are the admins'; Access tokens are an Admin's, and
+// anyone's once an Admin allows them.
 function accountLinks(
     me: AccountContext["me"],
     t: Translator<"dashboard">,
@@ -92,14 +92,14 @@ function accountLinks(
             label: t("accountUsageOnly"),
             glyph: "usage",
             page: "account-usage",
-            show: true,
+            show: admin,
         },
         {
             href: "/account/members",
             label: t("accountMembers"),
             glyph: "members",
             page: "account-members",
-            show: true,
+            show: admin,
         },
         {
             href: "/account/notifications",

@@ -32,6 +32,7 @@ const MEMBERS: MembersData = {
             external: false,
             tokensAllowed: false,
             twoFactor: "on",
+            projects: "all",
         },
         {
             userId: "u2",
@@ -41,6 +42,7 @@ const MEMBERS: MembersData = {
             external: true,
             tokensAllowed: false,
             twoFactor: { resetDue: "2026-09-30T00:00:00.000Z" },
+            projects: [{ id: "p-site", name: "My Site" }],
         },
         {
             userId: "u3",
@@ -50,6 +52,7 @@ const MEMBERS: MembersData = {
             external: false,
             tokensAllowed: true,
             twoFactor: "none",
+            projects: [{ id: "p-site", name: "My Site" }],
         },
     ],
     invitations: [
@@ -60,6 +63,7 @@ const MEMBERS: MembersData = {
             invitedByEmail: "founder@acme.test",
             expiresAt: "2026-09-28T00:00:00.000Z",
             external: false,
+            projects: [{ id: "p-site", name: "My Site" }],
         },
     ],
 };
@@ -122,7 +126,12 @@ const SCREENS = {
         <InviteView
             context={ACCOUNT}
             result={{
-                confirmExternal: { email: "eve@gmail.com", role: "write", domains: ["acme.test"] },
+                confirmExternal: {
+                    email: "eve@gmail.com",
+                    role: "write",
+                    projects: [],
+                    domains: ["acme.test"],
+                },
             }}
         />
     ),
