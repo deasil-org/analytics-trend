@@ -1,12 +1,12 @@
 ---
-source: 7680907b27603aa0
+source: fefa84ef6c7a08eb
 ---
 
 # Offres et utilisation
 
 AnalyticsTrend facture selon les événements que vos projets envoient chaque mois. Chaque offre
-comprend toutes les fonctionnalités et des projets illimités. Les offres payantes ne sont pas
-encore ouvertes : d’ici là, chaque compte est en essai gratuit.
+comprend toutes les fonctionnalités et des projets illimités. Chaque nouveau compte commence par un
+essai gratuit de trois mois.
 
 | Offre | Événements par mois | La collecte s’arrête à | Dollars américains | Dollars canadiens | Euros |
 | --- | --- | --- | --- | --- | --- |
@@ -19,23 +19,22 @@ encore ouvertes : d’ici là, chaque compte est en essai gratuit.
 | Pro annuel | 2 000 000 | 2 400 000 | 390 $US | 540 $CA | 390 € |
 | Scale annuel | 5 000 000 | 6 000 000 | 790 $US | 1 090 $CA | 790 € |
 
-Une année coûte dix mois. Sur une offre annuelle, les événements restent une limite mensuelle.
-Les prix s’entendent hors taxes applicables : dollars canadiens ($CA) au Canada, euros (€) dans
-l’Union européenne et dollars américains ($US) partout ailleurs. C’est le pays de facturation
-indiqué au paiement qui décide.
+Une année coûte dix mois. Sur une offre annuelle, les événements restent une limite mensuelle. Les
+prix sont en dollars canadiens ($CA) au Canada, en euros (€) dans l’Union européenne et en dollars
+américains ($US) partout ailleurs. C’est le pays de facturation indiqué au paiement qui décide. Les
+prix en euros incluent la TVA ; les prix en dollars s’entendent hors taxes, ajoutées au paiement là
+où elles s’appliquent.
 
 ## L’essai gratuit {#the-free-trial}
 
-Sans carte. L’essai est gratuit jusqu’à l’ouverture des offres payantes, puis chaque nouveau
-compte a droit à trois mois. Un essai n’a pas de limite d’événements ; la collecte ne s’arrête
-qu’au-delà de 6 000 000 d’événements dans un mois, comme sur Scale. **Facturation**,
-dans les paramètres de votre compte, indique l’offre qui correspond à votre utilisation, pour
-que vous sachiez ce que vous paierez avant la fin de l’essai.
+Sans carte. Chaque nouveau compte a droit à trois mois. Un essai n’a pas de limite d’événements ; la
+collecte ne s’arrête qu’au-delà de 6 000 000 d’événements dans un mois, comme sur Scale.
+**Facturation**, dans les paramètres de votre compte, indique l’offre qui correspond à votre
+utilisation, pour que vous sachiez ce que vous paierez avant la fin de l’essai.
 
 ## Quand un essai se termine {#when-a-trial-ends}
 
-Une fois les offres payantes ouvertes, un essai dure trois mois. S’il se termine sans offre, rien
-n’est perdu tout de suite :
+Un essai dure trois mois. S’il se termine sans offre, rien n’est perdu tout de suite :
 
 | Jours après la fin de l’essai | Ce qui se passe |
 | --- | --- |
@@ -55,10 +54,18 @@ jours à compter de la fin de la période payée.
 
 ## Payer {#paying}
 
-Les Admins d’un compte choisissent une offre dans **Facturation**, dans les paramètres du compte,
-au mois ou à l’année, et y gèrent la carte, les factures et la résiliation. Le paiement se fait
-sur les pages de notre prestataire de paiement ; votre e-mail et le nom de votre compte lui sont
-transmis pour mettre en place l’abonnement.
+Les Admins d’un compte choisissent une offre dans **Facturation**, dans les paramètres du compte, au
+mois ou à l’année, et y gèrent la carte, les factures et la résiliation. Une offre se renouvelle
+jusqu’à sa résiliation.
+
+Les offres sont vendues via Link, la page de paiement de Stripe, qui en est le vendeur : le paiement
+se fait sur les pages de Link, les reçus viennent de Link, et les relevés de carte indiquent
+`LINK.COM*`. Votre e-mail, le nom du compte et ce que Link demande au paiement vont à Stripe et à
+Link pour mettre en place l’abonnement. Les données de carte ne nous parviennent jamais.
+
+Résilier dans **Facturation** met fin à l’offre aussitôt et rembourse le temps non utilisé sur la
+carte qui a payé, moins les frais prélevés sur ce paiement. Supprimer le compte fait de même. La
+[politique de remboursement](https://analyticstrend.com/fr/refunds) donne les détails.
 
 ## Ce qui compte {#what-counts}
 

@@ -1,12 +1,11 @@
 ---
-source: 7680907b27603aa0
+source: fefa84ef6c7a08eb
 ---
 
 # Planos e uso
 
 O AnalyticsTrend cobra pelos eventos que seus projetos enviam a cada mês. Todo plano tem todos os
-recursos e projetos ilimitados. Os planos pagos ainda não estão abertos: até lá, toda conta está
-no teste grátis.
+recursos e projetos ilimitados. Toda conta nova começa com um teste grátis de três meses.
 
 | Plano | Eventos por mês | A coleta pausa em | Dólares americanos | Dólares canadenses | Euros |
 | --- | --- | --- | --- | --- | --- |
@@ -20,21 +19,19 @@ no teste grátis.
 | Scale anual | 5.000.000 | 6.000.000 | US$ 790 | CA$ 1.090 | € 790 |
 
 Um ano custa dez meses. Em um plano anual, os eventos continuam sendo um limite mensal. Os preços
-não incluem os impostos aplicáveis: dólares canadenses (CA$) no Canadá, euros (€) na União
-Europeia e dólares americanos (US$) nos outros lugares. Quem decide é o país de cobrança que você
-informa no pagamento.
+são em dólares canadenses (CA$) no Canadá, em euros (€) na União Europeia e em dólares americanos
+(US$) nos outros lugares. Quem decide é o país de cobrança que você informa no pagamento. Os preços
+em euros incluem o IVA; aos preços em dólares somam-se os impostos onde se aplicarem, no pagamento.
 
 ## O teste grátis {#the-free-trial}
 
-Sem cartão. O teste é grátis até os planos pagos abrirem, e depois disso cada conta nova ganha
-três meses. Um teste não tem limite de eventos; a coleta só pausa depois de 6.000.000 de eventos
-em um mês, como no Scale. **Cobrança**, nas configurações da sua conta, mostra o plano que
-cabe no seu uso, para você saber quanto vai pagar antes de o teste acabar.
+Sem cartão. Cada conta nova ganha três meses. Um teste não tem limite de eventos; a coleta só pausa
+depois de 6.000.000 de eventos em um mês, como no Scale. **Cobrança**, nas configurações da sua
+conta, mostra o plano que cabe no seu uso, para você saber quanto vai pagar antes de o teste acabar.
 
 ## Quando um teste termina {#when-a-trial-ends}
 
-Depois que os planos pagos abrirem, um teste dura três meses. Se ele terminar sem um plano, nada
-se perde de imediato:
+Um teste dura três meses. Se ele terminar sem um plano, nada se perde de imediato:
 
 | Dias depois do fim do teste | O que acontece |
 | --- | --- |
@@ -55,9 +52,16 @@ mesmos dias a partir do fim do período pago.
 ## Pagar {#paying}
 
 Os Admins de uma conta escolhem um plano em **Cobrança**, nas configurações da conta, mensal ou
-anual, e gerenciam ali o cartão, as faturas e o cancelamento. O pagamento acontece nas páginas do
-nosso provedor de pagamentos; seu e-mail e o nome da sua conta vão para ele para configurar a
-assinatura.
+anual, e gerenciam ali o cartão, as faturas e o cancelamento. Um plano se renova até ser cancelado.
+
+Os planos são vendidos pelo Link, a página de pagamento da Stripe, que é o vendedor: o pagamento
+acontece nas páginas do Link, os recibos vêm do Link e a fatura do cartão mostra `LINK.COM*`. Seu
+e-mail, o nome da conta e o que o Link pedir no pagamento vão para a Stripe e o Link para configurar
+a assinatura. Os dados do cartão nunca chegam até nós.
+
+Cancelar em **Cobrança** encerra o plano na hora e reembolsa o tempo não usado no cartão que pagou,
+menos as taxas desse pagamento. Excluir a conta faz o mesmo. A [política de
+reembolso](https://analyticstrend.com/pt/refunds) tem os detalhes.
 
 ## O que conta {#what-counts}
 

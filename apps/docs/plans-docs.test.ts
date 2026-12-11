@@ -15,6 +15,7 @@ const WORDING: Record<
         perSender: string;
         daysAfter: string;
         freeDuringBeta: RegExp;
+        notOpenYet: RegExp;
     }
 > = {
     en: {
@@ -25,6 +26,7 @@ const WORDING: Record<
         perSender: "10 a second",
         daysAfter: "60 days after",
         freeDuringBeta: /nothing during the beta|beta is free|trial clock/i,
+        notOpenYet: /not open yet|until paid plans open|once paid plans open/i,
     },
     fr: {
         yearly: "annuel",
@@ -34,6 +36,7 @@ const WORDING: Record<
         perSender: "10 par seconde",
         daysAfter: "60 jours après",
         freeDuringBeta: /rien pendant la bêta|bêta est gratuite|compteur de l’essai/i,
+        notOpenYet: /pas encore ouvertes|ouverture des offres payantes|offres payantes ouvertes/i,
     },
     es: {
         yearly: "anual",
@@ -43,6 +46,7 @@ const WORDING: Record<
         perSender: "10 por segundo",
         daysAfter: "60 días después",
         freeDuringBeta: /nada durante la beta|beta es gratuita|reloj de la prueba/i,
+        notOpenYet: /aún no están abiertos|abran los planes de pago|abiertos los planes de pago/i,
     },
     pt: {
         yearly: "anual",
@@ -52,6 +56,7 @@ const WORDING: Record<
         perSender: "10 por segundo",
         daysAfter: "60 dias depois",
         freeDuringBeta: /nada durante a beta|beta é gratuita|relógio do teste/i,
+        notOpenYet: /ainda não estão abertos|planos pagos abrirem/i,
     },
     de: {
         yearly: "jährlich",
@@ -61,6 +66,7 @@ const WORDING: Record<
         perSender: "10 pro Sekunde",
         daysAfter: "60 Tage nach",
         freeDuringBeta: /nichts während der Beta|Beta ist kostenlos|Testuhr/i,
+        notOpenYet: /noch nicht geöffnet|Tarife starten|Tarife geöffnet sind/i,
     },
 };
 
@@ -131,6 +137,24 @@ describe.each(LOCALES)("in %s", (locale) => {
             for (const page of ["guide/what-is-analyticstrend.md", "guide/members-and-roles.md"]) {
                 expect(readPage(locale, page), page).not.toMatch(words.freeDuringBeta);
             }
+        });
+    });
+
+    // Once billing opens: no page says paid plans are still to come, and the
+    // guide says who sells the plans and where the refund policy is.
+    describe("once paid plans are open", () => {
+        it("no page says they are not open yet", () => {
+            for (const page of ["guide/plans-and-usage.md", "guide/what-is-analyticstrend.md"]) {
+                expect(readPage(locale, page), page).not.toMatch(words.notOpenYet);
+            }
+        });
+
+        it("the guide names the statement line and links the refund policy in its language", () => {
+            const paying = section(guide, "paying");
+            expect(paying).toContain("LINK.COM*");
+            expect(paying).toContain(
+                `https://analyticstrend.com${locale === "en" ? "" : `/${locale}`}/refunds`,
+            );
         });
     });
 

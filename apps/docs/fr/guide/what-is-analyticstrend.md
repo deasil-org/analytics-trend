@@ -1,5 +1,5 @@
 ---
-source: e4f1b24949d40a2a
+source: 1e196edd1e12135d
 ---
 
 # Qu’est-ce qu’AnalyticsTrend ?
@@ -161,9 +161,8 @@ extérieure au domaine est marquée Externe. Voir [votre compte](/fr/guide/accou
 
 ## Ce que ça coûte {#what-it-costs}
 
-Un essai gratuit, sans carte : gratuit jusqu’à l’ouverture des offres payantes, puis trois mois
-pour chaque nouveau compte. Les offres commencent à 9 $US, 12 $CA ou 9 € par mois ; voir
-[Offres et utilisation](/fr/guide/plans-and-usage).
+Un essai gratuit de trois mois pour chaque nouveau compte, sans carte. Les offres commencent à 9
+$US, 12 $CA ou 9 € par mois ; voir [Offres et utilisation](/fr/guide/plans-and-usage).
 
 ## Où vivent les données {#where-the-data-lives}
 
