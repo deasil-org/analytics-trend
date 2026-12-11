@@ -1,6 +1,6 @@
 ---
 description: Comment héberger votre propre copie d’AnalyticsTrend, gratuite et open source sous AGPL-3.0, avec Docker Compose sur votre serveur et votre domaine, de l’installation aux mises à jour.
-source: f317df81b38fe363
+source: efae7c158eb1e28c
 ---
 
 # Auto-hébergement

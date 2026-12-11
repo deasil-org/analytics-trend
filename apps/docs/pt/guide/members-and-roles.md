@@ -1,11 +1,11 @@
 ---
 description: Convidar pessoas para uma conta, o que cada papel pode fazer e como o último admin é protegido.
-source: 08b110464c41754f
+source: 137452e51db5412c
 ---
 
 # Membros e papéis
 
-No teste grátis, uma conta comporta 5 pessoas, contando os convites em aberto: você e mais quatro.
+No teste grátis, uma conta comporta 100 pessoas, contando os convites em aberto: você e mais 99.
 Revogar um convite ou remover um membro libera um lugar. Uma conta num plano pago tem membros
 ilimitados.
 

@@ -1,6 +1,6 @@
 ---
 description: Wie Sie Ihre eigene Instanz von AnalyticsTrend betreiben, kostenlos und Open Source unter der AGPL-3.0, mit Docker Compose auf Ihrem Server und Ihrer Domain, von der Installation bis zu Updates.
-source: f317df81b38fe363
+source: efae7c158eb1e28c
 ---
 
 # Self-Hosting

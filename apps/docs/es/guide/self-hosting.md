@@ -1,6 +1,6 @@
 ---
 description: Cómo alojar tu propia copia de AnalyticsTrend, gratuita y de código abierto bajo la AGPL-3.0, con Docker Compose en tu servidor y tu dominio, de la instalación a las actualizaciones.
-source: f317df81b38fe363
+source: efae7c158eb1e28c
 ---
 
 # Alojamiento propio

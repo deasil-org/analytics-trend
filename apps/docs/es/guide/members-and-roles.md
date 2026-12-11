@@ -1,11 +1,11 @@
 ---
 description: Invitar a personas a una cuenta, qué puede hacer cada rol y cómo se protege al último admin.
-source: 08b110464c41754f
+source: 137452e51db5412c
 ---
 
 # Miembros y roles
 
-Con la prueba gratuita, una cuenta admite 5 personas, contando las invitaciones pendientes: tú y cuatro
+Con la prueba gratuita, una cuenta admite 100 personas, contando las invitaciones pendientes: tú y 99
 más. Revocar una invitación o quitar a un miembro libera un lugar. Una cuenta con un plan de pago
 tiene miembros ilimitados.
 

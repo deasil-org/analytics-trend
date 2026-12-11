@@ -80,7 +80,7 @@ filter, and compares the range with the one before it.
 
 | What | Detail |
 | --- | --- |
-| Members | 5 an account on the free trial, unlimited on a paid plan, as Read, Write or Admin. See [Members and roles](/guide/members-and-roles) |
+| Members | 100 an account on the free trial, unlimited on a paid plan, as Read, Write or Admin. See [Members and roles](/guide/members-and-roles) |
 | Access tokens | Up to 10 a person in each account, each expiring in a week, 2 weeks, a month or 6 months. A connected app signed in from Claude or ChatGPT is one of them |
 | AI assistants | Through MCP, by signing in or with a token: the totals the dashboard shows, each with a link to the page that shows them, which events and properties a project has, a check that events are arriving, search of these docs, projects created, and goals and funnels created or changed. Never raw events or identifiers. See [Connect an AI assistant](/guide/connect-ai) |
 | Exports | Every report table as CSV, by anyone who can read it; the raw events of the last 7, 30 or 90 days by an Admin, with identifiers replaced |

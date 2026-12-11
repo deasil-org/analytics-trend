@@ -1,6 +1,6 @@
 ---
 description: "O que o AnalyticsTrend mede para sites, extensões de navegador e aplicativos, com cada número que o limita: metas, funis, jornadas, por quanto tempo os dados são guardados, planos, membros e tokens."
-source: 1303d99db6ef98e1
+source: 4cf9a3f9924f8701
 ---
 
 # Recursos e limites
@@ -81,7 +81,7 @@ personalizados, e todo filtro, e compara o período com o anterior.
 
 | O quê | Detalhe |
 | --- | --- |
-| Membros | 5 por conta no teste grátis, ilimitados num plano pago, como Leitura, Escrita ou Admin. Veja [Membros e papéis](/pt/guide/members-and-roles) |
+| Membros | 100 por conta no teste grátis, ilimitados num plano pago, como Leitura, Escrita ou Admin. Veja [Membros e papéis](/pt/guide/members-and-roles) |
 | Tokens de acesso | Até 10 por pessoa em cada conta, cada um expirando em uma semana, 2 semanas, um mês ou 6 meses. Um aplicativo conectado pelo Claude ou pelo ChatGPT é um deles |
 | Assistentes de IA | Por MCP, ao entrar com a conta ou com um token: os totais que o painel mostra, cada um com um link para a página que os mostra, quais eventos e propriedades um projeto tem, uma verificação de que eventos estão chegando, a busca nesta documentação, projetos criados, e metas e funis criados ou alterados. Nunca eventos brutos nem identificadores. Veja [Conectar um assistente de IA](/pt/guide/connect-ai) |
 | Exportações | Toda tabela de relatório em CSV, por qualquer pessoa que possa lê-la; os eventos brutos dos últimos 7, 30 ou 90 dias por um Admin, com os identificadores substituídos |
