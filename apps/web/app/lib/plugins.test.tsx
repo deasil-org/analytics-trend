@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Shell } from "../components/shell.tsx";
+import { GeneralView } from "../routes/account-general.tsx";
 import { AccountsView, type AdminAccount } from "../routes/admin-accounts.tsx";
 import { OPERATOR } from "./admin-test-fixtures.ts";
 import { expectNoAxeViolations } from "./axe.ts";
@@ -160,5 +161,35 @@ describe("the routes", () => {
         expect(example).toBeGreaterThan(-1);
         expect(example).toBeLessThan(everything);
         vi.doUnmock("../plugin-routes.ts");
+    });
+});
+
+describe("the delete screen", () => {
+    const NOTICE: WebPlugin = {
+        name: "example",
+        DeleteAccountNotice: ({ view, accountId }) => (
+            <p>{`notice ${String((view as { text: string }).text)} for ${accountId}`}</p>
+        ),
+    };
+    const general = (context: typeof ACCOUNT) =>
+        renderRoute(
+            <PluginsProvider plugins={[NOTICE]}>
+                <GeneralView context={context} error={null} zones={["UTC"]} />
+            </PluginsProvider>,
+        );
+
+    it("shows each plug-in's notice with its view, before the button", () => {
+        general(withView({ text: "hello" }));
+        const panel = screen.getByRole("region", { name: "Delete account" });
+        const notice = within(panel).getByText(`notice hello for ${ACCOUNT.me.account.id}`);
+        const button = within(panel).getByRole("button", { name: "Delete this account" });
+        expect(
+            notice.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+    });
+
+    it("shows nothing without the plug-in's view", () => {
+        general(withView(undefined));
+        expect(screen.queryByText(/^notice/)).toBeNull();
     });
 });

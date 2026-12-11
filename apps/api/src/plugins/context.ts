@@ -55,6 +55,15 @@ export function createPluginContexts(input: {
                     );
                 },
                 removeCollectedData,
+                async demoAccountIds() {
+                    const projects = await prisma.project.findMany({
+                        where: { isDemo: true },
+                        select: { accountId: true },
+                        distinct: ["accountId"],
+                        orderBy: { accountId: "asc" },
+                    });
+                    return projects.map((project) => project.accountId);
+                },
                 async authorize(request, accountId, role) {
                     const user = await signedIn(request);
                     if (!user) return { ok: false, status: 401 };

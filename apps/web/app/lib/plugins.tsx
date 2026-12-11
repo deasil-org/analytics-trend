@@ -30,6 +30,8 @@ export type WebPlugin = {
     Banner?: ComponentType<{ view: unknown; me: Me }>;
     /** A strip under the projects, beside the core's usage. */
     UsageStrip?: ComponentType<{ view: unknown; me: Me }>;
+    /** A notice on the delete-account panel, before its button: what deleting means to the plug-in. */
+    DeleteAccountNotice?: ComponentType<{ view: unknown; me: Me; accountId: string }>;
 };
 
 const PluginsContext = createContext<readonly WebPlugin[]>([]);
@@ -75,6 +77,21 @@ export function PluginUsageStrips({ me }: { me: Me }) {
                 const view = viewOf(me.plugins, name);
                 return UsageStrip && view !== null ? (
                     <UsageStrip key={name} view={view} me={me} />
+                ) : null;
+            })}
+        </>
+    );
+}
+
+/** Each plug-in's notice on the delete-account panel, for the signed-in account. */
+export function PluginDeleteNotices({ me, accountId }: { me: Me; accountId: string }) {
+    const plugins = usePlugins();
+    return (
+        <>
+            {plugins.map(({ name, DeleteAccountNotice }) => {
+                const view = viewOf(me.plugins, name);
+                return DeleteAccountNotice && view !== null ? (
+                    <DeleteAccountNotice key={name} view={view} me={me} accountId={accountId} />
                 ) : null;
             })}
         </>
