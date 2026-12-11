@@ -118,7 +118,7 @@ describe("the screens of a self-hosted copy", () => {
             members: [],
             memberCount: 1,
             usage: 10,
-            projects: 1,
+            projects: [],
             createdAt: "2026-09-01T00:00:00.000Z",
         };
         const { container } = inSite(
