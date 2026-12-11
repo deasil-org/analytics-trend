@@ -2,6 +2,7 @@ import { render } from "@react-email/render";
 import { createElement } from "react";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "../db.ts";
+import { LIGHT } from "../mail/emails/parts.tsx";
 import type { Mail } from "../mail/send.ts";
 import { createPluginContexts } from "./context.ts";
 
@@ -216,6 +217,33 @@ describe("mail", () => {
         expect(html).toContain('lang="de"');
         expect(html).toContain("Ein Titel");
         expect(html).toContain("Inhalt");
+    });
+
+    // A bare react-email button is an unstyled link: the body's paragraphs
+    // and its button come from the core too, so a plug-in's email looks like
+    // the core's own.
+    it("writes its lines and its button in the core's style", async () => {
+        const { mailLayout, mailParts } = contexts.contextFor("example");
+        const { Paragraph, ActionButton } = mailParts;
+        const html = await render(
+            mailLayout({
+                locale: "en",
+                title: "A title",
+                preview: "Preview",
+                children: [
+                    createElement(Paragraph, { key: "p", children: "A line." }),
+                    createElement(ActionButton, {
+                        key: "b",
+                        href: "https://example.test/billing",
+                        children: "Open Billing",
+                    }),
+                ],
+            }),
+        );
+        expect(html).toMatch(/<p[^>]*class="at-text"[^>]*>A line\.<\/p>/);
+        expect(html).toMatch(new RegExp(`class="at-button"[^>]*background-color:${LIGHT.accent}`));
+        // The link written out beside the button, for a mail app that strips buttons.
+        expect(html.split("https://example.test/billing").length).toBeGreaterThan(2);
     });
 });
 
