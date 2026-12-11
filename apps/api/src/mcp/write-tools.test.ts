@@ -3,6 +3,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { createToken } from "../tokens/tokens.ts";
 import { READ_TOOLS, WRITE_TOOLS } from "./tool-names.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The write tools: a manage token, whose owner is Write or
 // Admin at the time of the call, creates projects and creates and changes
@@ -45,6 +46,7 @@ async function setUp() {
             memberships: { create: { accountId: account.id, role: "write", tokensAllowed: true } },
         },
     });
+    await listEveryProject(account.id);
     const token = async (kind: "read" | "manage") => {
         const made = await createToken({
             userId: user.id,

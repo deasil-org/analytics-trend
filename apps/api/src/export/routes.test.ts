@@ -6,6 +6,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { claimExport, releaseExport, writerFor } from "./routes.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The raw events export: Admins only, the last 90 days
 // at most, and every visitor's identifier replaced by a token that matches
@@ -50,6 +51,7 @@ beforeEach(async () => {
                 memberships: { create: { accountId: account.id, role } },
             },
         });
+        await listEveryProject(account.id);
         cookies[role] = (
             await injectSignIn(app, {
                 headers: { "content-type": "application/json" },

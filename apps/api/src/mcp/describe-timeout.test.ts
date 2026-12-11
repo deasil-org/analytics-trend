@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { createToken } from "../tokens/tokens.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // A project too large to describe in time is a clear refusal, not an error
 // the AI cannot read. The describing itself is stood in for here; its own
@@ -45,6 +46,7 @@ beforeAll(async () => {
             memberships: { create: { accountId: account.id, role: "read", tokensAllowed: true } },
         },
     });
+    await listEveryProject(account.id);
     const made = await createToken({
         userId: user.id,
         accountId: account.id,

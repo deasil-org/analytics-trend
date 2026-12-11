@@ -5,6 +5,7 @@ import { parseScope, type ScopeQuery } from "../analytics/scope.ts";
 import { prisma } from "../db.ts";
 import { getVersions } from "./report.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The Versions report: each bucket's users split by
 // version, every user once per bucket, and the newest version by the day it
@@ -292,6 +293,9 @@ describe("GET /api/projects/:id/versions", () => {
                 },
             },
         });
+        await listEveryProject(
+            (await prisma.project.findUniqueOrThrow({ where: { id: projectId } })).accountId,
+        );
         const app = buildApp();
         apps.push(app);
         const cookie = (

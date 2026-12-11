@@ -4,6 +4,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { createToken } from "../tokens/tokens.ts";
 import { DescribeTimedOut, describeProject } from "./describe.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // describe_project: a property value is named only when 5
 // distinct visitors sent it, whatever its shape, and nothing it answers holds
@@ -97,6 +98,7 @@ beforeAll(async () => {
             },
         },
     });
+    await listEveryProject(account.id);
     const made = await createToken({
         userId: user.id,
         accountId: account.id,
