@@ -5,7 +5,7 @@ import { twoFactorAdminResetMail } from "../mail/messages.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
 import { cancelSelfReset } from "../two-factor/reset.ts";
 import { removeFactor } from "../two-factor/store.ts";
-import { authorizeAccount, isRole } from "./access.ts";
+import { authorizeAccount, authorizeProject, isRole } from "./access.ts";
 import { externalFor, verifiedDomains } from "./domains.ts";
 import { openInvitations } from "./invitations.ts";
 import { changeRole, listMembers, removeMember, setTokensAllowed } from "./members.ts";
@@ -127,11 +127,10 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
             if (typeof body.accountId === "string") {
                 accountId = body.accountId;
             } else if (typeof body.projectId === "string") {
-                const project = await prisma.project.findUnique({
-                    where: { id: body.projectId },
-                    select: { accountId: true },
-                });
-                accountId = project?.accountId ?? null;
+                // Only a project the caller may open: one off their list is
+                // answered as one that does not exist.
+                const project = await authorizeProject(userId, body.projectId, "read");
+                accountId = project.ok ? project.project.accountId : null;
             }
 
             const membership = accountId
@@ -287,10 +286,12 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
         guarded.get<{ Params: { id: string } }>(
             "/api/accounts/:id/members",
             async (request, reply) => {
+                // Admins only: a Read or Write member may be a client, who must
+                // not see who else the account works with.
                 const access = await authorizeAccount(
                     request.session.get("userId") as string,
                     request.params.id,
-                    "read",
+                    "admin",
                 );
                 if (!access.ok)
                     return reply

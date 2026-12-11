@@ -59,7 +59,7 @@ export async function demoRoutes(app: FastifyInstance, options: { gate: DemoGate
                     const accounts = [...new Set(demos.map((project) => project.accountId))];
                     const summaries = (
                         await Promise.all(
-                            accounts.map((accountId) => getProjectSummaries(accountId)),
+                            accounts.map((accountId) => getProjectSummaries({ accountId })),
                         )
                     ).flat();
                     const body = { projects: summaries.filter((summary) => ids.has(summary.id)) };

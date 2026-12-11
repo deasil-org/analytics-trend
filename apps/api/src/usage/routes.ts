@@ -8,14 +8,15 @@ export async function usageRoutes(app: FastifyInstance) {
     app.register(async (guarded) => {
         requireSession(guarded);
 
-        // Every member reads it: usage is about the account, not a setting.
+        // Admins only: usage is about the whole account, and a Read or Write
+        // member sees only their own projects.
         guarded.get<{ Params: { id: string } }>(
             "/api/accounts/:id/usage",
             async (request, reply) => {
                 const access = await authorizeAccount(
                     request.session.get("userId") as string,
                     request.params.id,
-                    "read",
+                    "admin",
                 );
                 if (!access.ok)
                     return reply

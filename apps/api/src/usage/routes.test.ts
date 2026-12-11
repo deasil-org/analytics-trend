@@ -23,7 +23,7 @@ beforeAll(async () => {
         data: {
             email: "reader@account-usage.test",
             passwordHash: await hashPassword(PASSWORD),
-            memberships: { create: { accountId, role: "read" } },
+            memberships: { create: { accountId, role: "admin" } },
         },
     });
     const login = await injectSignIn(app, {
@@ -40,7 +40,7 @@ afterAll(async () => {
 });
 
 describe("GET /api/accounts/:id/usage", () => {
-    it("answers a Read member with this month's events, by project and by month, and nothing of a plan", async () => {
+    it("answers an Admin with this month's events, by project and by month, and nothing of a plan", async () => {
         // The suite runs as analyticstrend.com (EDITION=hosted): the answer is a self-hosted copy's.
         const response = await app.inject({
             method: "GET",

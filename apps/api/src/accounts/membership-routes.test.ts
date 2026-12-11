@@ -57,6 +57,10 @@ async function seed() {
             accountId: second.id,
         },
     });
+    // On the reader's list, so a link to it opens their account.
+    await prisma.membershipProject.create({
+        data: { userId: user.id, accountId: second.id, projectId: secondProject.id },
+    });
     return { first, second, user, secondProject };
 }
 
@@ -253,16 +257,16 @@ async function withTeammate() {
 }
 
 describe("account and member routes", () => {
-    it("lists members to any member", async () => {
+    it("lists members to an Admin, and to nobody else", async () => {
         const { first } = await withTeammate();
         const app = buildTestApp();
-        const cookie = await signIn(app, "sam@members.test");
+        const url = `/api/accounts/${first.id}/members`;
+        const teammate = await signIn(app, "sam@members.test");
+        const refused = await app.inject({ method: "GET", url, headers: { cookie: teammate } });
+        expect(refused.statusCode).toBe(403);
 
-        const response = await app.inject({
-            method: "GET",
-            url: `/api/accounts/${first.id}/members`,
-            headers: { cookie },
-        });
+        const cookie = await signIn(app);
+        const response = await app.inject({ method: "GET", url, headers: { cookie } });
 
         expect(response.statusCode).toBe(200);
         expect(response.json().members.map((member: { email: string }) => member.email)).toEqual([

@@ -89,7 +89,7 @@ describe("a project's history start", () => {
     });
 
     it("is sent to the dashboard with each project", async () => {
-        const [summary] = await getProjectSummaries(accountId, NOW);
+        const [summary] = await getProjectSummaries({ accountId }, NOW);
         expect(summary).toMatchObject({
             createdAt: d("2026-03-01").toISOString(),
             historyFrom: d("2022-05-01").toISOString(),
