@@ -272,6 +272,7 @@ describe("marking a project as a demo", () => {
             "demo/fill.ts",
             "demo/routes.ts",
             "demo/setup.ts",
+            "plugins/context.ts",
         ]);
     });
 });

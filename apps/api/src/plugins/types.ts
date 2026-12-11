@@ -73,6 +73,8 @@ export type PluginContext = {
     ): Promise<
         { ok: true; user: { id: string; email: string } } | { ok: false; status: 401 | 404 }
     >;
+    /** The accounts holding a demo project (the public demo's made-up data), sorted. */
+    demoAccountIds(): Promise<string[]>;
     /** Removes the events and totals of the account's projects, keeping the projects, keys, goals and funnels. */
     removeCollectedData(accountId: string): Promise<void>;
 };

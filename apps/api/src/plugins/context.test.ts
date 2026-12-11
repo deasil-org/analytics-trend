@@ -224,3 +224,31 @@ describe("the database", () => {
         expect(answer).toEqual([{ one: 1 }]);
     });
 });
+
+describe("the demo accounts", () => {
+    it("lists the accounts holding a demo project, and no other", async () => {
+        const withDemo = await prisma.account.create({ data: { name: ACCOUNT } });
+        const without = await prisma.account.create({ data: { name: ACCOUNT } });
+        await prisma.project.create({
+            data: {
+                name: "demo",
+                kind: "web",
+                writeKey: `wk_plugin_ctx_demo_${withDemo.id}`,
+                accountId: withDemo.id,
+                isDemo: true,
+            },
+        });
+        await prisma.project.create({
+            data: {
+                name: "real",
+                kind: "web",
+                writeKey: `wk_plugin_ctx_real_${without.id}`,
+                accountId: without.id,
+            },
+        });
+        const ids = await contexts.contextFor("example").demoAccountIds();
+        expect(ids).toContain(withDemo.id);
+        expect(ids).not.toContain(without.id);
+        expect(ids).toEqual([...new Set(ids)].sort());
+    });
+});

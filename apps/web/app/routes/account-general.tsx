@@ -15,6 +15,7 @@ import { createTranslator, useT, type MetaArgs, metaT, type Translator } from ".
 import { apiFetch, apiJson, forwardCookies } from "../lib/api.ts";
 import { atLeast, roleLabel, type AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
+import { PluginDeleteNotices } from "../lib/plugins.tsx";
 import { privateMeta } from "../lib/seo.ts";
 import "../styles/dashboard-pages.css";
 
@@ -201,6 +202,7 @@ export function GeneralView({
                 <Panel heading={t("deleteAccount")} tone="danger" className="page-panel">
                     <div className="stack">
                         <Text>{t("deleteAccountLead", { account: account.name })}</Text>
+                        <PluginDeleteNotices me={context.me} accountId={account.id} />
                         <Form method="post">
                             <input type="hidden" name="intent" value="delete" />
                             {/* Typing the name rather than ticking a box, as for a project:
