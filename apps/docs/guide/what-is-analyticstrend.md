@@ -142,7 +142,7 @@ and the account becomes an organization, with anyone outside the domain labelled
 
 ## What it costs
 
-A free trial, with no card: free until paid plans open, then three months for each new account.
+A free trial of three months for each new account, with no card.
 Plans start at $9, CA$12 or €9 a month; see [Plans and usage](/guide/plans-and-usage).
 
 ## Where the data lives

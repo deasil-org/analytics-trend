@@ -55,7 +55,7 @@ export default {
     claimNoFingerprintingText: "A random id, scoped to one project.",
     claimNoIp: "No IP addresses kept",
     claimNoIpText: "The IP address resolves a region, then is discarded.",
-    trial: "No card. Free until paid plans open, then a three-month free trial for each new account.",
+    trial: "No card. A three-month free trial for each new account.",
 
     // The legal documents' frame.
     lastUpdated: "Last updated {date}",
