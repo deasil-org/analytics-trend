@@ -4,7 +4,7 @@ description: Inviting people to an account, what each role can do, and how the l
 
 # Members and roles
 
-On the free trial an account holds 5 people, counting open invitations: you and four more.
+On the free trial an account holds 100 people, counting open invitations: you and 99 more.
 Revoking an invitation or removing a member frees a place. An account on a paid plan has
 unlimited members.
 
