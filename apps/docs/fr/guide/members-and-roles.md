@@ -1,6 +1,6 @@
 ---
-description: Inviter des personnes dans un compte, ce que chaque rôle permet, et comment le dernier admin est protégé.
-source: 137452e51db5412c
+description: Inviter des personnes dans un compte, ce que chaque rôle permet, les projets que voit chaque membre, et comment le dernier admin est protégé.
+source: 7db7b38d90fb9fd1
 ---
 
 # Membres et rôles
@@ -18,14 +18,19 @@ Chaque membre a l’un de trois rôles dans chaque compte auquel il appartient.
 
 | Action | Lecture | Écriture | Admin |
 |---|---|---|---|
-| Voir chaque rapport et chaque paramètre de projet | ✓ | ✓ | ✓ |
-| Voir la clé d’écriture d’un projet | ✓ | ✓ | ✓ |
-| Voir les membres et les invitations en attente | ✓ | ✓ | ✓ |
+| Voir chaque rapport et chaque paramètre de ses projets | ✓ | ✓ | ✓ |
+| Voir la clé d’écriture de ses projets | ✓ | ✓ | ✓ |
+| Voir les membres et les invitations en attente | | | ✓ |
+| Voir l’utilisation | | | ✓ |
 | Créer un projet ; renouveler une clé d’écriture | | ✓ | ✓ |
 | Supprimer un projet | | | ✓ |
 | Inviter des personnes ; changer les rôles ; retirer des membres | | | ✓ |
 | Ajouter et vérifier des domaines | | | ✓ |
 | Renommer ou supprimer le compte | | | ✓ |
+
+Un Admin voit tous les projets du compte. Un membre en Lecture ou en Écriture ne voit que les
+projets qu’un Admin a choisis pour lui : voir [choisir les projets d’un
+membre](#choosing-a-members-projects).
 
 La facturation sera elle aussi réservée aux admins à son arrivée. D’ici là, chaque compte est en
 essai gratuit.
@@ -39,8 +44,9 @@ Un compte a toujours au moins un admin. Le dernier admin ne peut ni partir, ni �
 
 ## Inviter quelqu’un {#inviting-someone}
 
-Dans **Compte → Membres**, un admin choisit **Inviter quelqu’un**, puis saisit une adresse e-mail et
-un rôle. Lecture est le rôle par défaut, parce que c’est le plus sûr à confier par erreur.
+Dans **Compte → Membres**, un admin choisit **Inviter quelqu’un**, puis saisit une adresse e-mail,
+un rôle et, pour Lecture ou Écriture, les projets que la personne verra. Lecture est le rôle par
+défaut, parce que c’est le plus sûr à confier par erreur.
 
 Inviter attend que votre propre adresse e-mail soit confirmée. D’ici là, le tableau de bord le
 signale, avec un bouton qui envoie un nouveau lien de confirmation.
@@ -101,6 +107,30 @@ Quand un membre demande une réinitialisation par e-mail, chaque admin de ses co
 e-mail, et la réinitialisation attend 7 jours. Si quelque chose vous semble anormal, choisissez
 **Annuler la réinitialisation** dans son menu. Votre propre connexion à deux facteurs se trouve dans
 **Compte → Général**. Voir [se connecter et se déconnecter](/fr/guide/accounts#signing-in-and-out).
+
+## Choisir les projets d’un membre {#choosing-a-members-projects}
+
+Un Admin voit tous les projets du compte, y compris ceux créés plus tard. Un membre en Lecture ou
+en Écriture ne voit que les projets de sa liste. Un admin les coche sous **Projets** en invitant
+quelqu’un, et les change avec **Modifier**, dans le menu du membre. La colonne **Projets** de
+**Compte → Membres** indique **Tous** pour un Admin, ou le nombre de projets des autres.
+
+- **Tous les projets** coche tous les projets qui existent maintenant. Un projet créé plus tard
+  n’est pas ajouté : un admin l’ajoute sur la page du membre.
+- Un membre en Écriture qui crée un projet le reçoit dans sa liste.
+- Un projet absent de la liste d’un membre n’existe pas pour lui : ses pages, ses liens et l’API
+  répondent comme s’il manquait. Ses e-mails et ses jetons d’accès ne couvrent que ses projets.
+- Un membre en Lecture ou en Écriture ne voit rien du compte dans son ensemble : ni ses membres, ni
+  ses invitations, ni son utilisation.
+- Nommer quelqu’un Admin lui donne tous les projets. Passer un Admin en Écriture ou en Lecture
+  garde cochés tous les projets qui existent alors ; décochez ceux qu’il ne doit plus voir.
+- Une invitation donne les projets pour lesquels elle a été faite, et aucun autre, même quand son
+  lien est renouvelé. Si tous sont supprimés avant qu’elle soit acceptée, la page de l’invitation
+  indique que le projet n’est plus disponible, et l’invitation ne peut pas être acceptée.
+  Invitez à nouveau la personne à un autre projet.
+
+Une agence peut garder un seul compte pour tous ses clients, et inviter chaque client comme membre
+en Lecture qui ne voit que ses propres sites.
 
 ## Jetons d’accès {#access-tokens}
 

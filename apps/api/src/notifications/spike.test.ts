@@ -58,14 +58,26 @@ async function seed(options: { perDay: number; days: number; today: number; kind
         });
     }
     await prisma.userDay.createMany({ data: rows });
-    const member = (name: string, role: string, data: { spikeAlert?: boolean } = {}) =>
+    // listed: the project is on a Read or Write member's list, as it is by default.
+    const member = (
+        name: string,
+        role: string,
+        data: { spikeAlert?: boolean; listed?: boolean } = {},
+    ) =>
         prisma.user.create({
             data: {
                 email: `${name}-${sequence}${DOMAIN}`,
                 passwordHash: "x",
                 emailConfirmedAt: new Date("2026-09-01T00:00:00Z"),
                 memberships: {
-                    create: { accountId: account.id, role, spikeAlert: data.spikeAlert ?? null },
+                    create: {
+                        accountId: account.id,
+                        role,
+                        spikeAlert: data.spikeAlert ?? null,
+                        ...(role !== "admin" && data.listed !== false
+                            ? { projects: { create: { projectId: project.id } } }
+                            : {}),
+                    },
                 },
             },
         });
@@ -141,5 +153,23 @@ describe("checkSpikes", () => {
             "Recipe Box has 120 users today, 2.4 times its usual day",
         );
         expect(mine(sent)[0]?.text).not.toContain("Newsletter");
+    });
+});
+
+describe("a member's projects", () => {
+    it("the spike alert reaches only members who can see the project", async () => {
+        const { member } = await seed({ perDay: 50, days: 28, today: 120 });
+        const admin = await member("admin", "admin");
+        const writer = await member("writer", "write");
+        await member("elsewhere", "write", { listed: false });
+        const { sent, sendMail } = mailbox();
+
+        await run(sendMail);
+
+        expect(
+            mine(sent)
+                .map((mail) => mail.to)
+                .sort(),
+        ).toEqual([admin.email, writer.email].sort());
     });
 });

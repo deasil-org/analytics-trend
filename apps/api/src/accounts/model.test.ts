@@ -79,3 +79,49 @@ describe("InviteCode", () => {
         expect(invite.usedAt).toBeNull();
     });
 });
+
+describe("A member's and an invitation's projects", () => {
+    it("deleting a project removes it from members' and invitations' lists", async () => {
+        const account = await prisma.account.create({ data: { name: ACCOUNT } });
+        const project = await prisma.project.create({
+            data: {
+                name: "p",
+                kind: "web",
+                writeKey: `wk_model_${account.id}`,
+                accountId: account.id,
+            },
+        });
+        const user = await prisma.user.create({
+            data: { email: "listed@model.test", passwordHash: "hash" },
+        });
+        await prisma.membership.create({
+            data: { userId: user.id, accountId: account.id, role: "read" },
+        });
+        await prisma.membershipProject.create({
+            data: { userId: user.id, accountId: account.id, projectId: project.id },
+        });
+        const invitation = await prisma.invitation.create({
+            data: {
+                accountId: account.id,
+                email: "invited@model.test",
+                role: "read",
+                tokenHash: `vitest-model-${account.id}`,
+                invitedByEmail: "admin@model.test",
+                expiresAt: new Date(Date.now() + 86_400_000),
+                projects: { create: { projectId: project.id } },
+            },
+        });
+
+        await prisma.project.delete({ where: { id: project.id } });
+
+        expect(await prisma.membershipProject.count({ where: { accountId: account.id } })).toBe(0);
+        expect(
+            await prisma.invitationProject.count({ where: { invitationId: invitation.id } }),
+        ).toBe(0);
+        // The member and the invitation stay; only the project goes from their lists.
+        expect(
+            await prisma.membership.count({ where: { userId: user.id, accountId: account.id } }),
+        ).toBe(1);
+        expect(await prisma.invitation.count({ where: { id: invitation.id } })).toBe(1);
+    });
+});

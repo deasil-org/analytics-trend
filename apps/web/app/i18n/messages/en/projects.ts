@@ -8,11 +8,12 @@ export default {
         other: "{count} projects · last 7 days",
     },
     noProjectsYet: "No projects yet",
-    roleCannotCreate: "Your role in {account} is {role}, so an admin or a writer creates them.",
     createFirst: "Create your first project",
     createFirstLead:
         "Name it, say whether it is a website or a browser extension, and you get a write key and an install snippet with the key already in it. Events show up here within seconds of your first page load.",
     createAProject: "Create a project",
+    noProjectsShared:
+        "No projects have been shared with you in this account yet. An Admin can add some.",
     onePerProduct: "One project per website, extension or app. You can create as many as you need.",
     roleAskAdmin:
         "Your role in {account} is {role}. Ask an admin for the Write role to create projects.",

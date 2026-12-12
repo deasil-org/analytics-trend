@@ -39,15 +39,15 @@ export type ProjectSummary = {
 };
 
 /**
- * Every project of an account, each with enough to judge its health at a
+ * The projects `where` picks, each with enough to judge its health at a
  * glance: when it last heard from anyone, its last seven days, and a trend.
  */
 export async function getProjectSummaries(
-    accountId: string,
+    where: Prisma.ProjectWhereInput,
     now = new Date(),
 ): Promise<ProjectSummary[]> {
     const projects = await prisma.project.findMany({
-        where: { accountId },
+        where,
         select: {
             id: true,
             name: true,

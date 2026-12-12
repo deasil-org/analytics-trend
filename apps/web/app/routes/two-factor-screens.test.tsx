@@ -98,6 +98,7 @@ const DATA: MembersData = {
             external: null,
             tokensAllowed: true,
             twoFactor: "on",
+            projects: "all",
         },
         {
             userId: "u2",
@@ -107,6 +108,7 @@ const DATA: MembersData = {
             external: null,
             tokensAllowed: false,
             twoFactor: "on",
+            projects: [{ id: "p-site", name: "My Site" }],
         },
         {
             userId: "u3",
@@ -116,6 +118,7 @@ const DATA: MembersData = {
             external: null,
             tokensAllowed: false,
             twoFactor: "none",
+            projects: [{ id: "p-site", name: "My Site" }],
         },
         {
             userId: "u4",
@@ -125,6 +128,7 @@ const DATA: MembersData = {
             external: null,
             tokensAllowed: false,
             twoFactor: { resetDue: "2026-11-08T12:00:00.000Z" },
+            projects: [{ id: "p-site", name: "My Site" }],
         },
     ],
     invitations: [],

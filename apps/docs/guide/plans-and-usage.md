@@ -61,13 +61,13 @@ anything from a crawler or a headless browser, which is dropped before it is sto
 updated every hour.
 
 **Usage** shows the month so far, each project's share, and the six months before.
-Every member of the account can see it.
+Only the account's Admins can see it.
 
 ## Warnings
 
 On a paid plan, the account's Admins are emailed when its events this month reach 80% of the
 plan, and again at 100%. If the account was over last month too, the second email names the plan
-that fits. Admins and Write members also see a banner in the dashboard while the account is over.
+that fits. Admins also see a banner in the dashboard while the account is over.
 
 These emails are about your account, so they always go to its Admins.
 

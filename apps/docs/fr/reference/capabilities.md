@@ -1,6 +1,6 @@
 ---
 description: "Ce qu’AnalyticsTrend mesure pour les sites web, les extensions de navigateur et les applications, avec chaque chiffre qui l’encadre : objectifs, entonnoirs, parcours, durée de conservation des données, offres, membres et jetons."
-source: 4cf9a3f9924f8701
+source: aed15eb3db96e5e6
 ---
 
 # Fonctionnalités et limites
@@ -81,7 +81,7 @@ choisis, et chaque filtre, et compare la période avec la précédente.
 
 | Quoi | Détail |
 | --- | --- |
-| Membres | 100 par compte avec l’essai gratuit, illimités avec une offre payante, en Lecture, Écriture ou Admin. Voir [Membres et rôles](/fr/guide/members-and-roles) |
+| Membres | 100 par compte avec l’essai gratuit, illimités avec une offre payante, en Lecture, Écriture ou Admin. Un Admin voit tous les projets ; un membre en Lecture ou en Écriture ne voit que ceux qu’un Admin a choisis. Voir [Membres et rôles](/fr/guide/members-and-roles) |
 | Jetons d’accès | Jusqu’à 10 par personne dans chaque compte, chacun expirant au bout d’une semaine, de 2 semaines, d’un mois ou de 6 mois. Une application connectée depuis Claude ou ChatGPT en est un |
 | Assistants IA | Par MCP, en se connectant ou avec un jeton : les totaux que montre le tableau de bord, chacun avec un lien vers la page qui les montre, les événements et les propriétés d’un projet, une vérification que des événements arrivent, la recherche dans cette documentation, des projets créés, et des objectifs et entonnoirs créés ou modifiés. Jamais d’événements bruts ni d’identifiants. Voir [Connecter un assistant IA](/fr/guide/connect-ai) |
 | Exports | Chaque tableau de rapport en CSV, par quiconque peut le lire ; les événements bruts des 7, 30 ou 90 derniers jours par un Admin, avec les identifiants remplacés |

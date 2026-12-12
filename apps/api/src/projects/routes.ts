@@ -1,7 +1,7 @@
 import { requestLocale, t, translateError } from "../i18n/locale.ts";
 import { reportBody } from "../analytics/routes.ts";
 import type { FastifyInstance } from "fastify";
-import { authorizeCurrent, authorizeProject } from "../accounts/access.ts";
+import { authorizeCurrent, authorizeProject, visibleProjects } from "../accounts/access.ts";
 import { requireSession } from "../accounts/routes.ts";
 import { purgeProjectRollups } from "../accounts/purge.ts";
 import { prisma } from "../db.ts";
@@ -32,7 +32,7 @@ export async function projectRoutes(app: FastifyInstance) {
                     .send({ error: translateError(requestLocale(request), access) });
 
             return prisma.project.findMany({
-                where: { accountId: access.account.id },
+                where: visibleProjects(access.account, request.session.get("userId") as string),
                 select: { id: true, name: true, kind: true, writeKey: true, createdAt: true },
                 orderBy: { createdAt: "asc" },
             });
@@ -51,7 +51,10 @@ export async function projectRoutes(app: FastifyInstance) {
                     .code(access.status)
                     .send({ error: translateError(requestLocale(request), access) });
 
-            const result = await createProject(access.account.id, request.body);
+            const result = await createProject(access.account.id, request.body, {
+                userId: request.session.get("userId") as string,
+                role: access.account.role,
+            });
             return reply.code(result.status).send(reportBody(requestLocale(request), result));
         });
 

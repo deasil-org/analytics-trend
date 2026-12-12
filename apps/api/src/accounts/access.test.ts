@@ -5,9 +5,11 @@ import {
     authorizeAccount,
     authorizeCurrent,
     authorizeProject,
+    mayReceive,
     membershipsOf,
     pickCurrent,
     roleLabel,
+    visibleProjects,
 } from "./access.ts";
 
 async function clean() {
@@ -47,6 +49,10 @@ async function seed() {
     });
     const project = await prisma.project.create({
         data: { name: "p", kind: "web", writeKey: `wk_access_${first.id}`, accountId: first.id },
+    });
+    // A reader sees the projects on their list, and this one is on it.
+    await prisma.membershipProject.create({
+        data: { userId: user.id, accountId: first.id, projectId: project.id },
     });
     return { first, second, user, project };
 }
@@ -178,5 +184,61 @@ describe("isOrganization", () => {
             ok: true,
             account: { isOrganization: true },
         });
+    });
+});
+
+// The reader's account gets a second project, not on their list.
+async function withUnlisted() {
+    const seeded = await seed();
+    const unlisted = await prisma.project.create({
+        data: {
+            name: "q",
+            kind: "web",
+            writeKey: `wk_access_q_${seeded.first.id}`,
+            accountId: seeded.first.id,
+        },
+    });
+    return { ...seeded, unlisted };
+}
+
+describe("a member's projects", () => {
+    it("authorizeProject answers a project off a member's list as a missing one", async () => {
+        const { user, unlisted } = await withUnlisted();
+        const missing = await authorizeProject(user.id, "no-such-project", "read");
+        expect(await authorizeProject(user.id, unlisted.id, "read")).toEqual(missing);
+        // Asking for a role they lack reveals nothing either.
+        expect(await authorizeProject(user.id, unlisted.id, "write")).toEqual(missing);
+    });
+
+    it("authorizeProject admits an Admin to every project, with no list", async () => {
+        const { user, second } = await seed();
+        const theirs = await prisma.project.create({
+            data: {
+                name: "r",
+                kind: "web",
+                writeKey: `wk_access_r_${second.id}`,
+                accountId: second.id,
+            },
+        });
+        expect(await authorizeProject(user.id, theirs.id, "admin")).toMatchObject({ ok: true });
+    });
+
+    it("visibleProjects finds exactly a member's list, and an Admin's whole account", async () => {
+        const { user, first, project } = await withUnlisted();
+        const listed = await prisma.project.findMany({
+            where: visibleProjects({ id: first.id, role: "read" }, user.id),
+            select: { id: true },
+        });
+        expect(listed.map(({ id }) => id)).toEqual([project.id]);
+        const all = await prisma.project.findMany({
+            where: visibleProjects({ id: first.id, role: "admin" }, user.id),
+        });
+        expect(all).toHaveLength(2);
+    });
+
+    it("mayReceive holds for an Admin, and for a member on whose list the project is", () => {
+        expect(mayReceive({ role: "admin", projects: [] }, "p1")).toBe(true);
+        expect(mayReceive({ role: "write", projects: [{ projectId: "p1" }] }, "p1")).toBe(true);
+        expect(mayReceive({ role: "read", projects: [{ projectId: "p2" }] }, "p1")).toBe(false);
     });
 });

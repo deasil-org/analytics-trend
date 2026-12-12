@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 const apps: ReturnType<typeof buildApp>[] = [];
 function buildTestApp() {
@@ -91,6 +92,7 @@ async function setUp() {
             url: `/api/projects/${project.id}/breakdown?${query}`,
             headers: { cookie },
         });
+    await listEveryProject(accountId);
     return { project, app, cookie, get };
 }
 

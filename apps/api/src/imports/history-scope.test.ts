@@ -3,6 +3,7 @@ import { authorizeProject } from "../accounts/access.ts";
 import { getProjectSummaries } from "../analytics/live.ts";
 import { parseScope } from "../analytics/scope.ts";
 import { prisma } from "../db.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // A project's history starts at its first imported day when that is earlier
 // than the project: "All time" and a chosen range reach
@@ -39,6 +40,7 @@ beforeAll(async () => {
             },
         })
     ).id;
+    await listEveryProject(accountId);
     await prisma.historyImport.create({
         data: {
             projectId,
@@ -87,7 +89,7 @@ describe("a project's history start", () => {
     });
 
     it("is sent to the dashboard with each project", async () => {
-        const [summary] = await getProjectSummaries(accountId, NOW);
+        const [summary] = await getProjectSummaries({ accountId }, NOW);
         expect(summary).toMatchObject({
             createdAt: d("2026-03-01").toISOString(),
             historyFrom: d("2022-05-01").toISOString(),

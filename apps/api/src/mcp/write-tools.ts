@@ -143,7 +143,10 @@ export function registerWriteTools(server: McpServer, caller: Caller, deps: Tool
             if (caller.kind !== "manage") return refusal(READ_ONLY_TOKEN);
             const access = await authorizeAccount(caller.userId, caller.accountId, "write");
             if (!access.ok) return refusal(translateError("en", access));
-            const result = await createProject(caller.accountId, args);
+            const result = await createProject(caller.accountId, args, {
+                userId: caller.userId,
+                role: access.account.role,
+            });
             // The link needs the new id, so it is built only once there is one.
             return fromReport(
                 result,

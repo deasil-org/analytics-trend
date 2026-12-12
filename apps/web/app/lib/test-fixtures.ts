@@ -106,31 +106,32 @@ export function json(body: unknown, status = 200): Response {
 
 // The two calls every signed-in loader makes first.
 export function accountRoutes(method: string, path: string): Response | undefined {
+    return accountRoutesAs("admin")(method, path);
+}
+
+// The same two calls, for a member with another role.
+export function accountRoutesAs(role: Role) {
+    return (method: string, path: string): Response | undefined => meRoutes(role, method, path);
+}
+
+function meRoutes(role: Role, method: string, path: string): Response | undefined {
     if (method !== "GET") return undefined;
     if (path === "/api/me") {
+        const account = {
+            id: "a1",
+            name: "Acme",
+            role,
+            isOrganization: false,
+            timeZone: "UTC",
+            tokensAllowed: role === "admin",
+        };
         // The shape the real /api/me answers with (apps/api accounts/routes.ts).
         return json({
             userId: "u1",
             email: "founder@acme.test",
             isOperator: false,
-            account: {
-                id: "a1",
-                name: "Acme",
-                role: "admin",
-                isOrganization: false,
-                timeZone: "UTC",
-                tokensAllowed: true,
-            },
-            accounts: [
-                {
-                    id: "a1",
-                    name: "Acme",
-                    role: "admin",
-                    isOrganization: false,
-                    timeZone: "UTC",
-                    tokensAllowed: true,
-                },
-            ],
+            account,
+            accounts: [account],
             usage: { plan: "trial", state: "ok" },
             billing: { stage: "off", until: null, pastDue: false },
             pendingDomains: null,

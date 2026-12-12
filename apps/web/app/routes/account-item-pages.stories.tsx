@@ -67,6 +67,7 @@ const FOUNDER: Member = {
     external: false,
     tokensAllowed: false,
     twoFactor: "on",
+    projects: "all",
 };
 const SAM: Member = {
     userId: "u2",
@@ -76,6 +77,7 @@ const SAM: Member = {
     external: true,
     tokensAllowed: false,
     twoFactor: "on",
+    projects: [{ id: "p-site", name: "My Site" }],
 };
 const KIM: Member = {
     userId: "u3",
@@ -85,6 +87,7 @@ const KIM: Member = {
     external: false,
     tokensAllowed: true,
     twoFactor: { resetDue: "2026-11-20T12:00:00.000Z" },
+    projects: [{ id: "p-site", name: "My Site" }],
 };
 const ANA: Member = {
     userId: "u4",
@@ -94,6 +97,7 @@ const ANA: Member = {
     external: false,
     tokensAllowed: false,
     twoFactor: "none",
+    projects: [{ id: "p-site", name: "My Site" }],
 };
 const MEMBERS: MembersData = {
     domains: ["acme.test"],
@@ -106,6 +110,7 @@ const MEMBERS: MembersData = {
             invitedByEmail: "founder@acme.test",
             expiresAt: "2026-11-24T00:00:00.000Z",
             external: false,
+            projects: [{ id: "p-site", name: "My Site" }],
         },
     ],
 };
@@ -218,7 +223,12 @@ export const InviteOutsideTheDomain: Story = {
         <InviteView
             context={ACCOUNT}
             result={{
-                confirmExternal: { email: "eve@gmail.com", role: "write", domains: ["acme.test"] },
+                confirmExternal: {
+                    email: "eve@gmail.com",
+                    role: "write",
+                    projects: [],
+                    domains: ["acme.test"],
+                },
             }}
         />
     ),

@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 const apps: ReturnType<typeof buildApp>[] = [];
 function buildTestApp() {
@@ -218,6 +219,8 @@ async function addMember(accountId: string, email: string, role: "read" | "write
             memberships: { create: { accountId, role } },
         },
     });
+    // Every project the account has so far, for tests that are not about the list.
+    await listEveryProject(accountId);
 }
 
 function rename(app: ReturnType<typeof buildApp>, cookie: string, id: string, name: unknown) {
@@ -236,6 +239,7 @@ describe("renaming a project", () => {
         const project = await prisma.project.create({
             data: { name: "Old", kind: "web", writeKey: "wk_rename_fixture", accountId },
         });
+        await listEveryProject(accountId);
         const app = buildTestApp();
         const response = await rename(
             app,
@@ -276,6 +280,7 @@ describe("renaming a project", () => {
         const project = await prisma.project.create({
             data: { name: "Old", kind: "web", writeKey: "wk_reader_fixture", accountId },
         });
+        await listEveryProject(accountId);
         const app = buildTestApp();
         const response = await rename(
             app,
