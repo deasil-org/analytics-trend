@@ -9,6 +9,7 @@ import { clearDemoCache } from "./cache.ts";
 import { fillDemo } from "./fill.ts";
 import { createDemoGate } from "./gate.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The public demo reads demo projects only, and shows exactly what a member
 // would see.
@@ -106,6 +107,7 @@ async function setup() {
         `funnels/report?funnel=${funnel.id}&range=7`,
         "versions?range=7",
     ];
+    await listEveryProject(account.id);
     return { app, cookie, demo, real, reports, goal: saved };
 }
 

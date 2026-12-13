@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Locale } from "../i18n/locale.ts";
-import type { MailLayout } from "../mail/emails/plugin-layout.tsx";
+import type { MailLayout, MailParts } from "../mail/emails/plugin-layout.tsx";
 import type { Delivery, Mail } from "../mail/send.ts";
 
 // What a plug-in may add to the core. Every point is optional. The public
@@ -51,6 +51,8 @@ export type PluginContext = {
     log: PluginLog;
     sendMail(mail: PluginMail): Promise<Delivery>;
     mailLayout: MailLayout;
+    /** The body’s paragraph and button, styled as the core’s own emails are. */
+    mailParts: MailParts;
     /** The account's admins with a confirmed address. Each carries their language: the core has no account-wide one. */
     accountAdmins(accountId: string): Promise<{ userId: string; email: string; locale: Locale }[]>;
     accountName(accountId: string): Promise<string | null>;

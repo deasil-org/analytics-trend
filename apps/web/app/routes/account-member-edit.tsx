@@ -10,6 +10,7 @@ import {
 } from "deasil-components";
 import { redirect, useActionData, useLoaderData } from "react-router";
 import { ItemHeader, ItemPage, RouteForm } from "../components/item-page.tsx";
+import { ProjectChecklist } from "../components/project-checklist.tsx";
 import { Shell } from "../components/shell.tsx";
 import { loadMessages } from "../i18n/messages.server.ts";
 import { type MetaArgs, metaT, useT, createTranslator } from "../i18n/react.tsx";
@@ -29,9 +30,9 @@ export function meta({ matches = [] }: MetaArgs = {}) {
 const BACK = "/account/members";
 
 /**
- * Account → Members → Edit member: a member's role
- * and whether they may use access tokens, on a page of its own
- * and saved together. `member` is null for a viewer who is not an admin, who
+ * Account → Members → Edit member: a member's role,
+ * the projects they see and whether they may use access tokens, on a page of
+ * its own and saved together. `member` is null for a viewer who is not an admin, who
  * is told so in place of the form.
  */
 export function EditMemberView({
@@ -39,11 +40,13 @@ export function EditMemberView({
     member,
     soleAdmin,
     error,
+    projectsError = null,
 }: {
     context: AccountContext;
     member: Member | null;
     soleAdmin: boolean;
     error: string | null;
+    projectsError?: string | null;
 }) {
     const ta = useT("account");
     const td = useT("dashboard");
@@ -75,6 +78,17 @@ export function EditMemberView({
                                     </Radio>
                                 ))}
                             </RadioGroup>
+                            {/* An Admin starts with every project ticked: made Read or
+                  Write, they keep seeing what they saw. */}
+                            <ProjectChecklist
+                                projects={context.projects}
+                                defaultValue={
+                                    member.projects === "all"
+                                        ? context.projects.map((project) => project.id)
+                                        : member.projects.map((project) => project.id)
+                                }
+                                error={projectsError}
+                            />
                             {/* The switch is for everyone but an Admin, who may always use
                   access tokens. Which of the two shows follows the role that
                   is chosen, in the stylesheet, so it works before the script
@@ -138,34 +152,30 @@ export async function action({
     const form = await request.formData();
     // The account comes from the session, checked by the API, never the form.
     const { me } = await loadAccountContext(request);
+    const ta = createTranslator(me.locale, loadMessages(me.locale, ["account"]), "account");
     const role = form.get("role");
+    const projects = form.getAll("projects").map(String);
+    // Refused here, before anything is sent: such a member would see nothing.
+    if (role !== "admin" && projects.length === 0) return { projectsError: ta("projectsChoice") };
     const response = await apiFetch(
         `/api/accounts/${me.account.id}/members/${encodeURIComponent(params.userId ?? "")}`,
         {
             method: "PATCH",
             headers: { "content-type": "application/json" },
-            // An Admin has no switch: theirs is left as it is stored. For anyone
-            // else a switch that was left off is sent as off, which is what deletes
-            // their tokens.
+            // An Admin has no switch and sees every project: theirs are left as
+            // they are stored. For anyone else a switch that was left off is sent
+            // as off, which is what deletes their tokens.
             body: JSON.stringify(
                 role === "admin"
                     ? { role }
-                    : { role, tokensAllowed: form.get("tokensAllowed") === "yes" },
+                    : { role, tokensAllowed: form.get("tokensAllowed") === "yes", projects },
             ),
         },
         request,
     );
     if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        return {
-            error:
-                body.error ??
-                createTranslator(
-                    me.locale,
-                    loadMessages(me.locale, ["account"]),
-                    "account",
-                )("notChanged"),
-        };
+        return { error: body.error ?? ta("notChanged") };
     }
     return redirect(BACK);
 }
@@ -178,7 +188,8 @@ export default function EditMemberRoute() {
             context={data.context}
             member={data.member}
             soleAdmin={data.soleAdmin}
-            error={result && "error" in result ? result.error : null}
+            error={(result && "error" in result && result.error) || null}
+            projectsError={(result && "projectsError" in result && result.projectsError) || null}
         />
     );
 }

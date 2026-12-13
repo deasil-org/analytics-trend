@@ -5,6 +5,7 @@ import { prisma } from "./db.ts";
 import { runReturnEmails } from "./notifications/run.ts";
 import { provisionProject } from "./provision.ts";
 import { injectSignIn } from "./two-factor/test-sign-in.ts";
+import { everyProjectFor } from "./test-utils/member-projects.ts";
 
 // The core bills nobody, on any copy. The suite runs as analyticstrend.com
 // (EDITION=hosted) with no plug-ins: whatever limits analyticstrend.com
@@ -61,6 +62,15 @@ describe("members", () => {
                 memberships: { create: { accountId: account.id, role: "admin" } },
             },
         });
+        // A project for Read and Write invitations to give.
+        await prisma.project.create({
+            data: {
+                name: "site",
+                kind: "web",
+                writeKey: `wk_nobilling_${account.id}`,
+                accountId: account.id,
+            },
+        });
         for (const n of [1, 2, 3, 4]) {
             await prisma.user.create({
                 data: {
@@ -78,7 +88,12 @@ describe("members", () => {
             method: "POST",
             url: `/api/accounts/${account.id}/invitations`,
             headers: { cookie: login.headers["set-cookie"] as string },
-            payload: { email: `sixth${DOMAIN}`, role: "read", confirmExternal: true },
+            payload: {
+                email: `sixth${DOMAIN}`,
+                role: "read",
+                confirmExternal: true,
+                projects: await everyProjectFor(account.id, "read"),
+            },
         });
         expect(invite.statusCode).toBe(201);
     });

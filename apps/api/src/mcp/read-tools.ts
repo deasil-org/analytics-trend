@@ -1,7 +1,7 @@
 import { LOCALES, localeOr, translateError } from "../i18n/locale.ts";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { authorizeAccount, authorizeProject } from "../accounts/access.ts";
+import { authorizeAccount, authorizeProject, visibleProjects } from "../accounts/access.ts";
 import { reportBuilder, type ReportProject } from "../analytics/routes.ts";
 import { FILTER_DIMENSIONS } from "../analytics/scope.ts";
 import { prisma } from "../db.ts";
@@ -120,7 +120,7 @@ export function registerReadTools(server: McpServer, caller: Caller, deps: ToolD
         {
             title: "List projects",
             description:
-                "The projects in this token's account, each with its id, name, kind (web, extension or app) and whether it has versions (a Versions report, and by: version), and your role there.",
+                "The projects in this token's account that its member can see, each with its id, name, kind (web, extension or app) and whether it has versions (a Versions report, and by: version), and your role there.",
             annotations: READ_ONLY,
         },
         async () => {
@@ -128,7 +128,7 @@ export function registerReadTools(server: McpServer, caller: Caller, deps: ToolD
             const access = await authorizeAccount(caller.userId, caller.accountId, "read");
             if (!access.ok) return refusal(translateError("en", access));
             const projects = await prisma.project.findMany({
-                where: { accountId: caller.accountId },
+                where: visibleProjects(access.account, caller.userId),
                 select: { id: true, name: true, kind: true, versionsSeenAt: true },
                 orderBy: { createdAt: "asc" },
             });

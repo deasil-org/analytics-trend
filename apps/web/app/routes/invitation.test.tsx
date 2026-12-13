@@ -12,6 +12,7 @@ const OPEN: InvitationInfo = {
     invitedByEmail: "founder@acme.test",
     open: true,
     hasLogin: false,
+    projectGone: false,
 };
 
 function page(overrides: Partial<Parameters<typeof InvitationPage>[0]> = {}) {
@@ -70,6 +71,18 @@ describe("InvitationPage", () => {
         expect(screen.getByText(/Ask founder@acme\.test for a new one/)).toBeTruthy();
     });
 
+    it("says the project is gone, and offers no way to join, when every project it was for was deleted", () => {
+        for (const signedInAs of [null, "bob@acme.test"]) {
+            const { unmount } = page({ invitation: { ...OPEN, projectGone: true }, signedInAs });
+            expect(
+                screen.getByText("The project this invitation was for is no longer available."),
+            ).toBeTruthy();
+            expect(screen.queryByRole("button", { name: /join/i })).toBeNull();
+            expect(screen.queryByLabelText("Password")).toBeNull();
+            unmount();
+        }
+    });
+
     it("says plainly when there is no such invitation", () => {
         page({ invitation: null });
         expect(screen.getByRole("heading", { name: "Invitation not found" })).toBeTruthy();
@@ -82,6 +95,7 @@ describe("InvitationPage", () => {
             { signedInAs: "eve@acme.test" },
             { invitation: null },
             { invitation: { ...OPEN, hasLogin: true } },
+            { invitation: { ...OPEN, projectGone: true } },
         ]) {
             const { container, unmount } = page(overrides);
             await expectNoAxeViolations(container);

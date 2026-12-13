@@ -9,12 +9,12 @@ export default {
         other: "{count} proyectos · últimos 7 días",
     },
     noProjectsYet: "Todavía no hay proyectos",
-    roleCannotCreate:
-        "Tu rol en {account} es {role}, así que los proyectos los crea un admin o alguien con escritura.",
     createFirst: "Crea tu primer proyecto",
     createFirstLead:
         "Ponle nombre, indica si es un sitio web o una extensión de navegador, y obtendrás una clave de escritura y un fragmento de instalación con la clave ya incluida. Los eventos aparecen aquí segundos después de la primera carga de página.",
     createAProject: "Crear un proyecto",
+    noProjectsShared:
+        "Todavía no se ha compartido contigo ningún proyecto de esta cuenta. Un Admin puede añadir algunos.",
     onePerProduct:
         "Un proyecto por sitio web, extensión o aplicación. Puedes crear tantos como necesites.",
     roleAskAdmin:

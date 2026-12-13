@@ -10,6 +10,7 @@ import type { Mail, MailSender } from "../mail/send.ts";
 import { unsubscribeHeaders, unsubscribeUrl } from "../mail/unsubscribe.ts";
 import { peopleOf } from "../projects/kinds.ts";
 import { noticeFooterText } from "./no-events.ts";
+import { mayReceive } from "../accounts/access.ts";
 
 // The traffic-spike alert: one email the UTC day
 // a project's visitors reach twice its usual day, and at least SPIKE_FLOOR, so
@@ -209,10 +210,14 @@ export async function checkSpikes(input: {
                 userId: true,
                 role: true,
                 spikeAlert: true,
+                projects: { select: { projectId: true } },
                 user: { select: { email: true, locale: true } },
             },
         });
-        for (const member of members.filter(effectiveSpikeAlert)) {
+        const recipients = members.filter(
+            (member) => effectiveSpikeAlert(member) && mayReceive(member, project.id),
+        );
+        for (const member of recipients) {
             try {
                 await input.sendMail(
                     spikeMail({

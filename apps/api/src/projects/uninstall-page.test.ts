@@ -4,6 +4,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
 import { MAX_UNINSTALL_PAGE_LENGTH, parseUninstallPage } from "./uninstall-page.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // An extension project may name a page the browser opens after an uninstall.
 
@@ -102,6 +103,7 @@ async function setup(kind = "extension") {
             },
         });
     }
+    await listEveryProject(account.id);
     const app = buildApp();
     apps.push(app);
     const signIn = async (role: string) =>

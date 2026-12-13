@@ -53,7 +53,8 @@ async function seed(options: { lastReceivedAt: Date; activeDays: number; timeZon
     const member = (
         name: string,
         role: string,
-        data: { noEventsAlert?: boolean; confirmed?: boolean } = {},
+        // listed: the project is on a Read or Write member's list, as it is by default.
+        data: { noEventsAlert?: boolean; confirmed?: boolean; listed?: boolean } = {},
     ) =>
         prisma.user.create({
             data: {
@@ -66,6 +67,9 @@ async function seed(options: { lastReceivedAt: Date; activeDays: number; timeZon
                         accountId: account.id,
                         role,
                         noEventsAlert: data.noEventsAlert ?? null,
+                        ...(role !== "admin" && data.listed !== false
+                            ? { projects: { create: { projectId: project.id } } }
+                            : {}),
                     },
                 },
             },
@@ -230,5 +234,26 @@ describe("checkSilences", () => {
         const { sent, sendMail } = mailbox();
         await checkSilences({ now: NOW, sendMail, appUrl: APP_URL, log });
         expect(mine(sent)).toEqual([]);
+    });
+});
+
+describe("a member's projects", () => {
+    it("the no-events alert reaches only members who can see the project", async () => {
+        const { member } = await seed({
+            lastReceivedAt: new Date("2026-10-06T09:15:00Z"),
+            activeDays: 3,
+        });
+        const admin = await member("admin", "admin");
+        const writer = await member("writer", "write");
+        await member("elsewhere", "write", { listed: false });
+        const { sent, sendMail } = mailbox();
+
+        await checkSilences({ now: NOW, sendMail, appUrl: APP_URL, log });
+
+        expect(
+            mine(sent)
+                .map((mail) => mail.to)
+                .sort(),
+        ).toEqual([admin.email, writer.email].sort());
     });
 });

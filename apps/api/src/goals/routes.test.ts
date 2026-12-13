@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // Managing goals: Write and Admin change
 // them, Read only reads, and nothing reaches another project's goals.
@@ -31,6 +32,8 @@ async function member(accountId: string, email: string, role: "read" | "write" |
             memberships: { create: { accountId, role } },
         },
     });
+    // Every project the account has so far, for tests that are not about the list.
+    await listEveryProject(accountId);
 }
 
 async function setUp() {
@@ -144,6 +147,7 @@ describe("a screen goal", () => {
                 accountId: project.accountId,
             },
         });
+        await listEveryProject(project.accountId);
         const created = await call(writer, "POST", `/api/projects/${app.id}/goals`, {
             name: "Opened Settings",
             kind: "screen",

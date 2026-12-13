@@ -596,6 +596,20 @@ main.workspace > .usage-strip {
     display: none;
 }
 
+/* The projects a Read or Write member sees (components/project-checklist.tsx),
+   on the invite page and a member's page: the list, or for an Admin the note
+   that they see every project, by the role that is chosen. */
+.member-fields:has(input[name="role"][value="admin"]:checked) .member-projects,
+.member-fields:not(:has(input[name="role"][value="admin"]:checked)) .member-projects-all {
+    display: none;
+}
+
+.member-projects {
+    display: grid;
+    gap: var(--s3);
+    justify-items: start;
+}
+
 /* A project still waiting for its first event: the empty state's sign
    breathes, slowly, for people who have not asked for less motion. */
 @keyframes empty-waiting {

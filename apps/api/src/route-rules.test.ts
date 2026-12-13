@@ -7,6 +7,7 @@ import { prisma } from "./db.ts";
 import { ROUTE_RULES } from "./route-rules.ts";
 import { sealSecret } from "./two-factor/crypto.ts";
 import { injectSignIn } from "./two-factor/test-sign-in.ts";
+import { listEveryProject } from "./test-utils/member-projects.ts";
 
 const PASSWORD = "a-long-enough-password";
 type Caller = "outsider" | Role;
@@ -40,6 +41,8 @@ async function freshProject(kind = "web"): Promise<string> {
     const project = await prisma.project.create({
         data: { name: "rules", kind, writeKey: `wk_rules_${randomUUID()}`, accountId },
     });
+    // On the read and write callers' lists, so each answers by role alone.
+    await listEveryProject(accountId);
     return project.id;
 }
 

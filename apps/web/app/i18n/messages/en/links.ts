@@ -36,6 +36,7 @@ export default {
     joinNamed: "Join {account}",
     checkLink: "Check the link, or ask whoever sent it for a new one.",
     expiredAsk: "It has expired or been withdrawn. Ask {inviter} for a new one.",
+    invitationProjectGone: "The project this invitation was for is no longer available.",
     invitedAdmin: "{inviter} invited {email} to join as Admin.",
     invitedWrite: "{inviter} invited {email} to join as Write.",
     invitedRead: "{inviter} invited {email} to join as Read.",

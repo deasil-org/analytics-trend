@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import type { Refused } from "../i18n/locale.ts";
 import { prisma } from "../db.ts";
 
@@ -129,7 +130,16 @@ export async function authorizeProject(
             createdAt: true,
             visitsFrom: true,
             account: {
-                select: { name: true, memberships: { where: { userId }, select: { role: true } } },
+                select: {
+                    name: true,
+                    memberships: {
+                        where: { userId },
+                        select: {
+                            role: true,
+                            projects: { where: { projectId }, select: { projectId: true } },
+                        },
+                    },
+                },
             },
             imports: {
                 where: { status: "done", firstDay: { not: null } },
@@ -141,8 +151,12 @@ export async function authorizeProject(
     });
 
     // project.account is null if the account went between the two queries.
-    const role = project?.account?.memberships[0]?.role as Role | undefined;
-    if (!project || !project.account || !role)
+    const membership = project?.account?.memberships[0];
+    const role = membership?.role as Role | undefined;
+    // A project off a Read or Write member's list answers as one that does not
+    // exist, before the role is weighed, so no answer tells them it is there.
+    const listed = role === "admin" || (membership?.projects.length ?? 0) > 0;
+    if (!project || !project.account || !role || !listed)
         return { ok: false, status: 404, error: "noSuchProject" };
     if (!atLeast(role, minimum)) return tooLow(project.account.name, role);
 
@@ -158,6 +172,26 @@ export async function authorizeProject(
         },
         role,
     };
+}
+
+// The projects a member sees: all of the account's for an Admin, else those on
+// their list. Every list of projects shown to a member goes through this.
+export function visibleProjects(
+    account: { id: string; role: Role },
+    userId: string,
+): Prisma.ProjectWhereInput {
+    return account.role === "admin"
+        ? { accountId: account.id }
+        : { accountId: account.id, members: { some: { userId } } };
+}
+
+// Whether a member hears about a project, by email: an Admin always, anyone
+// else when it is on their list.
+export function mayReceive(
+    member: { role: string; projects: { projectId: string }[] },
+    projectId: string,
+): boolean {
+    return member.role === "admin" || member.projects.some((each) => each.projectId === projectId);
 }
 
 export async function authorizeAccount(

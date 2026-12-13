@@ -4,8 +4,21 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute, withMessages } from "../lib/render.tsx";
-import { ACCOUNT, accountRoutes, asRole, json, mockApi } from "../lib/test-fixtures.ts";
-import { action, MembersView, type MembersData, type MembersResult } from "./account-members.tsx";
+import {
+    ACCOUNT,
+    accountRoutes,
+    accountRoutesAs,
+    asRole,
+    json,
+    mockApi,
+} from "../lib/test-fixtures.ts";
+import {
+    action,
+    loader,
+    MembersView,
+    type MembersData,
+    type MembersResult,
+} from "./account-members.tsx";
 
 const DATA: MembersData = {
     domains: ["acme.test"],
@@ -18,6 +31,7 @@ const DATA: MembersData = {
             external: false,
             tokensAllowed: false,
             twoFactor: "on",
+            projects: "all",
         },
         {
             userId: "u2",
@@ -27,6 +41,7 @@ const DATA: MembersData = {
             external: true,
             tokensAllowed: false,
             twoFactor: "on",
+            projects: [{ id: "p1", name: "Acme Shop" }],
         },
         {
             userId: "u3",
@@ -36,6 +51,10 @@ const DATA: MembersData = {
             external: false,
             tokensAllowed: true,
             twoFactor: "on",
+            projects: [
+                { id: "p1", name: "Acme Shop" },
+                { id: "p2", name: "Tab Tidy" },
+            ],
         },
     ],
     invitations: [
@@ -46,6 +65,7 @@ const DATA: MembersData = {
             invitedByEmail: "founder@acme.test",
             expiresAt: "2026-09-28T00:00:00.000Z",
             external: false,
+            projects: [{ id: "p2", name: "Tab Tidy" }],
         },
     ],
 };
@@ -411,5 +431,43 @@ describe("the Access tokens column", () => {
     it("is not shown to anyone but an Admin", () => {
         view(null, DATA, READER);
         expect(screen.queryByRole("columnheader", { name: "Access tokens" })).toBeNull();
+    });
+});
+
+describe("the Projects column", () => {
+    it("says All for an Admin and how many projects anyone else sees", () => {
+        view();
+        expect(people().getByRole("columnheader", { name: "Projects" })).toBeTruthy();
+        expect(
+            within(people().getByRole("row", { name: /founder@acme.test/ })).getByText("All"),
+        ).toBeTruthy();
+        expect(
+            within(people().getByRole("row", { name: /sam@gmail.com/ })).getByText("1 project"),
+        ).toBeTruthy();
+        expect(
+            within(people().getByRole("row", { name: /kim@acme.test/ })).getByText("2 projects"),
+        ).toBeTruthy();
+        const invitations = within(screen.getByRole("grid", { name: /open invitations/i }));
+        expect(
+            within(invitations.getByRole("row", { name: /bob@acme.test/ })).getByText("1 project"),
+        ).toBeTruthy();
+    });
+});
+
+describe("the members page's loader", () => {
+    it("sends a member who is not an Admin to their projects, without asking for members", async () => {
+        for (const role of ["read", "write"] as const) {
+            const api = mockApi(accountRoutesAs(role));
+            try {
+                const thrown = await loader({
+                    request: new Request("http://localhost/account/members"),
+                }).catch((error: unknown) => error);
+                expect(thrown).toBeInstanceOf(Response);
+                expect((thrown as Response).headers.get("Location")).toBe("/projects");
+                expect(api.calls).not.toContain("GET /api/accounts/a1/members");
+            } finally {
+                api.restore();
+            }
+        }
     });
 });

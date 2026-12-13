@@ -51,19 +51,36 @@ async function adminSession(app: ReturnType<typeof buildApp>) {
         headers: { "content-type": "application/json" },
         payload: { email: `admin${DOMAIN}`, password: "a-long-enough-password" },
     });
-    return { accountId: account.id, cookie: response.headers["set-cookie"] as string };
+    const site = await prisma.project.create({
+        data: {
+            name: "site",
+            kind: "web",
+            writeKey: `wk_plugin_members_${account.id}`,
+            accountId: account.id,
+        },
+    });
+    return {
+        accountId: account.id,
+        projectId: site.id,
+        cookie: response.headers["set-cookie"] as string,
+    };
 }
 
 const invite = (
     app: ReturnType<typeof buildApp>,
-    session: { accountId: string; cookie: string },
+    session: { accountId: string; projectId: string; cookie: string },
     who: string,
 ) =>
     app.inject({
         method: "POST",
         url: `/api/accounts/${session.accountId}/invitations`,
         headers: { cookie: session.cookie },
-        payload: { email: `${who}${DOMAIN}`, role: "read", confirmExternal: true },
+        payload: {
+            email: `${who}${DOMAIN}`,
+            role: "read",
+            confirmExternal: true,
+            projects: [session.projectId],
+        },
     });
 
 describe("a plug-in's allowance of members", () => {

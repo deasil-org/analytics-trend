@@ -1,11 +1,11 @@
 import { PageHeader } from "deasil-components/views";
 import { Panel, Table, Text } from "deasil-components";
 import { useLocale, type MetaArgs, metaT, useT } from "../i18n/react.tsx";
-import { useLoaderData } from "react-router";
+import { redirect, useLoaderData } from "react-router";
 import type { Usage } from "../../../api/src/usage/usage.ts";
 import { Shell } from "../components/shell.tsx";
 import { apiJson } from "../lib/api.ts";
-import type { AccountContext } from "../lib/dashboard.ts";
+import { atLeast, type AccountContext } from "../lib/dashboard.ts";
 import { loadAccountContext } from "../lib/dashboard.server.ts";
 import { privateMeta } from "../lib/seo.ts";
 import { count, monthLabel } from "../lib/counts.ts";
@@ -81,6 +81,9 @@ export function UsageView({ context, usage }: { context: AccountContext; usage: 
 
 export async function loader({ request }: { request: Request }) {
     const context = await loadAccountContext(request);
+    // Usage is the whole account's, an Admin's to see: anyone else sees only
+    // the projects on their list.
+    if (!atLeast(context.me.account.role, "admin")) throw redirect("/projects");
     const usage = await apiJson<Usage>(`/api/accounts/${context.me.account.id}/usage`, {}, request);
     return { context, usage };
 }

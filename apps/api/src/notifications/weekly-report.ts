@@ -19,6 +19,7 @@ import {
 import type { Mail, MailSender } from "../mail/send.ts";
 import { unsubscribeHeaders, unsubscribeUrl } from "../mail/unsubscribe.ts";
 import { noticeFooterText } from "./no-events.ts";
+import { mayReceive } from "../accounts/access.ts";
 
 // The weekly report: one plain-text email per
 // opted-in member per account, every Monday morning in the account's time
@@ -97,13 +98,24 @@ export async function buildAccountReport(
     week: ReportWeek,
     now: Date,
 ): Promise<ProjectWeek[] | null> {
+    return (await buildAccountWeeks(accountId, week, now))?.weeks ?? null;
+}
+
+// The account's report, and which of its projects had events in the week or
+// the week before: each member's copy keeps their projects, and goes out only
+// if one of those was active.
+async function buildAccountWeeks(
+    accountId: string,
+    week: ReportWeek,
+    now: Date,
+): Promise<{ weeks: ProjectWeek[]; active: Set<string> } | null> {
     const projects = await prisma.project.findMany({
         where: { accountId, createdAt: { lt: addDays(week.sunday, 1) } },
         select: { id: true, name: true, kind: true, createdAt: true },
         orderBy: { createdAt: "asc" },
     });
 
-    let anyEvents = false;
+    const active = new Set<string>();
     const weeks: ProjectWeek[] = [];
     for (const project of projects) {
         // A project created during the week starts on its first day, as the
@@ -138,7 +150,7 @@ export async function buildAccountReport(
             project.kind === "web" ? getBreakdownRows(project.id, scope, "source", 3) : null,
         ]);
 
-        if (events.total > 0 || previousEvents > 0) anyEvents = true;
+        if (events.total > 0 || previousEvents > 0) active.add(project.id);
         weeks.push({
             id: project.id,
             name: project.name,
@@ -155,7 +167,7 @@ export async function buildAccountReport(
             quiet: events.total === 0,
         });
     }
-    return anyEvents ? weeks : null;
+    return active.size > 0 ? { weeks, active } : null;
 }
 
 export function weeklyReportMail(input: {
@@ -267,21 +279,30 @@ export async function sendWeeklyReports(input: {
                 user: { emailConfirmedAt: { not: null } },
                 reportSends: { none: { week: week.monday } },
             },
-            select: { userId: true, user: { select: { email: true, locale: true } } },
+            select: {
+                userId: true,
+                role: true,
+                projects: { select: { projectId: true } },
+                user: { select: { email: true, locale: true } },
+            },
         });
         if (recipients.length === 0) continue;
 
         // Built once per account, however many members receive it.
-        let projects: ProjectWeek[] | null;
+        let report: Awaited<ReturnType<typeof buildAccountWeeks>>;
         try {
-            projects = await buildAccountReport(account.id, week, input.now);
+            report = await buildAccountWeeks(account.id, week, input.now);
         } catch (error) {
             input.log.error({ err: error }, "weekly report not built");
             continue;
         }
-        if (!projects) continue;
+        if (!report) continue;
 
         for (const recipient of recipients) {
+            // A Read or Write member's copy names only their projects, and is
+            // not sent when none of those had events.
+            const projects = report.weeks.filter((project) => mayReceive(recipient, project.id));
+            if (!projects.some((project) => report.active.has(project.id))) continue;
             const key = { userId: recipient.userId, accountId: account.id, week: week.monday };
             try {
                 await prisma.reportSend.create({ data: { ...key, sentAt: input.now } });

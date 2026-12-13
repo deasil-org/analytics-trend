@@ -4,6 +4,7 @@ import { prisma } from "../db.ts";
 import type { Mail, MailSender } from "../mail/send.ts";
 import { hashPassword } from "./auth.ts";
 import { injectSetUp, injectSignIn } from "../two-factor/test-sign-in.ts";
+import { everyProjectFor } from "../test-utils/member-projects.ts";
 
 const PASSWORD = "a-long-enough-password";
 const apps: ReturnType<typeof buildApp>[] = [];
@@ -45,6 +46,15 @@ async function seed() {
             memberships: { create: { accountId: account.id, role: "admin" } },
         },
     });
+    // A project for Read and Write invitations to give.
+    await prisma.project.create({
+        data: {
+            name: "site",
+            kind: "web",
+            writeKey: `wk_links_${account.id}`,
+            accountId: account.id,
+        },
+    });
     return account.id;
 }
 
@@ -63,7 +73,7 @@ async function invite(
         method: "POST",
         url: `/api/accounts/${accountId}/invitations`,
         headers: { cookie },
-        payload: { email, role: "write" },
+        payload: { email, role: "write", projects: await everyProjectFor(accountId, "write") },
     });
     return { cookie, response, token: String(response.json().link).split("/invitations/")[1]! };
 }
@@ -166,7 +176,11 @@ describe("invitation routes", () => {
             method: "POST",
             url,
             headers: { cookie },
-            payload: { email: "admin@links.test", role: "read" },
+            payload: {
+                email: "admin@links.test",
+                role: "read",
+                projects: await everyProjectFor(accountId, "read"),
+            },
         });
 
         expect(badEmail.statusCode).toBe(400);
@@ -337,19 +351,32 @@ describe("inviting outside the domain", () => {
             method: "POST",
             url,
             headers: { cookie },
-            payload: { email: "bob@eng.links.test", role: "read" },
+            payload: {
+                email: "bob@eng.links.test",
+                role: "read",
+                projects: await everyProjectFor(accountId, "read"),
+            },
         });
         const outside = await app.inject({
             method: "POST",
             url,
             headers: { cookie },
-            payload: { email: "eve@gmail.com", role: "read" },
+            payload: {
+                email: "eve@gmail.com",
+                role: "read",
+                projects: await everyProjectFor(accountId, "read"),
+            },
         });
         const confirmed = await app.inject({
             method: "POST",
             url,
             headers: { cookie },
-            payload: { email: "eve@gmail.com", role: "read", confirmExternal: true },
+            payload: {
+                email: "eve@gmail.com",
+                role: "read",
+                confirmExternal: true,
+                projects: await everyProjectFor(accountId, "read"),
+            },
         });
         const members = await app.inject({
             method: "GET",

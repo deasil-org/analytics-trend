@@ -37,6 +37,7 @@ export default {
     joinNamed: "Entrar em {account}",
     checkLink: "Confira o link, ou peça um novo a quem o enviou.",
     expiredAsk: "Ele expirou ou foi retirado. Peça um novo a {inviter}.",
+    invitationProjectGone: "O projeto deste convite não está mais disponível.",
     invitedAdmin: "{inviter} convidou {email} para entrar com o papel Admin.",
     invitedWrite: "{inviter} convidou {email} para entrar com o papel Escrita.",
     invitedRead: "{inviter} convidou {email} para entrar com o papel Leitura.",

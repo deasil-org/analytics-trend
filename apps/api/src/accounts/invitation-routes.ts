@@ -14,6 +14,7 @@ import {
     revokeInvitation,
     signUpWithInvitation,
 } from "./invitations.ts";
+import { parseProjects } from "./members.ts";
 import { sendConfirmation } from "./email-confirmation.ts";
 import { emailInvitation } from "./invitation-mail.ts";
 import { DEFAULT_APP_URL } from "./password-reset.ts";
@@ -99,6 +100,11 @@ export async function invitationRoutes(
                         .code(409)
                         .send({ error: t(requestLocale(request), "addressHasLogin") });
                 }
+                if (result.reason === "project-gone") {
+                    return reply
+                        .code(409)
+                        .send({ error: t(requestLocale(request), "invitationProjectGone") });
+                }
                 return reply
                     .code(410)
                     .send({ error: t(requestLocale(request), "invitationClosed") });
@@ -144,6 +150,11 @@ export async function invitationRoutes(
                         email: result.email,
                     });
                 }
+                if (!result.ok && result.reason === "project-gone") {
+                    return reply
+                        .code(409)
+                        .send({ error: t(requestLocale(request), "invitationProjectGone") });
+                }
                 if (!result.ok)
                     return reply
                         .code(410)
@@ -176,6 +187,19 @@ export async function invitationRoutes(
                 if (!isRole(body.role)) {
                     return reply.code(400).send({ error: t(requestLocale(request), "roleChoice") });
                 }
+                // An Admin sees every project and is given none; anyone else is
+                // given at least one.
+                const projects = parseProjects(body.projects);
+                if (body.role === "admin" && projects !== null) {
+                    return reply
+                        .code(400)
+                        .send({ error: t(requestLocale(request), "adminsSeeAll") });
+                }
+                if (body.role !== "admin" && projects === null) {
+                    return reply
+                        .code(400)
+                        .send({ error: t(requestLocale(request), "projectsChoice") });
+                }
 
                 // An address outside every verified domain is invited only on purpose:
                 // the screen shows this as a warning with "Invite anyway".
@@ -199,6 +223,7 @@ export async function invitationRoutes(
                     accountId: access.account.id,
                     email,
                     role: body.role,
+                    projects: projects ?? [],
                     invitedBy: inviter,
                     allowance: await request.server.plugins.memberAllowance(access.account.id),
                 });
@@ -206,6 +231,11 @@ export async function invitationRoutes(
                     return reply
                         .code(409)
                         .send({ error: t(requestLocale(request), "alreadyMember", { email }) });
+                }
+                if (!result.ok && result.reason !== "seats") {
+                    return reply
+                        .code(400)
+                        .send({ error: t(requestLocale(request), "projectsChoice") });
                 }
                 if (!result.ok) {
                     return reply.code(409).send({

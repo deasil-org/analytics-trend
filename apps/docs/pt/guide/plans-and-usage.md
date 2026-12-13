@@ -1,5 +1,5 @@
 ---
-source: fefa84ef6c7a08eb
+source: 3baa1a7b7f78c516
 ---
 
 # Planos e uso
@@ -71,14 +71,14 @@ e não conta, assim como nada que venha de um robô de busca ou de um navegador 
 é descartado antes de ser armazenado. As contagens são atualizadas a cada hora.
 
 **Uso** mostra o mês até agora, a parte de cada projeto e os seis meses anteriores.
-Qualquer membro da conta pode ver.
+Só os Admins da conta podem ver.
 
 ## Avisos {#warnings}
 
 Em um plano pago, os Admins da conta recebem um e-mail quando os eventos do mês chegam a 80% do
 plano, e outro em 100%. Se a conta também passou do limite no mês anterior, o segundo e-mail
-nomeia o plano que cabe. Admins e membros com Escrita também veem um aviso no painel enquanto a
-conta está acima.
+nomeia o plano que cabe. Os Admins também veem um aviso no painel enquanto a conta está
+acima.
 
 Esses e-mails são sobre a sua conta, então sempre vão para os Admins dela.
 

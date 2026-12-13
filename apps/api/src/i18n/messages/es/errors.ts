@@ -67,6 +67,9 @@ export default {
     invitationIsFor: "Esta invitación es para {email}",
     confirmBeforeInviting: "Confirma tu dirección de correo antes de invitar a nadie.",
     markedExternal: "{email} está fuera de {domains} y se marcará como Externo.",
+    projectsChoice: "Elige al menos un proyecto de esta cuenta.",
+    adminsSeeAll: "Un Admin siempre ve todos los proyectos.",
+    invitationProjectGone: "El proyecto de esta invitación ya no está disponible.",
     alreadyMember: "{email} ya es miembro",
     teamFull:
         "Esta cuenta reúne a {limit} personas como máximo, contando las invitaciones abiertas. Retira una invitación o quita a un miembro primero.",

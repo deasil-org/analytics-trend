@@ -1,6 +1,6 @@
 ---
-description: Invitar a personas a una cuenta, qué puede hacer cada rol y cómo se protege al último admin.
-source: 137452e51db5412c
+description: Invitar a personas a una cuenta, qué puede hacer cada rol, qué proyectos ve cada miembro y cómo se protege al último admin.
+source: 7db7b38d90fb9fd1
 ---
 
 # Miembros y roles
@@ -18,14 +18,19 @@ Cada miembro tiene uno de tres roles en cada cuenta a la que pertenece.
 
 | Acción | Lectura | Escritura | Admin |
 |---|---|---|---|
-| Ver todos los informes y ajustes de proyecto | ✓ | ✓ | ✓ |
-| Ver la clave de escritura de un proyecto | ✓ | ✓ | ✓ |
-| Ver los miembros y las invitaciones pendientes | ✓ | ✓ | ✓ |
+| Ver todos los informes y ajustes de sus proyectos | ✓ | ✓ | ✓ |
+| Ver la clave de escritura de sus proyectos | ✓ | ✓ | ✓ |
+| Ver los miembros y las invitaciones pendientes | | | ✓ |
+| Ver el uso | | | ✓ |
 | Crear un proyecto; renovar una clave de escritura | | ✓ | ✓ |
 | Eliminar un proyecto | | | ✓ |
 | Invitar a personas; cambiar roles; quitar miembros | | | ✓ |
 | Añadir y verificar dominios | | | ✓ |
 | Cambiar el nombre de la cuenta o eliminarla | | | ✓ |
+
+Un Admin ve todos los proyectos de la cuenta. Un miembro con Lectura o Escritura solo ve los
+proyectos que un Admin eligió para él: consulta [elegir los proyectos de un
+miembro](#choosing-a-members-projects).
 
 La facturación también será solo para admins cuando llegue. Hasta entonces, todas las cuentas
 están en la prueba gratuita.
@@ -39,8 +44,9 @@ rol hasta que alguien más pase a ser admin.
 
 ## Invitar a alguien {#inviting-someone}
 
-En **Cuenta → Miembros**, un admin elige **Invitar a alguien** y escribe una dirección de correo y
-un rol. Lectura es el predeterminado, porque es lo más seguro de dar por error.
+En **Cuenta → Miembros**, un admin elige **Invitar a alguien** y escribe una dirección de correo,
+un rol y, para Lectura o Escritura, los proyectos que verá. Lectura es el predeterminado, porque es
+lo más seguro de dar por error.
 
 Invitar espera a que tu propia dirección de correo esté confirmada. Hasta entonces, el panel lo
 indica, con un botón que envía un enlace de confirmación nuevo.
@@ -101,6 +107,30 @@ Cuando un miembro pide un restablecimiento por correo, se avisa por correo a tod
 cuentas, y el restablecimiento espera 7 días. Si algo no cuadra, elige
 **Cancelar el restablecimiento** en su menú. Tu propio inicio de sesión en dos pasos está en
 **Cuenta → General**. Consulta [iniciar y cerrar sesión](/es/guide/accounts#signing-in-and-out).
+
+## Elegir los proyectos de un miembro {#choosing-a-members-projects}
+
+Un Admin ve todos los proyectos de la cuenta, incluidos los que se creen después. Un miembro con
+Lectura o Escritura solo ve los proyectos de su lista. Un admin los marca en **Proyectos** al
+invitar a alguien, y los cambia con **Editar**, en el menú del miembro. La columna **Proyectos** de
+**Cuenta → Miembros** dice **Todos** para un Admin, o cuántos proyectos tiene cada uno de los demás.
+
+- **Todos los proyectos** marca todos los proyectos que existen ahora. Un proyecto creado después
+  no se añade: un admin lo añade en la página del miembro.
+- Un miembro con Escritura que crea un proyecto lo recibe en su lista.
+- Un proyecto que no está en la lista de un miembro no existe para él: sus páginas, sus enlaces y
+  la API responden como si faltara. Sus correos y sus tokens de acceso cubren solo sus proyectos.
+- Un miembro con Lectura o Escritura no ve nada de la cuenta en su conjunto: ni sus miembros, ni
+  sus invitaciones, ni su uso.
+- Hacer Admin a alguien le da todos los proyectos. Cambiar un Admin a Escritura o Lectura deja
+  marcados todos los proyectos que existen en ese momento; desmarca los que ya no deba ver.
+- Una invitación da los proyectos para los que se hizo, y ningún otro, aunque se renueve su
+  enlace. Si todos se eliminan antes de que se acepte, la página de la invitación dice que el
+  proyecto ya no está disponible, y la invitación no se puede aceptar. Invita de nuevo a la
+  persona a otro proyecto.
+
+Una agencia puede tener una sola cuenta para todos sus clientes, e invitar a cada cliente como
+miembro con Lectura que solo ve sus propios sitios.
 
 ## Tokens de acceso {#access-tokens}
 

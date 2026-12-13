@@ -71,6 +71,9 @@ export default {
     invitationIsFor: "Diese Einladung gilt für {email}",
     confirmBeforeInviting: "Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie jemanden einladen.",
     markedExternal: "{email} liegt außerhalb von {domains} und wird als Extern markiert.",
+    projectsChoice: "Wählen Sie mindestens ein Projekt dieses Kontos.",
+    adminsSeeAll: "Ein Admin sieht immer alle Projekte.",
+    invitationProjectGone: "Das Projekt dieser Einladung ist nicht mehr verfügbar.",
     alreadyMember: "{email} ist bereits Mitglied",
     teamFull:
         "Dieses Konto hat höchstens {limit} Personen, offene Einladungen mitgezählt. Ziehen Sie zuerst eine Einladung zurück oder entfernen Sie ein Mitglied.",

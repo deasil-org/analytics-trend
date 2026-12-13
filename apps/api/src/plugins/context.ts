@@ -5,7 +5,7 @@ import { accountAdmins } from "../accounts/members.ts";
 import { signedIn } from "../accounts/routes.ts";
 import { removeCollectedData } from "../accounts/purge.ts";
 import { prisma } from "../db.ts";
-import { PluginLayout } from "../mail/emails/plugin-layout.tsx";
+import { PluginLayout, PluginParts } from "../mail/emails/plugin-layout.tsx";
 import type { MailSender } from "../mail/send.ts";
 import type { PluginContext } from "./types.ts";
 
@@ -43,6 +43,7 @@ export function createPluginContexts(input: {
                 sendMail: (mail) =>
                     input.sendMail({ ...mail, kind: `plugin:${name}:${mail.kind}` }),
                 mailLayout: PluginLayout,
+                mailParts: PluginParts,
                 accountAdmins,
                 async accountName(accountId) {
                     return (

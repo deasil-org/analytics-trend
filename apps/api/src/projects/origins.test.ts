@@ -4,6 +4,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { originWarning, parseList } from "./origins.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // A project reads and sets who may send it events, and is warned when events
 // arrive from more than one place, or are turned away.
@@ -110,6 +111,7 @@ async function setup(kind = "web") {
             },
         });
     }
+    await listEveryProject(account.id);
     const app = buildApp();
     apps.push(app);
     const signIn = async (role: string) =>

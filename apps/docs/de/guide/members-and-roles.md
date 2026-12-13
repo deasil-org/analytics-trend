@@ -1,6 +1,6 @@
 ---
-description: Menschen in ein Konto einladen, was jede Rolle darf und wie der letzte Admin geschützt ist.
-source: 137452e51db5412c
+description: Menschen in ein Konto einladen, was jede Rolle darf, welche Projekte jedes Mitglied sieht, und wie der letzte Admin geschützt ist.
+source: 7db7b38d90fb9fd1
 ---
 
 # Mitglieder und Rollen
@@ -18,14 +18,19 @@ Jedes Mitglied hat in jedem Konto, zu dem es gehört, eine von drei Rollen.
 
 | Aktion | Lesen | Schreiben | Admin |
 |---|---|---|---|
-| Jeden Bericht und jede Projekteinstellung ansehen | ✓ | ✓ | ✓ |
-| Den Schreibschlüssel eines Projekts sehen | ✓ | ✓ | ✓ |
-| Mitglieder und offene Einladungen sehen | ✓ | ✓ | ✓ |
+| Jeden Bericht und jede Einstellung der eigenen Projekte ansehen | ✓ | ✓ | ✓ |
+| Den Schreibschlüssel der eigenen Projekte sehen | ✓ | ✓ | ✓ |
+| Mitglieder und offene Einladungen sehen | | | ✓ |
+| Die Nutzung sehen | | | ✓ |
 | Ein Projekt anlegen; einen Schreibschlüssel erneuern | | ✓ | ✓ |
 | Ein Projekt löschen | | | ✓ |
 | Menschen einladen; Rollen ändern; Mitglieder entfernen | | | ✓ |
 | Domains hinzufügen und bestätigen | | | ✓ |
 | Das Konto umbenennen oder löschen | | | ✓ |
+
+Ein Admin sieht alle Projekte des Kontos. Ein Mitglied mit Lesen oder Schreiben sieht nur die
+Projekte, die ein Admin für es ausgewählt hat: siehe [die Projekte eines Mitglieds
+auswählen](#choosing-a-members-projects).
 
 Auch die Abrechnung wird nur Admins vorbehalten sein, wenn sie kommt. Bis dahin ist jedes Konto in
 der kostenlosen Testphase.
@@ -39,9 +44,9 @@ noch herabgestuft werden, bis jemand anderes zum Admin gemacht wurde.
 
 ## Jemanden einladen {#inviting-someone}
 
-Unter **Konto → Mitglieder** wählt ein Admin **Jemanden einladen** und gibt eine E-Mail-Adresse und
-eine Rolle ein. Lesen ist voreingestellt, weil es das Sicherste ist, was man versehentlich vergeben
-kann.
+Unter **Konto → Mitglieder** wählt ein Admin **Jemanden einladen** und gibt eine E-Mail-Adresse,
+eine Rolle und, für Lesen oder Schreiben, die Projekte ein, die die Person sehen wird. Lesen ist
+voreingestellt, weil es das Sicherste ist, was man versehentlich vergeben kann.
 
 Einladen wartet, bis Ihre eigene E-Mail-Adresse bestätigt ist. Bis dahin sagt das Dashboard das,
 mit einem Button, der einen neuen Bestätigungslink sendet.
@@ -102,6 +107,33 @@ Wenn ein Mitglied per E-Mail ein Zurücksetzen anfordert, erhält jeder Admin se
 E-Mail, und das Zurücksetzen wartet 7 Tage. Kommt es Ihnen nicht richtig vor, wählen Sie in seinem
 Menü **Zurücksetzung abbrechen**. Ihre eigene Zwei-Faktor-Anmeldung finden Sie unter
 **Konto → Allgemein**. Siehe [Anmelden und abmelden](/de/guide/accounts#signing-in-and-out).
+
+## Die Projekte eines Mitglieds auswählen {#choosing-a-members-projects}
+
+Ein Admin sieht alle Projekte des Kontos, auch die später erstellten. Ein Mitglied mit Lesen oder
+Schreiben sieht nur die Projekte auf seiner Liste. Ein Admin hakt sie beim Einladen unter
+**Projekte** an und ändert sie mit **Bearbeiten** im Menü des Mitglieds. Die Spalte **Projekte**
+unter **Konto → Mitglieder** zeigt **Alle** für einen Admin, oder wie viele Projekte alle anderen
+haben.
+
+- **Alle Projekte** hakt jedes Projekt an, das es jetzt gibt. Ein später erstelltes Projekt kommt
+  nicht dazu: Ein Admin fügt es auf der Seite des Mitglieds hinzu.
+- Ein Mitglied mit Schreiben, das ein Projekt erstellt, bekommt es auf seine Liste.
+- Ein Projekt, das nicht auf der Liste eines Mitglieds steht, gibt es für dieses nicht: Seine
+  Seiten, seine Links und die API antworten, als fehlte es. E-Mails und Zugriffstokens des
+  Mitglieds umfassen nur seine Projekte.
+- Ein Mitglied mit Lesen oder Schreiben sieht nichts vom Konto als Ganzem: weder seine Mitglieder
+  noch seine Einladungen noch seine Nutzung.
+- Wer zum Admin wird, bekommt alle Projekte. Wird ein Admin auf Schreiben oder Lesen gesetzt,
+  bleiben alle Projekte angehakt, die es dann gibt; entfernen Sie die Haken bei denen, die die
+  Person nicht mehr sehen soll.
+- Eine Einladung gibt die Projekte, für die sie erstellt wurde, und keine anderen, auch wenn ihr
+  Link erneuert wird. Werden alle gelöscht, bevor sie angenommen wird, sagt die Einladungsseite,
+  dass das Projekt nicht mehr verfügbar ist, und die Einladung kann nicht angenommen werden. Laden
+  Sie die Person erneut zu einem anderen Projekt ein.
+
+Eine Agentur kann ein einziges Konto für alle ihre Kunden führen und jeden Kunden als Mitglied mit
+Lesen einladen, das nur seine eigenen Websites sieht.
 
 ## Zugriffstokens {#access-tokens}
 

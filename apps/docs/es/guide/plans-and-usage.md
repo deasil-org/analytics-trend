@@ -1,5 +1,5 @@
 ---
-source: fefa84ef6c7a08eb
+source: 3baa1a7b7f78c516
 ---
 
 # Planes y uso
@@ -75,14 +75,14 @@ evento y no cuenta, como tampoco nada que venga de un rastreador o de un navegad
 que se descarta antes de guardarse. Los recuentos se actualizan cada hora.
 
 **Uso** muestra el mes en curso, la parte de cada proyecto y los seis meses anteriores.
-Cualquier miembro de la cuenta puede verlo.
+Solo los Admins de la cuenta pueden verlo.
 
 ## Avisos {#warnings}
 
 En un plan de pago, los Admins de la cuenta reciben un correo cuando sus eventos del mes llegan al
 80 % del plan, y otro al 100 %. Si la cuenta también se pasó el mes anterior, el segundo correo
-nombra el plan que encaja. Los Admins y los miembros con Escritura también ven un aviso en el panel
-mientras la cuenta está por encima.
+nombra el plan que encaja. Los Admins también ven un aviso en el panel mientras la
+cuenta está por encima.
 
 Estos correos tratan de tu cuenta, así que siempre van a sus Admins.
 

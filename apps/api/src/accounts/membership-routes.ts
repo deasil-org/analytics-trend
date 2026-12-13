@@ -5,10 +5,17 @@ import { twoFactorAdminResetMail } from "../mail/messages.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
 import { cancelSelfReset } from "../two-factor/reset.ts";
 import { removeFactor } from "../two-factor/store.ts";
-import { authorizeAccount, isRole } from "./access.ts";
+import { authorizeAccount, authorizeProject, isRole } from "./access.ts";
 import { externalFor, verifiedDomains } from "./domains.ts";
 import { openInvitations } from "./invitations.ts";
-import { changeRole, listMembers, removeMember, setTokensAllowed } from "./members.ts";
+import {
+    changeRole,
+    listMembers,
+    parseProjects,
+    removeMember,
+    setProjects,
+    setTokensAllowed,
+} from "./members.ts";
 import { deleteAccount } from "./purge.ts";
 import { redeemInviteCode } from "./invites.ts";
 import { requireSession } from "./routes.ts";
@@ -127,11 +134,10 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
             if (typeof body.accountId === "string") {
                 accountId = body.accountId;
             } else if (typeof body.projectId === "string") {
-                const project = await prisma.project.findUnique({
-                    where: { id: body.projectId },
-                    select: { accountId: true },
-                });
-                accountId = project?.accountId ?? null;
+                // Only a project the caller may open: one off their list is
+                // answered as one that does not exist.
+                const project = await authorizeProject(userId, body.projectId, "read");
+                accountId = project.ok ? project.project.accountId : null;
             }
 
             const membership = accountId
@@ -287,10 +293,12 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
         guarded.get<{ Params: { id: string } }>(
             "/api/accounts/:id/members",
             async (request, reply) => {
+                // Admins only: a Read or Write member may be a client, who must
+                // not see who else the account works with.
                 const access = await authorizeAccount(
                     request.session.get("userId") as string,
                     request.params.id,
-                    "read",
+                    "admin",
                 );
                 if (!access.ok)
                     return reply
@@ -331,16 +339,28 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                         .code(access.status)
                         .send({ error: translateError(requestLocale(request), access) });
 
-                // A role, the access-token switch, or both.
+                // A role, the access-token switch, the projects, or any of them.
                 const body = (request.body ?? {}) as Record<string, unknown>;
                 const { role, tokensAllowed } = body;
-                if (role === undefined && tokensAllowed === undefined) {
+                const projects =
+                    body.projects === undefined ? undefined : parseProjects(body.projects);
+                if (role === undefined && tokensAllowed === undefined && projects === undefined) {
                     return reply
                         .code(400)
                         .send({ error: t(requestLocale(request), "sendRoleOrTokens") });
                 }
                 if (role !== undefined && !isRole(role))
                     return reply.code(400).send({ error: t(requestLocale(request), "roleChoice") });
+                if (projects === null) {
+                    return reply
+                        .code(400)
+                        .send({ error: t(requestLocale(request), "projectsChoice") });
+                }
+                if (role === "admin" && projects !== undefined) {
+                    return reply
+                        .code(400)
+                        .send({ error: t(requestLocale(request), "adminsSeeAll") });
+                }
                 if (tokensAllowed !== undefined && typeof tokensAllowed !== "boolean") {
                     return reply.code(400).send({
                         error: t(requestLocale(request), "mustBeBoolean", {
@@ -365,6 +385,10 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                     ...(role !== undefined
                         ? [() => changeRole(access.account.id, request.params.userId, role)]
                         : []),
+                    // After the role, so a demotion can narrow the list it gives.
+                    ...(projects !== undefined
+                        ? [() => setProjects(access.account.id, request.params.userId, projects)]
+                        : []),
                 ];
                 for (const change of changes) {
                     const result = await change();
@@ -372,6 +396,16 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                         return reply
                             .code(404)
                             .send({ error: t(requestLocale(request), "noSuchMember") });
+                    }
+                    if (!result.ok && result.reason === "admin") {
+                        return reply
+                            .code(400)
+                            .send({ error: t(requestLocale(request), "adminsSeeAll") });
+                    }
+                    if (!result.ok && result.reason === "unknown-project") {
+                        return reply
+                            .code(400)
+                            .send({ error: t(requestLocale(request), "projectsChoice") });
                     }
                     if (!result.ok)
                         return reply
@@ -382,6 +416,7 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                     userId: request.params.userId,
                     ...(role !== undefined ? { role } : {}),
                     ...(tokensAllowed !== undefined ? { tokensAllowed } : {}),
+                    ...(projects !== undefined ? { projects } : {}),
                 };
             },
         );

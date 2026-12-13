@@ -67,10 +67,10 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
     "PUT /api/accounts/:id/notifications": "read",
     "GET /api/unsubscribe": "public",
     "POST /api/unsubscribe": "public",
-    "GET /api/accounts/:id/usage": "read",
+    "GET /api/accounts/:id/usage": "admin",
     // The provider's deliveries, checked by their signature, and the fake
     // provider's own pages, a 404 unless it is the provider.
-    "GET /api/accounts/:id/members": "read",
+    "GET /api/accounts/:id/members": "admin",
     "PATCH /api/accounts/:id/members/:userId": "admin",
     "DELETE /api/accounts/:id/members/:userId": "admin-or-self",
     "GET /api/accounts/:id/tokens": "read",

@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "../db.ts";
 import { localeOr, type Locale } from "../i18n/locale.ts";
 import type { Role } from "./access.ts";
+import { projectsProblem } from "./invitations.ts";
 import { TWO_FACTOR_SELECT, twoFactorState, type TwoFactorState } from "../two-factor/reset.ts";
 
 type Tx = Prisma.TransactionClient;
@@ -22,6 +23,17 @@ export async function withAccountLock<T>(
 }
 
 export type MemberChange = { ok: true } | { ok: false; reason: "not-member" | "last-admin" };
+
+// What a member or an invitation may see: "all" for an Admin, else the
+// projects on their list.
+export type ProjectAccess = "all" | { id: string; name: string }[];
+
+// A list of project ids as a request sends it: at least one, no repeats.
+export function parseProjects(value: unknown): string[] | null {
+    if (!Array.isArray(value) || value.length === 0) return null;
+    if (!value.every((id) => typeof id === "string" && id.length > 0)) return null;
+    return [...new Set(value as string[])];
+}
 
 async function isLastAdmin(tx: Tx, accountId: string, userId: string): Promise<boolean> {
     const admins = await tx.membership.findMany({
@@ -48,6 +60,20 @@ export async function changeRole(
         }
 
         await tx.membership.update({ where, data: { role } });
+        // An Admin sees every project and keeps no list. Someone who stops
+        // being one keeps what they saw: every project the account has now.
+        if (role === "admin") {
+            await tx.membershipProject.deleteMany({ where: { userId, accountId } });
+        } else if (membership.role === "admin") {
+            const projects = await tx.project.findMany({
+                where: { accountId },
+                select: { id: true },
+            });
+            await tx.membershipProject.createMany({
+                data: projects.map(({ id }) => ({ userId, accountId, projectId: id })),
+                skipDuplicates: true,
+            });
+        }
         // An Admin may always have tokens. One who stops being Admin keeps them
         // only if the switch allows them anyway.
         if (role !== "admin" && !membership.tokensAllowed)
@@ -76,6 +102,27 @@ export async function setTokensAllowed(
     });
 }
 
+// An Admin choosing a Read or Write member's projects: the list replaces the
+// one they had. An Admin has none to choose.
+export async function setProjects(
+    accountId: string,
+    userId: string,
+    projects: string[],
+): Promise<MemberChange | { ok: false; reason: "admin" | "unknown-project" }> {
+    return withAccountLock(accountId, async (tx) => {
+        const where = { userId_accountId: { userId, accountId } };
+        const membership = await tx.membership.findUnique({ where, select: { role: true } });
+        if (!membership) return { ok: false, reason: "not-member" } as const;
+        const problem = await projectsProblem(tx, accountId, membership.role as Role, projects);
+        if (problem) return { ok: false, reason: problem } as const;
+        await tx.membershipProject.deleteMany({ where: { userId, accountId } });
+        await tx.membershipProject.createMany({
+            data: projects.map((projectId) => ({ userId, accountId, projectId })),
+        });
+        return { ok: true } as const;
+    });
+}
+
 // Removing someone, and someone leaving, are the same change.
 export async function removeMember(accountId: string, userId: string): Promise<MemberChange> {
     return withAccountLock(accountId, async (tx) => {
@@ -97,6 +144,7 @@ export type MemberView = {
     joinedAt: string;
     tokensAllowed: boolean;
     twoFactor: TwoFactorState;
+    projects: ProjectAccess;
 };
 
 export async function listMembers(accountId: string): Promise<MemberView[]> {
@@ -107,6 +155,10 @@ export async function listMembers(accountId: string): Promise<MemberView[]> {
             tokensAllowed: true,
             createdAt: true,
             user: { select: { id: true, email: true, ...TWO_FACTOR_SELECT } },
+            projects: {
+                select: { project: { select: { id: true, name: true } } },
+                orderBy: { project: { createdAt: "asc" } },
+            },
         },
         orderBy: { createdAt: "asc" },
     });
@@ -123,6 +175,8 @@ export async function listMembers(accountId: string): Promise<MemberView[]> {
                       joinedAt: row.createdAt.toISOString(),
                       tokensAllowed: row.tokensAllowed,
                       twoFactor: twoFactorState(row.user),
+                      projects:
+                          row.role === "admin" ? "all" : row.projects.map(({ project }) => project),
                   },
               ]
             : [],

@@ -5,6 +5,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { createToken } from "../tokens/tokens.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The read tools: each answers what its report route
 // answers for the same question, never an identifier, and a funnel step
@@ -169,6 +170,7 @@ beforeAll(async () => {
         },
     });
 
+    await listEveryProject(account.id);
     const made = await createToken({
         userId: user.id,
         accountId: account.id,

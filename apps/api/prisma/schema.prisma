@@ -69,25 +69,28 @@ model User {
 // A login's place in an account. One login may belong to any number of
 // accounts, with a role in each.
 model Membership {
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId        String
-  account       Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account       Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
   accountId     String
   role          String // "admin" | "write" | "read"
-  createdAt     DateTime      @default(now())
+  createdAt     DateTime            @default(now())
   // The member's own email choices for this account.
   // The report is off until they turn it on. The alert's null means the
   // role's default: on for admin and write, off for read.
-  weeklyReport  Boolean       @default(false)
+  weeklyReport  Boolean             @default(false)
   noEventsAlert Boolean?
   // The traffic-spike alert: null follows the
   // role, as the no-events alert does.
   spikeAlert    Boolean?
   reportSends   ReportSend[]
   // Whether an Admin allowed this member personal access tokens. An Admin may always have them, whatever this says.
-  tokensAllowed Boolean       @default(false)
+  tokensAllowed Boolean             @default(false)
   accessTokens  AccessToken[]
   oauthCodes    OAuthCode[]
+  // A Read or Write member's projects: what they see. An Admin has none
+  // and sees every project.
+  projects      MembershipProject[]
 
   @@id([userId, accountId])
   @@index([accountId])
@@ -182,12 +185,12 @@ model OAuthRefreshToken {
 // last under the account's row lock (accounts/invitations.ts), rather than a
 // partial unique index Prisma could only express behind a preview feature.
 model Invitation {
-  id             String    @id @default(cuid())
-  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  id             String              @id @default(cuid())
+  account        Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
   accountId      String
   email          String // lowercased
   role           String
-  tokenHash      String    @unique
+  tokenHash      String              @unique
   // A plain column, not a relation: the inviter may leave or be deleted, and
   // the invitation should still say who sent it until it closes.
   invitedBy      String?
@@ -199,7 +202,10 @@ model Invitation {
   // counts these, not links made, so links made without an email cannot use
   // up every other account's invitations (review I3).
   emailedAt      DateTime?
-  createdAt      DateTime  @default(now())
+  createdAt      DateTime            @default(now())
+  // The projects a Read or Write invitation gives, copied to the member on
+  // acceptance. An Admin invitation has none.
+  projects       InvitationProject[]
 
   @@index([accountId])
   // The service-wide cap counts a day of these across every account.
@@ -278,10 +284,10 @@ model Project {
 
   // Who may send events. Empty accepts anyone, as
   // before. Web: hostnames or *.wildcards. Extension: Chrome and Edge IDs.
-  allowedOrigins        String[]         @default([])
+  allowedOrigins        String[]            @default([])
   // Firefox and Safari give an extension a new address on every install, so
   // they cannot be listed; this lets them all in, or none.
-  allowAnyFirefoxSafari Boolean          @default(true)
+  allowAnyFirefoxSafari Boolean             @default(true)
   // Extension projects: the https page the browser opens after an uninstall,
   // once the uninstall is counted. Null leaves the browser a blank page.
   uninstallPage         String?
@@ -293,10 +299,13 @@ model Project {
   spikeAlertedOn        DateTime?
   // A project of made-up data for the public demo. Set
   // only by the server's demo setup command; the demo routes read nothing else.
-  isDemo                Boolean          @default(false)
+  isDemo                Boolean             @default(false)
   // The last whole hour the demo generator has written, so a missed hour is
   // filled on the next run.
   demoFilledUntil       DateTime?
+  // The Read and Write members, and open invitations, given this project.
+  members               MembershipProject[]
+  invitations           InvitationProject[]
   // When the first batch carrying an appVersion arrived.
   // A website shows Versions only once this is set; never moved after.
   versionsSeenAt        DateTime?
@@ -725,4 +734,28 @@ model WebflowSite {
   checkedAt DateTime @default(now())
 
   @@index([checkedAt])
+}
+
+// A project a Read or Write member may see. Going with the project or the
+// membership, never on its own.
+model MembershipProject {
+  membership Membership @relation(fields: [userId, accountId], references: [userId, accountId], onDelete: Cascade)
+  userId     String
+  accountId  String
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId  String
+
+  @@id([userId, accountId, projectId])
+  @@index([projectId])
+}
+
+// A project a Read or Write invitation gives.
+model InvitationProject {
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  invitationId String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+
+  @@id([invitationId, projectId])
+  @@index([projectId])
 }

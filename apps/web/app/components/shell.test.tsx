@@ -434,6 +434,18 @@ describe("Shell", () => {
         expect(nav.queryByRole("link", { name: "Domains" })).toBeNull();
     });
 
+    it("hides Members and Usage from a member who is not an Admin", () => {
+        renderRoute(
+            <Shell context={asRole(ACCOUNT, "write")}>
+                <h1>Page</h1>
+            </Shell>,
+        );
+        const nav = within(screen.getByRole("navigation", { name: "Account" }));
+        expect(nav.queryByRole("link", { name: "Members" })).toBeNull();
+        expect(nav.queryByRole("link", { name: "Usage" })).toBeNull();
+        expect(nav.getByRole("link", { name: "General" })).toBeTruthy();
+    });
+
     it("shows Access tokens to an Admin and to a member allowed them, and hides it otherwise", () => {
         const { unmount } = renderShell();
         expect(

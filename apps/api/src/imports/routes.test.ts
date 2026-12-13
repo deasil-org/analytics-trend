@@ -5,6 +5,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The import routes: an Admin of a website project
 // connects a source, chooses what to import and starts it; any member sees
@@ -105,6 +106,7 @@ async function setUp() {
             },
         });
     }
+    await listEveryProject(account.id);
     const run = vi.fn(async () => {});
     const logStream = new Writable({
         write(chunk, _encoding, done) {

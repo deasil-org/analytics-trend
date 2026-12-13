@@ -1,6 +1,6 @@
 ---
 description: "Was AnalyticsTrend für Websites, Browsererweiterungen und Apps misst, mit jeder Zahl, die es begrenzt: Ziele, Funnels, Pfade, wie lange Daten aufbewahrt werden, Tarife, Mitglieder und Tokens."
-source: 4cf9a3f9924f8701
+source: aed15eb3db96e5e6
 ---
 
 # Funktionen und Limits
@@ -81,7 +81,7 @@ eigenen Tagen und jeden Filter, und vergleicht den Zeitraum mit dem davor.
 
 | Was | Detail |
 | --- | --- |
-| Mitglieder | 100 pro Konto in der kostenlosen Testphase, unbegrenzt mit einem bezahlten Tarif, als Lesen, Schreiben oder Admin. Siehe [Mitglieder und Rollen](/de/guide/members-and-roles) |
+| Mitglieder | 100 pro Konto in der kostenlosen Testphase, unbegrenzt mit einem bezahlten Tarif, als Lesen, Schreiben oder Admin. Ein Admin sieht alle Projekte; ein Mitglied mit Lesen oder Schreiben sieht nur die, die ein Admin ausgewählt hat. Siehe [Mitglieder und Rollen](/de/guide/members-and-roles) |
 | Zugriffstokens | Bis zu 10 pro Person in jedem Konto, jedes mit Ablauf nach einer Woche, 2 Wochen, einem Monat oder 6 Monaten. Eine aus Claude oder ChatGPT verbundene App ist eines davon |
 | KI-Assistenten | Über MCP, per Anmeldung oder mit einem Token: die Summen, die das Dashboard zeigt, jede mit einem Link zur Seite, die sie zeigt, welche Ereignisse und Eigenschaften ein Projekt hat, eine Prüfung, ob Ereignisse ankommen, die Suche in dieser Dokumentation, angelegte Projekte sowie angelegte oder geänderte Ziele und Funnels. Nie Rohereignisse oder Kennungen. Siehe [Einen KI-Assistenten verbinden](/de/guide/connect-ai) |
 | Exporte | Jede Berichtstabelle als CSV, von allen, die sie lesen können; die Rohereignisse der letzten 7, 30 oder 90 Tage von einem Admin, mit ersetzten Kennungen |

@@ -363,3 +363,44 @@ describe("sendWeeklyReports", () => {
         );
     });
 });
+
+describe("a Read or Write member's weekly report", () => {
+    const mailbox = () => {
+        const sent: Mail[] = [];
+        return { sent, sendMail: vi.fn(async (mail: Mail) => (sent.push(mail), "sent" as const)) };
+    };
+    const to = (sent: Mail[], email: string) => sent.filter((mail) => mail.to === email);
+    async function listed(user: { id: string }, accountId: string, projectId: string) {
+        await prisma.membershipProject.create({
+            data: { userId: user.id, accountId, projectId },
+        });
+    }
+
+    it("names only the projects on their list", async () => {
+        const { account, site, member } = await seed();
+        await traffic(site.id);
+        const reader = await member("reader", { weeklyReport: true, role: "read" });
+        await listed(reader, account.id, site.id);
+        const { sent, sendMail } = mailbox();
+
+        await sendWeeklyReports({ now: NOW, sendMail, appUrl: APP_URL, log });
+
+        const [mail] = to(sent, reader.email);
+        expect(mail?.text).toContain("My Site");
+        expect(mail?.text).not.toContain("My Extension");
+    });
+
+    it("is not sent when none of their projects had events, though others did", async () => {
+        const { account, site, extension, member } = await seed();
+        await traffic(site.id);
+        const reader = await member("reader", { weeklyReport: true, role: "read" });
+        await listed(reader, account.id, extension.id);
+        const admin = await member("admin", { weeklyReport: true });
+        const { sent, sendMail } = mailbox();
+
+        await sendWeeklyReports({ now: NOW, sendMail, appUrl: APP_URL, log });
+
+        expect(to(sent, reader.email)).toEqual([]);
+        expect(to(sent, admin.email)).toHaveLength(1);
+    });
+});

@@ -6,6 +6,7 @@ import { prisma } from "../db.ts";
 import { ROUTE_RULES } from "../route-rules.ts";
 import { createConnection, createToken } from "../tokens/tokens.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // The MCP endpoint: a token in the Authorization header and
 // nothing else, POST only, 60 calls a minute per token, and tokens refused by
@@ -63,6 +64,7 @@ async function setUp() {
             memberships: { create: { accountId: account.id, role: "write", tokensAllowed: true } },
         },
     });
+    await listEveryProject(account.id);
     const made = await createToken({
         userId: user.id,
         accountId: account.id,

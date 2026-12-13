@@ -4,7 +4,7 @@ import type { Usage } from "../../../api/src/usage/usage.ts";
 import { Shell } from "../components/shell.tsx";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
-import { ACCOUNT, accountRoutes, asRole, json, mockApi } from "../lib/test-fixtures.ts";
+import { ACCOUNT, accountRoutes, accountRoutesAs, json, mockApi } from "../lib/test-fixtures.ts";
 import { loader, UsageView } from "./account-usage.tsx";
 
 // Usage: this month's events, each project's share and the months before. The
@@ -39,9 +39,20 @@ describe("Usage", () => {
             expect(container.textContent).not.toContain(word);
     });
 
-    it("is the same for a Read member", () => {
-        renderRoute(<UsageView context={asRole(ACCOUNT, "read")} usage={USAGE} />);
-        expect(screen.getByRole("region", { name: "This month" }).textContent).toContain("150,000");
+    it("sends a member who is not an Admin to their projects, without asking for usage", async () => {
+        for (const role of ["read", "write"] as const) {
+            const api = mockApi(accountRoutesAs(role));
+            try {
+                const thrown = await loader({
+                    request: new Request("http://localhost/account/usage"),
+                }).catch((error: unknown) => error);
+                expect(thrown).toBeInstanceOf(Response);
+                expect((thrown as Response).headers.get("Location")).toBe("/projects");
+                expect(api.calls).not.toContain("GET /api/accounts/a1/usage");
+            } finally {
+                api.restore();
+            }
+        }
     });
 
     it("is called Usage in the menu", () => {

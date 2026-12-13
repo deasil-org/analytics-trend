@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { authorizeCurrent, authorizeProject } from "../accounts/access.ts";
+import { authorizeCurrent, authorizeProject, visibleProjects } from "../accounts/access.ts";
 import { requireSession } from "../accounts/routes.ts";
 import { prisma } from "../db.ts";
 import {
@@ -593,7 +593,10 @@ export async function analyticsRoutes(app: FastifyInstance) {
                 return reply
                     .code(access.status)
                     .send({ error: translateError(requestLocale(request), access) });
-            return { projects: await getProjectSummaries(access.account.id) };
+            const userId = request.session.get("userId") as string;
+            return {
+                projects: await getProjectSummaries(visibleProjects(access.account, userId)),
+            };
         });
 
         // Every report, for a member of the project's account.

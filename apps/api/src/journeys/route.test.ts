@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // GET /api/projects/:id/journeys: what it refuses, and the
 // shape it answers with.
@@ -44,6 +45,7 @@ async function setUp() {
             url: `/api/projects/${project.id}/journeys?${query}`,
             headers: { cookie },
         });
+    await listEveryProject(account.id);
     return { project, get };
 }
 

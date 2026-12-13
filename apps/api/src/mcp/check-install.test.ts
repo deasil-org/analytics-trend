@@ -3,6 +3,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { createToken } from "../tokens/tokens.ts";
 import { checkInstall } from "./check-install.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // check_install: whether events arrived in the last few
 // minutes, and which, by name and count alone.
@@ -78,6 +79,7 @@ beforeAll(async () => {
             event(other.id, "others_event", now - MINUTE, now - MINUTE),
         ],
     });
+    await listEveryProject(account.id);
     const made = await createToken({
         userId: user.id,
         accountId: account.id,

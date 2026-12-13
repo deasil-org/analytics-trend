@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
@@ -17,6 +18,7 @@ const FOUNDER: Member = {
     external: false,
     tokensAllowed: false,
     twoFactor: "on",
+    projects: "all",
 };
 const SAM: Member = {
     userId: "u2",
@@ -26,6 +28,7 @@ const SAM: Member = {
     external: true,
     tokensAllowed: false,
     twoFactor: "on",
+    projects: [{ id: "p-site", name: "My Site" }],
 };
 const KIM: Member = {
     userId: "u3",
@@ -35,6 +38,10 @@ const KIM: Member = {
     external: false,
     tokensAllowed: true,
     twoFactor: "on",
+    projects: [
+        { id: "p-site", name: "My Site" },
+        { id: "p-ext", name: "My Extension" },
+    ],
 };
 const DATA: MembersData = { domains: ["acme.test"], members: [FOUNDER, SAM, KIM], invitations: [] };
 
@@ -55,9 +62,10 @@ const withMembers = (extra?: Parameters<typeof mockApi>[0]) =>
                 : accountRoutes(method, path)),
     );
 
-function post(fields: Record<string, string>, userId = "u2") {
+function post(fields: Record<string, string | string[]>, userId = "u2") {
     const form = new FormData();
-    for (const [key, value] of Object.entries(fields)) form.set(key, value);
+    for (const [key, value] of Object.entries(fields))
+        for (const each of [value].flat()) form.append(key, each);
     return {
         request: new Request(`http://localhost/account/members/${userId}/edit`, {
             method: "POST",
@@ -198,10 +206,15 @@ describe("the edit member page's loader and action", () => {
             sent.push({ path, body: JSON.parse(String(init?.body)) });
             return json({ userId: "u2", role: "write", tokensAllowed: true });
         });
-        const result = (await action(post({ role: "write", tokensAllowed: "yes" }))) as Response;
+        const result = (await action(
+            post({ role: "write", tokensAllowed: "yes", projects: ["p-site", "p-ext"] }),
+        )) as Response;
         api.restore();
         expect(sent).toEqual([
-            { path: "/api/accounts/a1/members/u2", body: { role: "write", tokensAllowed: true } },
+            {
+                path: "/api/accounts/a1/members/u2",
+                body: { role: "write", tokensAllowed: true, projects: ["p-site", "p-ext"] },
+            },
         ]);
         expect(result.status).toBe(302);
         expect(result.headers.get("location")).toBe("/account/members");
@@ -214,9 +227,9 @@ describe("the edit member page's loader and action", () => {
             body = JSON.parse(String(init?.body));
             return json({ userId: "u2" });
         });
-        await action(post({ role: "read" }));
+        await action(post({ role: "read", projects: "p-site" }));
         api.restore();
-        expect(body).toEqual({ role: "read", tokensAllowed: false });
+        expect(body).toEqual({ role: "read", tokensAllowed: false, projects: ["p-site"] });
     });
 
     it("sends only the role for an Admin, who needs no switch", async () => {
@@ -226,7 +239,7 @@ describe("the edit member page's loader and action", () => {
             body = JSON.parse(String(init?.body));
             return json({ userId: "u2" });
         });
-        await action(post({ role: "admin" }));
+        await action(post({ role: "admin", projects: "p-site" }));
         api.restore();
         expect(body).toEqual({ role: "admin" });
     });
@@ -237,14 +250,69 @@ describe("the edit member page's loader and action", () => {
         let api = refuse({
             error: "Acme needs at least one admin. Make someone else an admin first.",
         });
-        expect(await action(post({ role: "read" }, "u1"))).toEqual({
+        expect(await action(post({ role: "read", projects: "p-site" }, "u1"))).toEqual({
             error: "Acme needs at least one admin. Make someone else an admin first.",
         });
         api.restore();
         api = refuse({});
-        expect(await action(post({ role: "read" }))).toEqual({
+        expect(await action(post({ role: "read", projects: "p-site" }))).toEqual({
             error: "That could not be changed.",
         });
         api.restore();
+    });
+});
+
+describe("a member's projects, on their page", () => {
+    it("starts from the projects the member has now", () => {
+        view(SAM);
+        const group = within(screen.getByRole("group", { name: "Projects" }));
+        expect(group.getByRole("checkbox", { name: "My Site" })).toBeChecked();
+        expect(group.getByRole("checkbox", { name: "My Extension" })).not.toBeChecked();
+        expect(
+            screen.getByText(
+                "Ticks every project there is now. Projects created later are added by an Admin.",
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it("ticks every project for an Admin, which is what a change from Admin keeps", () => {
+        view({ ...FOUNDER, userId: "u9" });
+        const group = within(screen.getByRole("group", { name: "Projects" }));
+        expect(group.getByRole("checkbox", { name: "My Site" })).toBeChecked();
+        expect(group.getByRole("checkbox", { name: "My Extension" })).toBeChecked();
+        expect(screen.getByText("Admins see every project.")).toBeInTheDocument();
+    });
+
+    it("ticks every project at the press of All projects", async () => {
+        const user = userEvent.setup();
+        view(SAM);
+        await user.click(screen.getByRole("button", { name: "All projects" }));
+        const group = within(screen.getByRole("group", { name: "Projects" }));
+        expect(group.getByRole("checkbox", { name: "My Extension" })).toBeChecked();
+    });
+
+    it("sends nothing when no project is ticked for a Read or Write member, and says why", async () => {
+        const api = withMembers((method) =>
+            method === "PATCH" ? json({ error: "should not be sent" }, 500) : undefined,
+        );
+        const result = await action(post({ role: "write", tokensAllowed: "yes" }));
+        api.restore();
+        expect(api.calls.some((call) => call.startsWith("PATCH"))).toBe(false);
+        expect(result).toEqual({ projectsError: "Choose at least one project in this account." });
+    });
+
+    it("shows that refusal on the projects", () => {
+        renderRoute(
+            <EditMemberView
+                context={ACCOUNT}
+                member={{ ...SAM, projects: [] }}
+                soleAdmin={false}
+                error={null}
+                projectsError="Choose at least one project in this account."
+            />,
+        );
+        expect(screen.getByRole("group", { name: "Projects" })).toHaveTextContent(
+            "Choose at least one project in this account.",
+        );
     });
 });

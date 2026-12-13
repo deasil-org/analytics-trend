@@ -15,6 +15,7 @@ import {
     revokeInvitation,
     signUpWithInvitation,
 } from "./invitations.ts";
+import { everyProjectFor } from "../test-utils/member-projects.ts";
 
 const NOW = new Date("2026-09-27T12:00:00.000Z");
 // A plug-in's allowance of members, as analyticstrend.com's trial sets it.
@@ -40,6 +41,15 @@ async function seed() {
             memberships: { create: { accountId: account.id, role: "admin" } },
         },
     });
+    // A project for Read and Write invitations to give.
+    await prisma.project.create({
+        data: {
+            name: "site",
+            kind: "web",
+            writeKey: `wk_invite_${account.id}`,
+            accountId: account.id,
+        },
+    });
     return { accountId: account.id, invitedBy: { id: admin.id, email: admin.email } };
 }
 
@@ -50,6 +60,7 @@ async function invite(email = "bob@invite.test", role: "read" | "write" | "admin
         accountId,
         email,
         role,
+        projects: await everyProjectFor(accountId, role),
         invitedBy,
         now: NOW,
     });
@@ -81,6 +92,7 @@ describe("createInvitation", () => {
                 accountId,
                 email: "ADMIN@invite.test",
                 role: "read",
+                projects: await everyProjectFor(accountId, "read"),
                 invitedBy,
                 now: NOW,
             }),
@@ -94,6 +106,7 @@ describe("createInvitation", () => {
             accountId,
             email: "bob@invite.test",
             role: "read",
+            projects: await everyProjectFor(accountId, "read"),
             invitedBy,
             now: NOW,
         });
@@ -111,6 +124,7 @@ describe("an allowance of places", () => {
                 accountId,
                 email: `p${n}@invite.test`,
                 role: "read",
+                projects: await everyProjectFor(accountId, "read"),
                 invitedBy,
                 now: NOW,
             });
@@ -129,6 +143,7 @@ describe("an allowance of places", () => {
                         accountId,
                         email: `p${n}@invite.test`,
                         role: "read",
+                        projects: await everyProjectFor(accountId, "read"),
                         invitedBy,
                         now: NOW,
                     })
@@ -147,6 +162,7 @@ describe("an allowance of places", () => {
                 accountId,
                 email: "p5@invite.test",
                 role: "read",
+                projects: await everyProjectFor(accountId, "read"),
                 invitedBy,
                 now: NOW,
             }),
@@ -170,6 +186,7 @@ describe("an allowance of places", () => {
                         accountId,
                         email: `p${n}@invite.test`,
                         role: "read",
+                        projects: await everyProjectFor(accountId, "read"),
                         invitedBy,
                         now: NOW,
                     })
@@ -183,6 +200,7 @@ describe("an allowance of places", () => {
                 accountId,
                 email: "p4@invite.test",
                 role: "read",
+                projects: await everyProjectFor(accountId, "read"),
                 invitedBy,
                 now: NOW,
             }),
@@ -198,6 +216,7 @@ describe("an allowance of places", () => {
             accountId,
             email: "p2@invite.test",
             role: "write",
+            projects: await everyProjectFor(accountId, "write"),
             invitedBy,
             now: NOW,
         });
@@ -219,6 +238,7 @@ describe("an allowance of places", () => {
                     accountId,
                     email: "p5@invite.test",
                     role: "read",
+                    projects: await everyProjectFor(accountId, "read"),
                     invitedBy,
                     now: NOW,
                 })
@@ -251,6 +271,7 @@ describe("renew and revoke", () => {
             accountId,
             email: "old@invite.test",
             role: "read",
+            projects: await everyProjectFor(accountId, "read"),
             invitedBy,
             now: NOW,
         });
@@ -264,6 +285,7 @@ describe("renew and revoke", () => {
                         accountId,
                         email: `new${n}@invite.test`,
                         role: "read",
+                        projects: await everyProjectFor(accountId, "read"),
                         invitedBy,
                         now: later,
                     })
@@ -288,6 +310,7 @@ describe("renew and revoke", () => {
                         accountId,
                         email: `p${n}@invite.test`,
                         role: "read",
+                        projects: await everyProjectFor(accountId, "read"),
                         invitedBy,
                         now: NOW,
                     })
@@ -325,6 +348,7 @@ describe("readInvitation", () => {
             invitedByEmail: "admin@invite.test",
             open: true,
             hasLogin: false,
+            projectGone: false,
         });
     });
 

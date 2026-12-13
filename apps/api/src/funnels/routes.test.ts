@@ -3,6 +3,7 @@ import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { listEveryProject } from "../test-utils/member-projects.ts";
 
 // Managing funnels: Write and Admin change
 // them, Read reads them and their counts, and a funnel holds only this
@@ -55,6 +56,7 @@ async function setUp() {
             },
         });
     }
+    await listEveryProject(account.id);
     const app = buildApp();
     apps.push(app);
     const login = async (who: string) =>

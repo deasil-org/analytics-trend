@@ -49,6 +49,15 @@ export default {
     allowTokensHelp:
         "While this is off, this member has no access tokens, and saving deletes any they have in this account.",
     adminAlwaysTokens: "An Admin can always use access tokens.",
+    projectsLabel: "Projects",
+    projectsAllButton: "All projects",
+    projectsAllHint:
+        "Ticks every project there is now. Projects created later are added by an Admin.",
+    accessAdminNote: "Admins see every project.",
+    inviteNeedsProject: "Create a project first, or invite an Admin.",
+    projectsAll: "All",
+    projectsCount: { one: "{count} project", other: "{count} projects" },
+    projectsChoice: "Choose at least one project in this account.",
     leaveThis: "Leave this account",
     removeNamed: "Remove {email}",
     remove: "Remove",

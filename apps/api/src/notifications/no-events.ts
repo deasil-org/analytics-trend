@@ -7,6 +7,7 @@ import { EventsResumedEmail } from "../mail/emails/events-resumed.tsx";
 import { NoEventsEmail } from "../mail/emails/no-events.tsx";
 import type { Mail, MailKind, MailSender } from "../mail/send.ts";
 import { unsubscribeHeaders, unsubscribeUrl } from "../mail/unsubscribe.ts";
+import { mayReceive } from "../accounts/access.ts";
 
 // The no-events alert: one email when a project that
 // was receiving events stops for 24 hours, and one when events arrive again.
@@ -180,17 +181,19 @@ export function eventsResumedMail(
     };
 }
 
-async function recipients(accountId: string) {
+// Members whose alert is on and who can see the project.
+async function recipients(accountId: string, projectId: string) {
     const memberships = await prisma.membership.findMany({
         where: { accountId, user: { emailConfirmedAt: { not: null } } },
         select: {
             userId: true,
             role: true,
             noEventsAlert: true,
+            projects: { select: { projectId: true } },
             user: { select: { email: true, locale: true } },
         },
     });
-    return memberships.filter(effectiveAlert);
+    return memberships.filter((member) => effectiveAlert(member) && mayReceive(member, projectId));
 }
 
 async function notify(
@@ -203,7 +206,7 @@ async function notify(
     kind: MailKind,
     build: (notice: Notice) => Mail,
 ): Promise<void> {
-    for (const member of await recipients(project.account.id)) {
+    for (const member of await recipients(project.account.id, project.id)) {
         const notice = {
             locale: localeOr(member.user.locale),
             to: member.user.email,
