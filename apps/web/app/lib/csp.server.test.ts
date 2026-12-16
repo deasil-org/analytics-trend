@@ -89,3 +89,66 @@ describe("the approval page's form-action", () => {
         ]);
     });
 });
+
+// A plug-in's page whose form leads off the site, such as a payment
+// provider's checkout: Chrome applies form-action to the redirect after the
+// post, so without the provider's origin the checkout is blocked.
+describe("a plug-in page's form-action", () => {
+    const plugins = [
+        {
+            name: "billing",
+            formActions: [
+                {
+                    path: "/account/billing",
+                    origins: ["https://checkout.example.com", "https://portal.example.com"],
+                },
+            ],
+        },
+    ];
+
+    it("lets the plug-in's page post to the origins it names, and no other page", () => {
+        for (const path of ["/account/billing", "/account/billing/"]) {
+            expect(
+                directives(contentSecurityPolicy("n", path, plugins))["form-action"],
+                path,
+            ).toEqual(["'self'", "https://checkout.example.com", "https://portal.example.com"]);
+        }
+        for (const path of [
+            undefined,
+            "/",
+            "/account",
+            "/account/billing/x",
+            "/fr/account/billing",
+        ]) {
+            expect(
+                directives(contentSecurityPolicy("n", path, plugins))["form-action"],
+                String(path),
+            ).toEqual(["'self'"]);
+        }
+    });
+
+    it("takes only an https origin: never a scheme, a wildcard, a path or a keyword", () => {
+        const loose = [
+            {
+                name: "loose",
+                formActions: [
+                    {
+                        path: "/pay",
+                        origins: [
+                            "https:",
+                            "https://*.example.com",
+                            "http://plain.example.com",
+                            "https://example.com/path",
+                            "'unsafe-inline'",
+                            "https://ok.example.com",
+                        ],
+                    },
+                ],
+            },
+        ];
+        expect(directives(contentSecurityPolicy("n", "/pay", loose))["form-action"]).toEqual([
+            "'self'",
+            "https://ok.example.com",
+        ]);
+    });
+});
