@@ -1,6 +1,6 @@
 ---
 description: Comment connecter un assistant IA à AnalyticsTrend par MCP, en un clic pour Grok Build (anciennement Cursor) et VS Code, en vous connectant depuis Claude, ChatGPT ou Gemini, ou avec un jeton d’accès personnel.
-source: ff28c206f02e6f9a
+source: 878574684f6f0332
 ---
 
 # Connecter un assistant IA
@@ -264,8 +264,9 @@ Les outils qu’il utilise, et ce à quoi chacun répond, se trouvent dans la r�
 
 ## Ce à quoi il a accès {#what-it-can-reach}
 
-- **Vos rapports,** pour chaque projet du compte du jeton : les totaux que montre le tableau de
-  bord, pour n’importe quelle période et n’importe quels filtres.
+- **Vos rapports,** pour chaque projet que vous voyez dans le compte du jeton : les totaux que
+  montre le tableau de bord, pour n’importe quelle période et n’importe quels filtres. Le jeton
+  d’un membre en Lecture ou en Écriture n’atteint que les projets de sa liste.
 - **Les objectifs et les entonnoirs,** créés et modifiés, avec un jeton autorisé à les modifier et
   tant que vous êtes membre Écriture ou Admin. Rien n’est jamais supprimé par MCP.
 - **De nouveaux projets,** avec le même jeton et le même rôle. La réponse contient la clé

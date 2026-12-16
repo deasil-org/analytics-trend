@@ -1,6 +1,6 @@
 ---
 description: Convidar pessoas para uma conta, o que cada papel pode fazer, quais projetos cada membro vê e como o último admin é protegido.
-source: 7db7b38d90fb9fd1
+source: fd2500a14fb17054
 ---
 
 # Membros e papéis
@@ -130,7 +130,8 @@ com Leitura que vê só os próprios sites.
 
 ## Tokens de acesso {#access-tokens}
 
-Um token de acesso pessoal deixa um assistente de IA ler os relatórios desta conta por MCP e, se o
+Um token de acesso pessoal deixa um assistente de IA ler os relatórios dos projetos que o dono vê nesta
+conta, por MCP e, se o
 dono quiser, criar projetos e criar e alterar metas e funis. Admins sempre podem criar um. Os demais
 podem assim que um Admin permitir: em **Conta → Membros**, a coluna **Tokens de acesso** diz se cada
 membro pode usá-los, e **Editar**, no menu do membro, tem a chave **Permitir tokens de acesso**.

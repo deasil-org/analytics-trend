@@ -1,6 +1,6 @@
 ---
 description: Como conectar um assistente de IA ao AnalyticsTrend por MCP, com um clique no Grok Build (antigo Cursor) e no VS Code, entrando pelo Claude, ChatGPT ou Gemini, ou com um token de acesso pessoal.
-source: ff28c206f02e6f9a
+source: 878574684f6f0332
 ---
 
 # Conectar um assistente de IA
@@ -255,8 +255,9 @@ As ferramentas que ele usa, e o que cada uma responde, estão na referência de
 
 ## O que ele pode acessar {#what-it-can-reach}
 
-- **Os seus relatórios,** de todo projeto da conta do token: os totais que o painel mostra, para
-  qualquer período e filtros.
+- **Os seus relatórios,** de todo projeto que você vê na conta do token: os totais que o painel
+  mostra, para qualquer período e filtros. O token de um membro com Leitura ou Escrita só alcança
+  os projetos da lista dele.
 - **Metas e funis,** criados e alterados, com um token que possa alterá-los e enquanto você for
   membro de Escrita ou Admin. Nada é excluído por MCP, nunca.
 - **Projetos novos,** com o mesmo token e papel. A resposta traz a chave de escrita do projeto

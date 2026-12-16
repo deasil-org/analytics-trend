@@ -82,7 +82,7 @@ even if you were working in another account, as long as you are a member of thei
 Three emails can bring news about your projects to you, each chosen by you for each account you
 belong to, on **Account → Notifications**:
 
-- **The weekly report.** A short summary of every project in the account, on Monday mornings in
+- **The weekly report.** A short summary of every project you see in the account, on Monday mornings in
   the account's time zone: visitors or users against the week before, events and the top three,
   installs and uninstalls for an extension, top sources for a website, and a link to each
   project. It is off until you turn it on, and the projects page offers it.
