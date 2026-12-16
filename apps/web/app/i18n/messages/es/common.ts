@@ -54,7 +54,7 @@ export default {
     claimNoFingerprintingText: "Un identificador aleatorio, limitado a un proyecto.",
     claimNoIp: "Sin guardar direcciones IP",
     claimNoIpText: "La dirección IP indica una región y luego se descarta.",
-    trial: "Sin tarjeta. Gratis hasta que abran los planes de pago; después, tres meses de prueba gratis para cada cuenta nueva.",
+    trial: "Sin tarjeta. Tres meses de prueba gratis para cada cuenta nueva.",
 
     lastUpdated: "Última actualización: {date}",
     onThisPage: "En esta página",

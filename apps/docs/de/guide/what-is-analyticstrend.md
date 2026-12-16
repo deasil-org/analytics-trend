@@ -1,5 +1,5 @@
 ---
-source: e4f1b24949d40a2a
+source: 1e196edd1e12135d
 ---
 
 # Was ist AnalyticsTrend?
@@ -157,9 +157,8 @@ außerhalb der Domain als Extern gekennzeichnet ist. Siehe [Ihr Konto](/de/guide
 
 ## Was es kostet {#what-it-costs}
 
-Eine kostenlose Testphase, ohne Karte: kostenlos, bis die kostenpflichtigen Tarife starten,
-danach drei Monate für jedes neue Konto. Die Tarife beginnen bei 9 $, 12 CA$ oder 9 € im Monat;
-siehe [Tarife und Nutzung](/de/guide/plans-and-usage).
+Eine kostenlose Testphase von drei Monaten für jedes neue Konto, ohne Karte. Die Tarife beginnen bei
+9 $, 12 CA$ oder 9 € im Monat; siehe [Tarife und Nutzung](/de/guide/plans-and-usage).
 
 ## Wo die Daten liegen {#where-the-data-lives}
 

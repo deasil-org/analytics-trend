@@ -1,5 +1,5 @@
 ---
-source: e4f1b24949d40a2a
+source: 1e196edd1e12135d
 ---
 
 # O que é o AnalyticsTrend
@@ -151,9 +151,8 @@ e [organizações](/pt/guide/organizations).
 
 ## Quanto custa {#what-it-costs}
 
-Um teste grátis, sem cartão: grátis até os planos pagos abrirem, depois três meses para cada
-conta nova. Os planos começam em US$ 9, CA$ 12 ou € 9 por mês; veja
-[Planos e uso](/pt/guide/plans-and-usage).
+Um teste grátis de três meses para cada conta nova, sem cartão. Os planos começam em US$ 9, CA$ 12
+ou € 9 por mês; veja [Planos e uso](/pt/guide/plans-and-usage).
 
 ## Onde ficam os dados {#where-the-data-lives}
 

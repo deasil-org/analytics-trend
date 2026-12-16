@@ -1,8 +1,7 @@
 # Plans and usage
 
 AnalyticsTrend charges by the events your projects send each month. Every plan has every feature
-and unlimited projects. Paid plans are not open yet: until they are, every account is on the free
-trial.
+and unlimited projects. Each new account starts on a free trial of three months.
 
 | Plan | Events a month | Collection pauses at | US dollars | Canadian dollars | Euros |
 | --- | --- | --- | --- | --- | --- |
@@ -15,21 +14,20 @@ trial.
 | Pro yearly | 2,000,000 | 2,400,000 | $390 | CA$540 | €390 |
 | Scale yearly | 5,000,000 | 6,000,000 | $790 | CA$1,090 | €790 |
 
-A year costs ten months. The events stay a monthly limit on a yearly plan. Prices are plus
-applicable tax: Canadian dollars (CA$) in Canada, euros (€) in the European Union and US
-dollars ($) everywhere else. The billing country you give at checkout decides.
+A year costs ten months. The events stay a monthly limit on a yearly plan. Prices are in Canadian
+dollars (CA$) in Canada, euros (€) in the European Union and US dollars ($) everywhere else. The
+billing country you give at checkout decides. Euro prices include VAT; dollar prices are plus tax
+where it applies, added at checkout.
 
 ## The free trial
 
-No card. The trial is free until paid plans open, and after that each new account gets three
-months. A trial has no event limit; collection pauses only past 6,000,000 events in a month, as
+No card. Each new account gets three months. A trial has no event limit; collection pauses only past 6,000,000 events in a month, as
 on Scale. **Billing**, in your account settings, shows the plan your usage fits, so you
 know what you will pay before the trial ends.
 
 ## When a trial ends
 
-Once paid plans open, a trial lasts three months. If it ends without a plan, nothing is lost at
-once:
+A trial lasts three months. If it ends without a plan, nothing is lost at once:
 
 | Days after the trial ends | What happens |
 | --- | --- |
@@ -50,8 +48,16 @@ days from the end of the period paid for.
 ## Paying
 
 An account's Admins choose a plan in **Billing**, in the account settings, monthly or yearly, and
-manage the card, invoices and cancelling from there. Payment happens on our payment provider's
-own pages; your email and account name go to it to set up the subscription.
+manage the card, invoices and cancelling from there. A plan renews until it is cancelled.
+
+Plans are sold through Link, Stripe's checkout, which is the seller: checkout happens on Link's
+pages, receipts come from Link, and card statements read `LINK.COM*`. Your email, the account's
+name and what Link asks for at checkout go to Stripe and Link to set up the subscription. Card
+details never reach us.
+
+Cancelling in **Billing** ends the plan at once and refunds the unused time to the card that
+paid, less the payment fees of that payment. Deleting the account does the same. The
+[refund policy](https://analyticstrend.com/refunds) has the details.
 
 ## What counts
 
