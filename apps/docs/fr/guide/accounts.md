@@ -1,6 +1,6 @@
 ---
 description: Créer un compte, se connecter, et comment identifiants, comptes et projets s’articulent dans AnalyticsTrend.
-source: 9b69897e54e58924
+source: 3ff85fb62f445bf2
 ---
 
 # Votre compte
@@ -94,7 +94,7 @@ membre du sien.
 Trois e-mails peuvent vous apporter des nouvelles de vos projets, chacun choisi par vous pour
 chaque compte auquel vous appartenez, dans **Compte → Notifications** :
 
-- **Le rapport hebdomadaire.** Un court résumé de chaque projet du compte, le lundi matin dans
+- **Le rapport hebdomadaire.** Un court résumé de chaque projet que vous voyez dans le compte, le lundi matin dans
   le fuseau horaire du compte : visiteurs ou utilisateurs par rapport à la semaine précédente,
   événements et les trois principaux, installations et désinstallations pour une extension,
   sources principales pour un site web, et un lien vers chaque projet. Il est désactivé tant que

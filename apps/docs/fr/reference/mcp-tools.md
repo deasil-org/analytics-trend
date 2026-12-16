@@ -1,6 +1,6 @@
 ---
 description: Chaque outil que propose le serveur MCP d’AnalyticsTrend, les entrées que chacun accepte et ce que chacun renvoie.
-source: 40348f5fe636e33d
+source: 4944c754e6f891f3
 ---
 
 # Outils MCP
@@ -29,14 +29,15 @@ avec les chiffres, pour que vous puissiez les vérifier.
 
 | Entrée | Signification |
 | --- | --- |
-| `projectId` | Un projet du compte du jeton, issu de `list_projects` |
+| `projectId` | Un projet que vous voyez dans le compte du jeton, issu de `list_projects` |
 | `range` | `"7"`, `"30"`, `"90"`, `"365"` ou `"all"` jours ; `"30"` si omis |
 | `from`, `to` | Une période par son premier et son dernier jour, `YYYY-MM-DD`, utilisée à la place de `range` |
 | `filters` | Une liste de `dimension:value`, comme `country:CA`. Dimensions : `country`, `region`, `browser`, `os`, `device`, `language`, `channel`, `source`, `medium`, `campaign`, `content`, `term`, `entry`, `referrer` |
 
 ## `list_projects` {#list-projects}
 
-N’accepte rien. Renvoie votre rôle dans le compte du jeton et ses projets, chacun avec `id`,
+N’accepte rien. Renvoie votre rôle dans le compte du jeton et les projets que vous y voyez,
+chacun avec `id`,
 `name` et `kind` (`web`, `extension` ou `app`).
 
 ## `get_overview` {#get-overview}

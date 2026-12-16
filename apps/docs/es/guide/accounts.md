@@ -1,6 +1,6 @@
 ---
 description: Registrarse, iniciar sesión y cómo encajan los inicios de sesión, las cuentas y los proyectos en AnalyticsTrend.
-source: 9b69897e54e58924
+source: 3ff85fb62f445bf2
 ---
 
 # Tu cuenta
@@ -91,7 +91,7 @@ suya.
 Tres correos pueden traerte noticias de tus proyectos, cada uno elegido por ti para cada cuenta a
 la que perteneces, en **Cuenta → Notificaciones**:
 
-- **El informe semanal.** Un resumen breve de cada proyecto de la cuenta, los lunes por la
+- **El informe semanal.** Un resumen breve de cada proyecto que ves en la cuenta, los lunes por la
   mañana en la zona horaria de la cuenta: visitantes o usuarios frente a la semana anterior,
   eventos y los tres principales, instalaciones y desinstalaciones para una extensión, fuentes
   principales para un sitio web, y un enlace a cada proyecto. Está desactivado hasta que lo
