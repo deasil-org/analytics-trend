@@ -51,10 +51,11 @@
     background: var(--surface);
 }
 
-/* At most four groups of four to a line (19 characters), so the usual
-   32-character key reads as two even rows rather than six groups and two. */
+/* At most four groups of four to a line (19 characters of IBM Plex Mono,
+   0.6em each, so 11.4em), so the usual 32-character key reads as two even
+   rows rather than six groups and two. In em, not ch (fonts.test.ts). */
 .auth-key-box code {
-    width: 19ch;
+    width: 11.5em;
     max-width: 100%;
     padding: var(--s2) var(--s4);
     box-sizing: content-box;
