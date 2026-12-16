@@ -1,6 +1,6 @@
 ---
 description: Jedes Werkzeug, das der MCP-Server von AnalyticsTrend anbietet, welche Eingaben es nimmt und was es zurückgibt.
-source: 40348f5fe636e33d
+source: 4944c754e6f891f3
 ---
 
 # MCP-Werkzeuge
@@ -29,14 +29,15 @@ Assistent kann den Link zu den Zahlen anbieten, damit Sie sie prüfen können.
 
 | Eingabe | Bedeutung |
 | --- | --- |
-| `projectId` | Ein Projekt aus dem Konto des Tokens, aus `list_projects` |
+| `projectId` | Ein Projekt, das Sie im Konto des Tokens sehen, aus `list_projects` |
 | `range` | `"7"`, `"30"`, `"90"`, `"365"` oder `"all"` Tage; `"30"`, wenn weggelassen |
 | `from`, `to` | Ein Zeitraum über seinen ersten und letzten Tag, `YYYY-MM-DD`, anstelle von `range` |
 | `filters` | Eine Liste von `dimension:value`, etwa `country:CA`. Dimensionen: `country`, `region`, `browser`, `os`, `device`, `language`, `channel`, `source`, `medium`, `campaign`, `content`, `term`, `entry`, `referrer` |
 
 ## `list_projects` {#list-projects}
 
-Nimmt nichts. Gibt Ihre Rolle im Konto des Tokens und dessen Projekte zurück, jedes mit `id`,
+Nimmt nichts. Gibt Ihre Rolle im Konto des Tokens und die Projekte, die Sie darin sehen, zurück, jedes
+mit `id`,
 `name` und `kind` (`web`, `extension` oder `app`).
 
 ## `get_overview` {#get-overview}

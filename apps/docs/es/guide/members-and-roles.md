@@ -1,6 +1,6 @@
 ---
 description: Invitar a personas a una cuenta, qué puede hacer cada rol, qué proyectos ve cada miembro y cómo se protege al último admin.
-source: 7db7b38d90fb9fd1
+source: fd2500a14fb17054
 ---
 
 # Miembros y roles
@@ -134,7 +134,8 @@ miembro con Lectura que solo ve sus propios sitios.
 
 ## Tokens de acceso {#access-tokens}
 
-Un token de acceso personal permite que un asistente de IA lea los informes de esta cuenta por MCP
+Un token de acceso personal permite que un asistente de IA lea los informes de los proyectos que su dueño
+ve en esta cuenta, por MCP
 y, si su dueño lo elige, cree proyectos y cree y cambie objetivos y embudos. Los admins siempre
 pueden crear uno. Los demás pueden en cuanto un Admin se lo permita: en **Cuenta → Miembros**, la
 columna **Tokens de acceso** dice si cada miembro puede usarlos, y **Editar**, en el menú del

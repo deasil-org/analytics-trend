@@ -1,6 +1,6 @@
 ---
 description: Menschen in ein Konto einladen, was jede Rolle darf, welche Projekte jedes Mitglied sieht, und wie der letzte Admin geschützt ist.
-source: 7db7b38d90fb9fd1
+source: fd2500a14fb17054
 ---
 
 # Mitglieder und Rollen
@@ -137,7 +137,8 @@ Lesen einladen, das nur seine eigenen Websites sieht.
 
 ## Zugriffstokens {#access-tokens}
 
-Ein persönliches Zugriffstoken lässt einen KI-Assistenten die Berichte dieses Kontos per MCP lesen
+Ein persönliches Zugriffstoken lässt einen KI-Assistenten die Berichte der Projekte, die sein Besitzer in
+diesem Konto sieht, per MCP lesen
 und, wenn sein Besitzer es so wählt, Projekte anlegen sowie Ziele und Funnels anlegen und ändern.
 Admins können jederzeit eines erstellen. Alle anderen können es, sobald ein Admin es ihnen erlaubt:
 Unter **Konto → Mitglieder** zeigt die Spalte **Zugriffstokens**, ob jedes Mitglied sie verwenden

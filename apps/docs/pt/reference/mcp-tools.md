@@ -1,6 +1,6 @@
 ---
 description: Cada ferramenta que o servidor MCP do AnalyticsTrend oferece, as entradas que cada uma aceita e o que cada uma devolve.
-source: 40348f5fe636e33d
+source: 4944c754e6f891f3
 ---
 
 # Ferramentas MCP
@@ -28,14 +28,14 @@ pode oferecer o link junto com os números, para que você possa conferi-los.
 
 | Entrada | Significado |
 | --- | --- |
-| `projectId` | Um projeto da conta do token, de `list_projects` |
+| `projectId` | Um projeto que você vê na conta do token, de `list_projects` |
 | `range` | `"7"`, `"30"`, `"90"`, `"365"` ou `"all"` dias; `"30"` quando omitido |
 | `from`, `to` | Um período pelo primeiro e pelo último dia, `YYYY-MM-DD`, usado no lugar de `range` |
 | `filters` | Uma lista de `dimension:value`, como `country:CA`. Dimensões: `country`, `region`, `browser`, `os`, `device`, `language`, `channel`, `source`, `medium`, `campaign`, `content`, `term`, `entry`, `referrer` |
 
 ## `list_projects` {#list-projects}
 
-Não aceita nada. Devolve o seu papel na conta do token e os projetos dela, cada um com `id`, `name`
+Não aceita nada. Devolve o seu papel na conta do token e os projetos que você vê nela, cada um com `id`, `name`
 e `kind` (`web`, `extension` ou `app`).
 
 ## `get_overview` {#get-overview}
