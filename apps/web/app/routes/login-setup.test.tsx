@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute, renderSending, withMessages } from "../lib/render.tsx";
 import { userEvent } from "@testing-library/user-event";
@@ -64,6 +64,16 @@ describe("SetupForm", () => {
         expect(qr.getAttribute("src")).toBe(
             `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SETUP.qrSvg)}`,
         );
+    });
+
+    it("copies the key without its spaces, and says it did", async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+        renderRoute(<SetupForm setup={SETUP} error={null} />);
+        await user.click(screen.getByRole("button", { name: "Copy key" }));
+        expect(writeText).toHaveBeenCalledWith("JBSWY3DPEHPK3PXP");
+        expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+        writeText.mockRestore();
     });
 
     it("has no accessibility violations", async () => {

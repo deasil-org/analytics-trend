@@ -72,7 +72,9 @@ export function TwoFactorPanel({
                         <div className="auth-qr-row">
                             <QrImage svg={moving.qrSvg} label={ta("qrNew")} />
                             <div className="auth-key">
-                                <code>{moving.key}</code>
+                                <div className="auth-key-box">
+                                    <code>{moving.key}</code>
+                                </div>
                             </div>
                         </div>
                         <CodeField name="code" label={ta("codeFromNew")} />
