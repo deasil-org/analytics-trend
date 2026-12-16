@@ -50,6 +50,12 @@ describe("the Two-factor sign-in panel", () => {
         );
         expect(screen.getByText("JBSW Y3DP")).toBeTruthy();
         expect(screen.getByRole("button", { name: "Confirm the new authenticator" })).toBeTruthy();
+        // An <img>, which password managers can read, as on the setup screen.
+        const qr = screen.getByRole("img", { name: "QR code for your new authenticator app" });
+        expect(qr.tagName).toBe("IMG");
+        expect(qr.getAttribute("src")).toBe(
+            `data:image/svg+xml;charset=utf-8,${encodeURIComponent("<svg></svg>")}`,
+        );
     });
 
     // Each code is good once: a second send would be refused as reused.

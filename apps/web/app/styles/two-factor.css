@@ -12,47 +12,72 @@
     margin-top: var(--s3);
 }
 
+/* The QR code centred, with the key under it as the way in for anyone who
+   cannot scan: one column, centred, so the two read as one choice. */
 .auth-qr-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    justify-items: center;
     gap: var(--s4);
-    align-items: center;
+    text-align: center;
 }
 
 /* White in both themes, not a theme colour: a QR code needs a light quiet
-   zone around dark modules to scan, whatever the page around it. */
+   zone around dark modules to scan, whatever the page around it. 200px is
+   large enough for a phone or a password manager to read at a glance. */
 .auth-qr {
-    width: 136px;
-    height: 136px;
-    padding: 6px;
+    width: 200px;
+    height: 200px;
+    padding: 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: white;
-}
-
-.auth-qr svg {
     display: block;
-    width: 100%;
-    height: 100%;
+    background: white;
 }
 
 .auth-key {
     display: grid;
     gap: var(--s2);
-    justify-items: start;
+    justify-items: center;
+    max-width: 100%;
 }
 
-.auth-key code,
+/* The key and its Copy button in one box, the button under the key, so the
+   button reads as belonging to it, the same at every width. */
+.auth-key-box {
+    display: inline-grid;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+/* At most four groups of four to a line (19 characters of IBM Plex Mono,
+   0.6em each, so 11.4em), so the usual 32-character key reads as two even
+   rows rather than six groups and two. In em, not ch (fonts.test.ts). */
+.auth-key-box code {
+    width: 11.5em;
+    max-width: 100%;
+    padding: var(--s2) var(--s4);
+    box-sizing: content-box;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.auth-key-box .copy {
+    display: flex;
+    justify-content: center;
+    padding: var(--s1);
+    border-top: 1px solid var(--border);
+}
+
 .auth-codes {
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
     font-family: var(--font-mono);
-}
-
-.auth-key code {
-    padding: var(--s1) var(--s2);
-    font-size: 14px;
 }
 
 .auth-codes {

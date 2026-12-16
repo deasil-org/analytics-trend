@@ -3,6 +3,7 @@ import { RouteForm } from "./route-form.tsx";
 import { useLocale, useT } from "../i18n/react.tsx";
 import {} from "react-router";
 import { formatDate } from "../lib/dates.ts";
+import { QrImage } from "./qr-image.tsx";
 import "../styles/auth-actions.css";
 import "../styles/two-factor.css";
 
@@ -69,14 +70,11 @@ export function TwoFactorPanel({
                         <input type="hidden" name="intent" value="two-factor-move-confirm" />
                         <p>{ta("scanNew")}</p>
                         <div className="auth-qr-row">
-                            <div
-                                className="auth-qr"
-                                role="img"
-                                aria-label={ta("qrNew")}
-                                dangerouslySetInnerHTML={{ __html: moving.qrSvg }}
-                            />
+                            <QrImage svg={moving.qrSvg} label={ta("qrNew")} />
                             <div className="auth-key">
-                                <code>{moving.key}</code>
+                                <div className="auth-key-box">
+                                    <code>{moving.key}</code>
+                                </div>
                             </div>
                         </div>
                         <CodeField name="code" label={ta("codeFromNew")} />

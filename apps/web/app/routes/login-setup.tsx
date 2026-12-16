@@ -16,6 +16,8 @@ import { safeNext } from "../lib/url.ts";
 import { localizePath } from "../i18n/locales.ts";
 import { loadMessages, requestLocale, requestT } from "../i18n/messages.server.ts";
 import { metaT, useT, type MetaArgs } from "../i18n/react.tsx";
+import { CopyButton } from "../components/copy-button.tsx";
+import { QrImage } from "../components/qr-image.tsx";
 
 // Setting up two-factor sign-in: at
 // sign-up, after an invitation, or at the first sign-in after launch.
@@ -46,10 +48,6 @@ export async function loader({ request }: { request: Request }) {
     );
 }
 
-function copy(text: string) {
-    void navigator.clipboard?.writeText(text);
-}
-
 export function SetupForm({ setup, error }: { setup: Setup; error: string | null }) {
     const t = useT("auth");
     const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
@@ -63,23 +61,18 @@ export function SetupForm({ setup, error }: { setup: Setup; error: string | null
                         {t.rich("scanStep", {}, { strong })}
                         <div className="auth-qr-row">
                             {/* Drawn by the API from the key below; nothing is fetched from elsewhere. */}
-                            <div
-                                className="auth-qr"
-                                role="img"
-                                aria-label={t("qrLabel")}
-                                dangerouslySetInnerHTML={{ __html: setup.qrSvg }}
-                            />
+                            <QrImage svg={setup.qrSvg} label={t("qrLabel")} />
                             <div className="auth-key">
-                                <Text as="span" size="sm" weight="semibold">
+                                <Text as="span" size="sm" muted>
                                     {t("orEnterKey")}
                                 </Text>
-                                <code>{setup.key}</code>
-                                <Button
-                                    variant="plain"
-                                    onPress={() => copy(setup.key.replace(/ /g, ""))}
-                                >
-                                    {t("copyKey")}
-                                </Button>
+                                <div className="auth-key-box">
+                                    <code>{setup.key}</code>
+                                    <CopyButton
+                                        value={setup.key.replace(/ /g, "")}
+                                        label={t("copyKey")}
+                                    />
+                                </div>
                             </div>
                         </div>
                     </li>
