@@ -32,6 +32,13 @@ export type WebPlugin = {
     UsageStrip?: ComponentType<{ view: unknown; me: Me }>;
     /** A notice on the delete-account panel, before its button: what deleting means to the plug-in. */
     DeleteAccountNotice?: ComponentType<{ view: unknown; me: Me; accountId: string }>;
+    /**
+     * Other sites a plug-in page's forms may lead to, such as a payment
+     * provider's checkout: Chrome applies form-action to the redirect after a
+     * post. Exact https origins only (csp.server.ts drops anything else), for
+     * that page alone.
+     */
+    formActions?: { path: string; origins: string[] }[];
 };
 
 const PluginsContext = createContext<readonly WebPlugin[]>([]);

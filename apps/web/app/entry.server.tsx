@@ -6,6 +6,7 @@ import { renderToPipeableStream } from "react-dom/server";
 import type { EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
 import { contentSecurityPolicy, newNonce } from "./lib/csp.server.ts";
+import { webPlugins } from "./plugins.ts";
 import { NonceProvider } from "./lib/nonce.tsx";
 
 // Not used here: server.ts takes these out of the build through this module,
@@ -36,7 +37,7 @@ export default function handleRequest(
     if (enforce())
         responseHeaders.set(
             "Content-Security-Policy",
-            contentSecurityPolicy(nonce, new URL(request.url).pathname),
+            contentSecurityPolicy(nonce, new URL(request.url).pathname, webPlugins),
         );
     responseHeaders.set("Content-Type", "text/html");
 

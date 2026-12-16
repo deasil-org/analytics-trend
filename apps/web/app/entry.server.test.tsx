@@ -1,8 +1,18 @@
 // @vitest-environment node
 import { createRequestHandler, type ServerBuild } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as entry from "./entry.server.tsx";
 import * as root from "./root.tsx";
+
+// One installed plug-in whose page posts to another site, as a checkout does.
+vi.mock("./plugins.ts", () => ({
+    webPlugins: [
+        {
+            name: "billing",
+            formActions: [{ path: "/pay", origins: ["https://checkout.example.com"] }],
+        },
+    ],
+}));
 
 // A real document, rendered through React Router's own request handler with
 // this app's entry and root, in Node with no window.
@@ -53,12 +63,12 @@ afterEach(() => {
     process.env.NODE_ENV = environment;
 });
 
-async function render(): Promise<{ policy: string | null; html: string }> {
+async function render(path = "/"): Promise<{ policy: string | null; html: string }> {
     process.env.NODE_ENV = "production";
     const response = await createRequestHandler(
         build,
         "production",
-    )(new Request("http://localhost/"));
+    )(new Request(`http://localhost${path}`));
     return { policy: response.headers.get("content-security-policy"), html: await response.text() };
 }
 
@@ -77,6 +87,13 @@ describe("the server entry", () => {
         expect(scripts.length).toBeGreaterThan(0);
         for (const tag of scripts) expect(tag).toContain(`nonce="${nonce}"`);
         expect(html).toContain(`<meta property="csp-nonce" nonce="${nonce}"/>`);
+    });
+
+    it("widens form-action for an installed plug-in's page, and only there", async () => {
+        expect((await render("/pay")).policy).toContain(
+            "form-action 'self' https://checkout.example.com;",
+        );
+        expect((await render("/")).policy).toContain("form-action 'self';");
     });
 
     it("uses a new nonce for every request", async () => {
