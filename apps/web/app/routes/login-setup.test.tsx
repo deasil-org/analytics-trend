@@ -46,11 +46,24 @@ describe("SetupForm", () => {
     });
 
     it("shows the key in groups of four and the QR code", () => {
-        const { container } = renderRoute(<SetupForm setup={SETUP} error={null} />);
+        renderRoute(<SetupForm setup={SETUP} error={null} />);
         expect(screen.getByText("JBSW Y3DP EHPK 3PXP")).toBeTruthy();
-        expect(container.querySelector('[data-qr="1"]')).not.toBeNull();
+        expect(
+            screen.getByRole("img", { name: "QR code for your authenticator app" }),
+        ).toBeTruthy();
         expect(screen.getByLabelText("Code").getAttribute("autocomplete")).toBe("one-time-code");
         expect(screen.getByRole("button", { name: "Turn on two-factor sign-in" })).toBeTruthy();
+    });
+
+    // An <img>, not inline SVG: password managers that scan the page for a QR
+    // code read images, and found nothing to read in inline SVG.
+    it("draws the QR code as an image a password manager can read", () => {
+        renderRoute(<SetupForm setup={SETUP} error={null} />);
+        const qr = screen.getByRole("img", { name: "QR code for your authenticator app" });
+        expect(qr.tagName).toBe("IMG");
+        expect(qr.getAttribute("src")).toBe(
+            `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SETUP.qrSvg)}`,
+        );
     });
 
     it("has no accessibility violations", async () => {

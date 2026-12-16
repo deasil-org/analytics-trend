@@ -27,13 +27,8 @@
     padding: 6px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: white;
-}
-
-.auth-qr svg {
     display: block;
-    width: 100%;
-    height: 100%;
+    background: white;
 }
 
 .auth-key {

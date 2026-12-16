@@ -16,6 +16,7 @@ import { safeNext } from "../lib/url.ts";
 import { localizePath } from "../i18n/locales.ts";
 import { loadMessages, requestLocale, requestT } from "../i18n/messages.server.ts";
 import { metaT, useT, type MetaArgs } from "../i18n/react.tsx";
+import { QrImage } from "../components/qr-image.tsx";
 
 // Setting up two-factor sign-in: at
 // sign-up, after an invitation, or at the first sign-in after launch.
@@ -63,12 +64,7 @@ export function SetupForm({ setup, error }: { setup: Setup; error: string | null
                         {t.rich("scanStep", {}, { strong })}
                         <div className="auth-qr-row">
                             {/* Drawn by the API from the key below; nothing is fetched from elsewhere. */}
-                            <div
-                                className="auth-qr"
-                                role="img"
-                                aria-label={t("qrLabel")}
-                                dangerouslySetInnerHTML={{ __html: setup.qrSvg }}
-                            />
+                            <QrImage svg={setup.qrSvg} label={t("qrLabel")} />
                             <div className="auth-key">
                                 <Text as="span" size="sm" weight="semibold">
                                     {t("orEnterKey")}
