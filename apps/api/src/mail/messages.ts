@@ -2,6 +2,7 @@ import { createElement } from "react";
 import type { Role } from "../accounts/access.ts";
 import { localizedLink } from "../i18n/links.ts";
 import { translator, type Locale } from "../i18n/locale.ts";
+import { AccountDeletedEmail } from "./emails/account-deleted.tsx";
 import { ConfirmationEmail } from "./emails/confirmation.tsx";
 import { DomainDecisionEmail } from "./emails/domain-decision.tsx";
 import { ImportEmail } from "./emails/import-done.tsx";
@@ -259,6 +260,43 @@ function twoFactorMail(input: {
             ...(action ? [`${action.label}:\n${action.href}`] : []),
             ...(note ? [note] : []),
         ),
+    };
+}
+
+/**
+ * To an Admin of an account just deleted. deletedBy is the address of the
+ * Admin who deleted it, or null when that is the recipient.
+ */
+export function accountDeletedMail(input: {
+    locale: Locale;
+    to: string;
+    accountName: string;
+    deletedBy: string | null;
+    deletedAt: Date;
+}): Mail {
+    const { locale } = input;
+    const t = translator(locale, "mail");
+    const names = {
+        account: input.accountName,
+        day: mailDay(locale, input.deletedAt),
+        person: input.deletedBy ?? "",
+    };
+    const heading = t("accountDeleted.heading", names);
+    const lines = [
+        input.deletedBy === null
+            ? t("accountDeleted.leadByYou", names)
+            : t("accountDeleted.lead", names),
+        t("accountDeleted.gone"),
+        t("accountDeleted.stays"),
+    ];
+    const note = input.deletedBy === null ? undefined : t("accountDeleted.note", names);
+    return {
+        to: input.to,
+        kind: "account-deleted",
+        locale,
+        subject: t("accountDeleted.subject", names),
+        email: createElement(AccountDeletedEmail, { locale, heading, paragraphs: lines, note }),
+        text: paragraphs(...lines, ...(note ? [note] : [])),
     };
 }
 

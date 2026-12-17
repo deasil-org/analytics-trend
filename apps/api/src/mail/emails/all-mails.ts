@@ -6,6 +6,7 @@ import { eventsResumedMail, noEventsMail } from "../../notifications/no-events.t
 import { spikeMail } from "../../notifications/spike.ts";
 import { weeklyReportMail, type ProjectWeek } from "../../notifications/weekly-report.ts";
 import {
+    accountDeletedMail,
     confirmationMail,
     domainDecisionMail,
     domainRequestedMail,
@@ -114,6 +115,16 @@ export function allMails(): [string, Mail][] {
                 role: "read",
                 link: LINK,
                 invitedByEmail: HOSTILE,
+            }),
+        ],
+        [
+            "account deleted",
+            accountDeletedMail({
+                locale: "en",
+                to: "a@b.test",
+                accountName: HOSTILE,
+                deletedBy: HOSTILE,
+                deletedAt: new Date("2026-10-01"),
             }),
         ],
         [

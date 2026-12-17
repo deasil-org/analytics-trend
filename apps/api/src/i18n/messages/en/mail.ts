@@ -72,6 +72,16 @@ export default {
     "twoFactor.done.lead":
         "Two-factor sign-in for this AnalyticsTrend login was reset, and you were signed out everywhere.",
 
+    "accountDeleted.subject": "{account} was deleted from AnalyticsTrend",
+    "accountDeleted.heading": "{account} was deleted",
+    "accountDeleted.leadByYou": "You deleted the account {account} on {day}.",
+    "accountDeleted.lead":
+        "{person} deleted the account {account} on {day}. You were one of its Admins.",
+    "accountDeleted.gone":
+        "Its projects and all the data they collected are gone, and cannot be brought back.",
+    "accountDeleted.stays":
+        "Your AnalyticsTrend login stays, and so do any other accounts you belong to.",
+    "accountDeleted.note": "If you did not expect this, ask {person} why.",
     "domainDecision.approved.subject": "{domain} is verified for {account}",
     "domainDecision.approved.title": "{domain} is verified",
     "domainDecision.approved.preview": "{account} is now an organization.",

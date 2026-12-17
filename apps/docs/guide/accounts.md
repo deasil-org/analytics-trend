@@ -108,7 +108,7 @@ These live under **Account → General**.
   admin first. An account never goes without one.
 - **Delete** the account. Admin only, and you type its name to confirm. Every project goes with
   it, with all of their events and history. Members keep their logins and their other
-  accounts. This cannot be undone.
+  accounts. Each admin is emailed once it is gone. This cannot be undone.
 
 ## What AnalyticsTrend keeps about you
 

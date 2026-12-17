@@ -1,6 +1,6 @@
 ---
 description: Registrieren, anmelden und wie Logins, Konten und Projekte in AnalyticsTrend zusammenhängen.
-source: 4ab41ca2422e5085
+source: 9b69897e54e58924
 ---
 
 # Ihr Konto
@@ -122,7 +122,8 @@ Das alles finden Sie unter **Konto → Allgemein**.
   zum Admin machen muss. Ein Konto ist nie ohne einen.
 - **Löschen** des Kontos. Nur Admins, und Sie geben zur Bestätigung seinen Namen ein. Jedes
   Projekt geht mit, mit all seinen Ereignissen und seinem Verlauf. Mitglieder behalten ihre Logins
-  und ihre anderen Konten. Das lässt sich nicht rückgängig machen.
+  und ihre anderen Konten. Jeder Admin erhält eine E-Mail, sobald es gelöscht ist. Das lässt sich
+  nicht rückgängig machen.
 
 ## Was AnalyticsTrend über Sie speichert {#what-analyticstrend-keeps-about-you}
 

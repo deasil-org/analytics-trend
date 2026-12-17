@@ -1,6 +1,6 @@
 ---
 description: Criar conta, entrar e como logins, contas e projetos se encaixam no AnalyticsTrend.
-source: 4ab41ca2422e5085
+source: 9b69897e54e58924
 ---
 
 # Sua conta
@@ -116,7 +116,7 @@ Tudo isso fica em **Conta → Geral**.
   pessoa admin. Uma conta nunca fica sem um.
 - **Excluir** a conta. Só admins, e você digita o nome dela para confirmar. Todos os projetos vão
   junto, com todos os eventos e o histórico. Os membros mantêm seus logins e suas outras contas.
-  Não dá para desfazer.
+  Cada admin recebe um e-mail quando ela já foi excluída. Não dá para desfazer.
 
 ## O que o AnalyticsTrend guarda sobre você {#what-analyticstrend-keeps-about-you}
 

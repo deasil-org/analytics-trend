@@ -78,6 +78,16 @@ export default {
     "twoFactor.done.lead":
         "La connexion à deux facteurs de cet identifiant AnalyticsTrend a été réinitialisée, et vous avez été déconnecté partout.",
 
+    "accountDeleted.subject": "{account} a été supprimé d’AnalyticsTrend",
+    "accountDeleted.heading": "{account} a été supprimé",
+    "accountDeleted.leadByYou": "Vous avez supprimé le compte {account} le {day}.",
+    "accountDeleted.lead":
+        "{person} a supprimé le compte {account} le {day}. Vous en étiez l’un des Admins.",
+    "accountDeleted.gone":
+        "Ses projets et toutes les données qu’ils ont recueillies ont disparu, et ne peuvent pas être récupérés.",
+    "accountDeleted.stays":
+        "Votre identifiant AnalyticsTrend reste, ainsi que les autres comptes dont vous êtes membre.",
+    "accountDeleted.note": "Si vous ne vous y attendiez pas, demandez à {person} pourquoi.",
     "domainDecision.approved.subject": "{domain} est vérifié pour {account}",
     "domainDecision.approved.title": "{domain} est vérifié",
     "domainDecision.approved.preview": "{account} est désormais une organisation.",

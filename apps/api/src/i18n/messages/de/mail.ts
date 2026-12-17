@@ -77,6 +77,16 @@ export default {
     "twoFactor.done.lead":
         "Die Zwei-Faktor-Anmeldung für dieses AnalyticsTrend-Login wurde zurückgesetzt, und Sie wurden überall abgemeldet.",
 
+    "accountDeleted.subject": "{account} wurde aus AnalyticsTrend gelöscht",
+    "accountDeleted.heading": "{account} wurde gelöscht",
+    "accountDeleted.leadByYou": "Sie haben das Konto {account} am {day} gelöscht.",
+    "accountDeleted.lead":
+        "{person} hat das Konto {account} am {day} gelöscht. Sie waren einer seiner Admins.",
+    "accountDeleted.gone":
+        "Seine Projekte und alle Daten, die sie gesammelt haben, sind gelöscht und lassen sich nicht wiederherstellen.",
+    "accountDeleted.stays":
+        "Ihr AnalyticsTrend-Login bleibt bestehen, ebenso alle anderen Konten, denen Sie angehören.",
+    "accountDeleted.note": "Wenn Sie das nicht erwartet haben, fragen Sie {person} nach dem Grund.",
     "domainDecision.approved.subject": "{domain} ist für {account} bestätigt",
     "domainDecision.approved.title": "{domain} ist bestätigt",
     "domainDecision.approved.preview": "{account} ist jetzt eine Organisation.",

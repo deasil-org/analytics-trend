@@ -1,7 +1,7 @@
 import { localeOr, requestLocale, t, translateError } from "../i18n/locale.ts";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { prisma } from "../db.ts";
-import { twoFactorAdminResetMail } from "../mail/messages.ts";
+import { accountDeletedMail, twoFactorAdminResetMail } from "../mail/messages.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
 import { cancelSelfReset } from "../two-factor/reset.ts";
 import { removeFactor } from "../two-factor/store.ts";
@@ -9,6 +9,7 @@ import { authorizeAccount, authorizeProject, isRole } from "./access.ts";
 import { externalFor, verifiedDomains } from "./domains.ts";
 import { openInvitations } from "./invitations.ts";
 import {
+    accountAdmins,
     changeRole,
     listMembers,
     parseProjects,
@@ -266,6 +267,13 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
             const confirmName = asTrimmedString(
                 (request.body as Record<string, unknown> | undefined)?.confirmName,
             );
+            // Who hears of it, read while the account is still there to read
+            // them from; told only once it is gone.
+            const userId = request.session.get("userId") as string;
+            const [admins, deleter] = await Promise.all([
+                accountAdmins(access.account.id),
+                prisma.user.findUnique({ where: { id: userId }, select: { email: true } }),
+            ]);
             // Members keep their logins: whether someone keeps theirs is not another
             // member's decision.
             const result = await deleteAccount(access.account.id, confirmName, {
@@ -287,6 +295,22 @@ export async function membershipRoutes(app: FastifyInstance, options: { sendMail
                     }),
                 });
             }
+            const deletedAt = new Date();
+            await Promise.all(
+                admins.map((admin) =>
+                    sendQuietly(
+                        options.sendMail,
+                        accountDeletedMail({
+                            locale: admin.locale,
+                            to: admin.email,
+                            accountName: result.accountName,
+                            deletedBy: admin.userId === userId ? null : (deleter?.email ?? null),
+                            deletedAt,
+                        }),
+                        request.log,
+                    ),
+                ),
+            );
             return reply.code(204).send();
         });
 

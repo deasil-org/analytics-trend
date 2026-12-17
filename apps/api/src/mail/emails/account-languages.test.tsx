@@ -6,6 +6,7 @@ import { EMAIL_PUBLIC_PATHS } from "../../i18n/links.ts";
 import { translator, type Locale } from "../../i18n/locale.ts";
 import { MESSAGES } from "../../i18n/messages.ts";
 import {
+    accountDeletedMail,
     confirmationMail,
     domainDecisionMail,
     invitationMail,
@@ -154,6 +155,32 @@ const EMAILS: { name: string; group: string; build: (locale: Locale) => Mail; ca
                 invitedByEmail: "founder@b.test",
             }),
         call: "invitation.within",
+    },
+    {
+        name: "account deleted",
+        group: "accountDeleted",
+        build: (locale) =>
+            accountDeletedMail({
+                locale,
+                to: "a@b.test",
+                accountName: "Acme",
+                deletedBy: "founder@b.test",
+                deletedAt: ASKED,
+            }),
+        call: "accountDeleted.gone",
+    },
+    {
+        name: "account deleted, by its reader",
+        group: "accountDeleted",
+        build: (locale) =>
+            accountDeletedMail({
+                locale,
+                to: "a@b.test",
+                accountName: "Acme",
+                deletedBy: null,
+                deletedAt: ASKED,
+            }),
+        call: "accountDeleted.stays",
     },
 ];
 
