@@ -244,6 +244,18 @@ describe("billing", () => {
         ).toEqual([]);
     });
 
+    // Setting Stripe's keys, or a billing provider, on a self-hosted copy
+    // does nothing: no source in this repository reads them.
+    it("reads no payment setting", () => {
+        const readers = tracked.filter(
+            (file) =>
+                /^apps\/(api\/src|web\/app)\/.*\.tsx?$/.test(file) &&
+                !/\.test\.tsx?$/.test(file) &&
+                /process\.env(\.|\[["'])(STRIPE_|BILLING_)/.test(text(file)),
+        );
+        expect(readers).toEqual([]);
+    });
+
     it("depends on no payment provider", () => {
         for (const file of tracked.filter((name) => name.endsWith("package.json"))) {
             const pkg = JSON.parse(text(file)) as Record<
@@ -256,7 +268,9 @@ describe("billing", () => {
                 ...pkg.peerDependencies,
             });
             expect(
-                deps.filter((dep) => /^stripe$|^@stripe\//.test(dep)),
+                deps.filter((dep) =>
+                    /^stripe$|^@stripe\/|^@deasil-modules\/|^analytics-trend-hosted$/.test(dep),
+                ),
                 file,
             ).toEqual([]);
         }

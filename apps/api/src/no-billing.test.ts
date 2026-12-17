@@ -176,4 +176,37 @@ describe("routes", () => {
             expect(mine).not.toHaveProperty(key);
         expect(mine).toHaveProperty("usage");
     });
+
+    // A self-hosted copy given Stripe's keys, or a billing provider, still
+    // bills nobody: the settings name code the public repository does not have.
+    it("are not there with Stripe's keys and a billing provider set", async () => {
+        const saved = { ...process.env };
+        Object.assign(process.env, {
+            STRIPE_SECRET_KEY: "sk_test_not_used",
+            STRIPE_WEBHOOK_SECRET: "whsec_not_used",
+            BILLING_PROVIDER: "fake",
+            BILLING_WEBHOOK_SECRET: "not-used",
+        });
+        const configured = buildApp({ sendMail: async () => "sent" });
+        try {
+            for (const [method, path] of [
+                ["POST", "/api/billing/webhook"],
+                ["GET", `/api/accounts/${accountId}/billing`],
+                ["POST", `/api/accounts/${accountId}/billing/checkout`],
+                ["GET", "/api/admin/billing"],
+                ["POST", "/api/admin/billing/open"],
+            ] as const) {
+                const response = await configured.inject({
+                    method,
+                    url: path,
+                    headers: { cookie },
+                    payload: method === "POST" ? {} : undefined,
+                });
+                expect(response.statusCode, `${method} ${path}`).toBe(404);
+            }
+        } finally {
+            await configured.close();
+            process.env = saved;
+        }
+    });
 });
