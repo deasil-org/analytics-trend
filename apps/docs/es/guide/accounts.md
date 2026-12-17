@@ -1,6 +1,6 @@
 ---
 description: Registrarse, iniciar sesión y cómo encajan los inicios de sesión, las cuentas y los proyectos en AnalyticsTrend.
-source: 4ab41ca2422e5085
+source: 9b69897e54e58924
 ---
 
 # Tu cuenta
@@ -121,7 +121,8 @@ Todo esto está en **Cuenta → General**.
   admin a otra persona. Una cuenta nunca se queda sin uno.
 - **Eliminar** la cuenta. Solo admins, y escribes su nombre para confirmar. Todos los proyectos
   se van con ella, con todos sus eventos e historial. Los miembros conservan sus inicios de
-  sesión y sus otras cuentas. No se puede deshacer.
+  sesión y sus otras cuentas. Cada admin recibe un correo cuando ya se eliminó. No se puede
+  deshacer.
 
 ## Lo que AnalyticsTrend guarda sobre ti {#what-analyticstrend-keeps-about-you}
 

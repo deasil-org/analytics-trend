@@ -74,6 +74,15 @@ export default {
     "twoFactor.done.lead":
         "Se restableció el inicio de sesión en dos pasos de esta cuenta de AnalyticsTrend, y se cerró tu sesión en todas partes.",
 
+    "accountDeleted.subject": "{account} se eliminó de AnalyticsTrend",
+    "accountDeleted.heading": "{account} se eliminó",
+    "accountDeleted.leadByYou": "Eliminaste la cuenta {account} el {day}.",
+    "accountDeleted.lead": "{person} eliminó la cuenta {account} el {day}. Eras uno de sus Admins.",
+    "accountDeleted.gone":
+        "Sus proyectos y todos los datos que recogieron ya no existen, y no se pueden recuperar.",
+    "accountDeleted.stays":
+        "Tu inicio de sesión de AnalyticsTrend sigue, igual que las demás cuentas a las que perteneces.",
+    "accountDeleted.note": "Si no lo esperabas, pregunta a {person} por qué.",
     "domainDecision.approved.subject": "{domain} está verificado para {account}",
     "domainDecision.approved.title": "{domain} está verificado",
     "domainDecision.approved.preview": "{account} ya es una organización.",

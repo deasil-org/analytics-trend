@@ -1,6 +1,6 @@
 ---
 description: Créer un compte, se connecter, et comment identifiants, comptes et projets s’articulent dans AnalyticsTrend.
-source: 4ab41ca2422e5085
+source: 9b69897e54e58924
 ---
 
 # Votre compte
@@ -124,7 +124,8 @@ Tout cela se trouve dans **Compte → Général**.
   quelqu’un d’autre admin. Un compte n’est jamais sans admin.
 - **Supprimer** le compte. Admin uniquement, et vous saisissez son nom pour confirmer. Chaque
   projet disparaît avec lui, avec tous ses événements et son historique. Les membres gardent leur
-  identifiant et leurs autres comptes. C’est irréversible.
+  identifiant et leurs autres comptes. Chaque admin reçoit un e-mail une fois le compte supprimé.
+  C’est irréversible.
 
 ## Ce qu’AnalyticsTrend conserve sur vous {#what-analyticstrend-keeps-about-you}
 

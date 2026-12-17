@@ -17,6 +17,7 @@ export type MailKind =
     | "events-resumed"
     | "traffic-spike"
     | "two-factor"
+    | "account-deleted"
     | "import"
     // A plug-in's own email: plugin:<plug-in>:<its kind> (plugins/context.ts).
     | `plugin:${string}`;

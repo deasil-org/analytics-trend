@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { hashPassword } from "./auth.ts";
+import type { Mail } from "../mail/send.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
 
 const PASSWORD = "a-long-enough-password";
@@ -379,6 +380,79 @@ describe("account and member routes", () => {
         expect(
             await prisma.user.findUnique({ where: { email: "sam@members.test" } }),
         ).not.toBeNull();
+    });
+});
+
+describe("an account's deletion", () => {
+    it("tells its Admins with a confirmed address, each in their language, once it is gone", async () => {
+        const { first } = await withTeammate();
+        const confirmed = new Date("2026-01-02");
+        await prisma.user.update({
+            where: { email: "pat@members.test" },
+            data: { emailConfirmedAt: confirmed },
+        });
+        await prisma.user.update({
+            where: { email: "sam@members.test" },
+            data: { emailConfirmedAt: confirmed },
+        });
+        await prisma.user.create({
+            data: {
+                email: "lee@members.test",
+                passwordHash: await hashPassword(PASSWORD),
+                emailConfirmedAt: confirmed,
+                locale: "fr",
+                memberships: { create: { accountId: first.id, role: "admin" } },
+            },
+        });
+        await prisma.user.create({
+            data: {
+                email: "kim@members.test",
+                passwordHash: await hashPassword(PASSWORD),
+                memberships: { create: { accountId: first.id, role: "admin" } },
+            },
+        });
+        const sent: Mail[] = [];
+        const app = buildApp({
+            sendMail: async (mail) => {
+                sent.push(mail);
+                return "sent";
+            },
+        });
+        apps.push(app);
+        const cookie = await signIn(app);
+        const deletion = () => sent.filter((mail) => mail.kind === "account-deleted");
+        const url = `/api/accounts/${first.id}`;
+
+        await app.inject({
+            method: "DELETE",
+            url,
+            headers: { cookie },
+            payload: { confirmName: "nope" },
+        });
+        expect(deletion()).toEqual([]);
+
+        const response = await app.inject({
+            method: "DELETE",
+            url,
+            headers: { cookie },
+            payload: { confirmName: "vitest-members-first" },
+        });
+        expect(response.statusCode).toBe(204);
+
+        const mails = deletion().toSorted((a, b) => a.to.localeCompare(b.to));
+        expect(mails.map((mail) => [mail.to, mail.locale])).toEqual([
+            ["lee@members.test", "fr"],
+            ["pat@members.test", "en"],
+        ]);
+        const [lee, pat] = mails as [Mail, Mail];
+        expect(pat.subject).toBe("vitest-members-first was deleted from AnalyticsTrend");
+        expect(pat.text).toContain("You deleted the account vitest-members-first on ");
+        expect(pat.text).toContain("Its projects and all the data they collected are gone");
+        expect(pat.text).not.toContain("ask pat@members.test why");
+        expect(lee.text).toContain(
+            "pat@members.test a supprimé le compte vitest-members-first le ",
+        );
+        expect(lee.text).toContain("demandez à pat@members.test pourquoi");
     });
 });
 

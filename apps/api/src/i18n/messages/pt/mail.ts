@@ -70,6 +70,16 @@ export default {
     "twoFactor.done.lead":
         "O login em duas etapas deste login do AnalyticsTrend foi redefinido, e você foi desconectado em todos os lugares.",
 
+    "accountDeleted.subject": "{account} foi excluída do AnalyticsTrend",
+    "accountDeleted.heading": "{account} foi excluída",
+    "accountDeleted.leadByYou": "Você excluiu a conta {account} em {day}.",
+    "accountDeleted.lead":
+        "{person} excluiu a conta {account} em {day}. Você era um dos Admins dela.",
+    "accountDeleted.gone":
+        "Os projetos dela e todos os dados que eles coletaram foram apagados, e não podem ser recuperados.",
+    "accountDeleted.stays":
+        "Seu login do AnalyticsTrend continua, assim como as outras contas de que você faz parte.",
+    "accountDeleted.note": "Se você não esperava isso, pergunte a {person} por quê.",
     "domainDecision.approved.subject": "{domain} está verificado para {account}",
     "domainDecision.approved.title": "{domain} está verificado",
     "domainDecision.approved.preview": "{account} agora é uma organização.",
