@@ -55,6 +55,10 @@ type IngestOptions = {
     // event that means the opposite: see the comment on the UserDay block
     // below, and the uninstall route in routes.ts.
     countTowardActivity?: boolean;
+    // A visitor known for this day only (collect/day-visitor.ts): their ID is
+    // the day's hash, so no earlier day can hold it. Never a first visit, and
+    // marked so the reports leave them out of new vs returning and retention.
+    dayOnly?: boolean;
     // Turns one event's props into a source. Applied per event rather than
     // once per batch, because the SDK's queue survives page loads: one batch can
     // carry two visits with two sources, and can straddle midnight. The best of
@@ -68,7 +72,14 @@ export async function ingestBatch(
     options: IngestOptions = {},
 ): Promise<{ inserted: number }> {
     const { anonymousId, client, clientVersion, appVersion, events } = batch;
-    const { location, device, language, countTowardActivity = true, resolve } = options;
+    const {
+        location,
+        device,
+        language,
+        countTowardActivity = true,
+        dayOnly = false,
+        resolve,
+    } = options;
     const country = location?.country;
 
     // The raw-event insert and every day's UserDay maintenance must all land or
@@ -126,10 +137,12 @@ export async function ingestBatch(
             // firstSeen is true only when nothing earlier exists for this user. The
             // composite primary key makes the write itself idempotent, so replays and
             // retries collapse into the same single row.
-            const earlier = await tx.userDay.findFirst({
-                where: { projectId, anonymousId, day: { lt: day } },
-                select: { day: true },
-            });
+            const earlier = dayOnly
+                ? undefined
+                : await tx.userDay.findFirst({
+                      where: { projectId, anonymousId, day: { lt: day } },
+                      select: { day: true },
+                  });
 
             const ofDay = active
                 .filter((event) => utcDay(event.ts).getTime() === day.getTime())
@@ -172,13 +185,14 @@ export async function ingestBatch(
         INSERT INTO "UserDay"
           ("projectId", "anonymousId", "day", "firstSeen", "source", "channel", "campaign", "medium",
            "content", "term", "country",
-           "region", "browser", "os", "device", "language", "entryPath", "referrer", "appVersion", "appVersionAt")
+           "region", "browser", "os", "device", "language", "entryPath", "referrer", "appVersion", "appVersionAt",
+           "dayOnly")
         VALUES (
           ${projectId}, ${anonymousId}, ${day}, ${earlier === null},
           ${source.source}, ${source.channel},
           ${source.campaign}, ${source.medium}, ${source.content}, ${source.term}, ${country ?? null}, ${location?.region ?? null},
           ${device?.browser ?? null}, ${device?.os ?? null}, ${device?.device ?? null}, ${language ?? null},
-          ${entryPath}, ${referrer}, ${appVersion ?? null}, ${versionAt}
+          ${entryPath}, ${referrer}, ${appVersion ?? null}, ${versionAt}, ${dayOnly}
         )
         ON CONFLICT ("projectId", "anonymousId", "day") DO UPDATE SET
           "source" = CASE WHEN ${rank}::int > ${storedRank}

@@ -61,3 +61,73 @@ export async function daySecret(now: Date): Promise<Buffer> {
     cached = { day: day.getTime(), secret };
     return secret;
 }
+
+// Stands in for the ID a web batch without one doesn't carry, only while the
+// installed event-schema still requires one. Never stored: webVisitor turns
+// it into the day's hash.
+export const DAY_VISITOR_PENDING = "d_pending";
+
+/** A web batch's body with DAY_VISITOR_PENDING where it carries no ID. */
+export function withPendingId(body: unknown): unknown {
+    if (typeof body !== "object" || body === null || Array.isArray(body)) return body;
+    const fields = body as Record<string, unknown>;
+    if (fields.client !== "web") return body;
+    if (
+        fields.anonymousId !== undefined &&
+        fields.anonymousId !== null &&
+        fields.anonymousId !== ""
+    )
+        return body;
+    return { ...fields, anonymousId: DAY_VISITOR_PENDING };
+}
+
+const SEEN_INTERVAL_MS = 60_000;
+
+// Notes that the snippet and the setting disagree, for the install check. A
+// conditional update, so a busy project costs one write a minute at most.
+async function noteSeen(
+    projectId: string,
+    field: "storedIdSeenAt" | "missingIdSeenAt",
+    now: Date,
+): Promise<void> {
+    await prisma.project.updateMany({
+        where: {
+            id: projectId,
+            OR: [
+                { [field]: null },
+                { [field]: { lte: new Date(now.getTime() - SEEN_INTERVAL_MS) } },
+            ],
+        },
+        data: { [field]: now },
+    });
+}
+
+/**
+ * The ID a web batch is counted under. The batch's own ID is kept only when
+ * the project has storage on and the batch carries one; otherwise it is the
+ * day's hash, and the visitor is known for this day only. The address and
+ * User-Agent go into the hash and nowhere else.
+ */
+export async function webVisitor(input: {
+    project: { id: string; storage: boolean };
+    anonymousId: string;
+    ip: string | undefined;
+    userAgent: string | undefined;
+    now: Date;
+}): Promise<{ anonymousId: string; dayOnly: boolean }> {
+    const { project, now } = input;
+    const carriesId = input.anonymousId !== DAY_VISITOR_PENDING;
+    // Both noted whatever the setting: the install check compares them with it,
+    // and a site that asks for consent sends both kinds.
+    await noteSeen(project.id, carriesId ? "storedIdSeenAt" : "missingIdSeenAt", now);
+    if (project.storage && carriesId) return { anonymousId: input.anonymousId, dayOnly: false };
+    return {
+        anonymousId: dayVisitorId({
+            secret: await daySecret(now),
+            projectId: project.id,
+            ip: input.ip ?? "",
+            userAgent: input.userAgent ?? "",
+        }),
+        dayOnly: true,
+    };
+}
