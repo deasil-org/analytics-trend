@@ -230,4 +230,19 @@ export default {
         "Beim Lesen aus {source} ist etwas schiefgelaufen, daher wurde nichts behalten. Versuchen Sie es später erneut.",
     "import.failed.importNoDays":
         "{source} hatte für die gewünschten Tage nichts, daher wurde nichts importiert. Prüfen Sie die Property oder Website oder wählen Sie einen früheren ersten Tag.",
+    "storageNotice.subject":
+        "Besucher Ihrer Websites werden jetzt gezählt, ohne etwas auf ihren Geräten zu speichern",
+    "storageNotice.lead":
+        "Seit dem {day} zählt AnalyticsTrend die Besucher Ihrer Websites, ohne etwas auf ihren Geräten zu speichern. Ein Besucher wird einen Tag lang erkannt, über einen Hash, dessen Geheimnis am Ende dieses Tages gelöscht wird. Deshalb können Sie AnalyticsTrend ohne Cookie-Banner nutzen.",
+    "storageNotice.changes": "Was sich in {account} ändert:",
+    "storageNotice.same": "Besucher, Seiten, Quellen, Events und Ziele werden wie bisher gezählt.",
+    "storageNotice.off":
+        "Jedes Website-Projekt hat die Speicherung jetzt ausgeschaltet. Bindung, neue und wiederkehrende Besucher sowie Funnels und Pfade über Mitternacht hinaus umfassen nur Besucher mit einer gespeicherten ID, neue Tage kommen also nicht hinzu.",
+    "storageNotice.turnOn":
+        'Wenn Sie diese Berichte brauchen, schalten Sie die Speicherung in den Einstellungen des Projekts ein und fügen Sie data-storage="on" zu seinem Code-Snippet hinzu. Eine ID zu speichern kann zuerst die Einwilligung Ihrer Besucher erfordern.',
+    "storageNotice.when": "Wann Sie sie einschalten und was das von Ihnen verlangt",
+    "storageNotice.nothingElse":
+        "Sonst ändert sich nichts, und Sie müssen nichts tun, damit weiter gezählt wird.",
+    "storageNotice.because":
+        "Sie erhalten diesen einmaligen Hinweis zu einer Änderung am Dienst, weil Sie Admin von {account} sind.",
 } satisfies Catalog<typeof en>;

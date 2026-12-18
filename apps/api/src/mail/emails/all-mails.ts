@@ -4,6 +4,7 @@
 // environment an email reads first. Test-only, as render-test.ts is.
 import { eventsResumedMail, noEventsMail } from "../../notifications/no-events.ts";
 import { spikeMail } from "../../notifications/spike.ts";
+import { storageNoticeMail } from "../../notifications/storage-notice.ts";
 import { weeklyReportMail, type ProjectWeek } from "../../notifications/weekly-report.ts";
 import {
     accountDeletedMail,
@@ -180,6 +181,19 @@ export function allMails(): [string, Mail][] {
                 appUrl: "https://app.test",
                 unsubscribe: "https://app.test/unsubscribe/t",
             }),
+        ],
+        [
+            "storage notice",
+            storageNoticeMail(
+                {
+                    userId: "u1",
+                    accountId: "a1",
+                    accountName: HOSTILE,
+                    email: "a@b.test",
+                    locale: "en",
+                },
+                { appUrl: "https://app.test", now: new Date("2026-12-18T00:00:00Z") },
+            ),
         ],
     ];
 }

@@ -52,6 +52,9 @@ describe.each(allMails().map(([name]) => name))("the %s email, self-hosted", (na
         // Where an email says who sent it, it names this copy. The notices' footer
         // (unsubscribe, preferences) names no sender at all.
         if (html.includes("Sent by")) expect(html).toContain("Example Org");
-        expect(mail.text).not.toContain("analyticstrend.com");
+        // The docs are the one exception, in the text as in the HTML: a self-hosted copy doesn't serve them.
+        expect(mail.text.replace(/https:\/\/analyticstrend\.com\/docs\b\S*/g, "")).not.toContain(
+            "analyticstrend.com",
+        );
     });
 });

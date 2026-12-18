@@ -240,4 +240,20 @@ export default {
         "Un problème est survenu pendant la lecture depuis {source} : rien n’a été conservé. Réessayez plus tard.",
     "import.failed.importNoDays":
         "{source} n’avait rien pour les jours demandés : rien n’a été importé. Vérifiez la propriété ou le site, ou choisissez un premier jour plus ancien.",
+    "storageNotice.subject":
+        "Les visiteurs de vos sites sont désormais comptés sans rien stocker sur leurs appareils",
+    "storageNotice.lead":
+        "Depuis le {day}, AnalyticsTrend compte les visiteurs de vos sites sans rien stocker sur leurs appareils. Un visiteur est reconnu pendant une journée, grâce à une empreinte dont le secret est supprimé à la fin de cette journée. C’est ce qui vous permet d’utiliser AnalyticsTrend sans bannière de cookies.",
+    "storageNotice.changes": "Ce qui change dans {account} :",
+    "storageNotice.same":
+        "Les visiteurs, les pages, les sources, les événements et les objectifs sont comptés comme avant.",
+    "storageNotice.off":
+        "Le stockage est désormais désactivé dans chaque projet de site web. La rétention, les nouveaux visiteurs et les visiteurs de retour, ainsi que les entonnoirs et les parcours qui passent minuit ne couvrent que les visiteurs dont un identifiant est enregistré : les nouveaux jours n’y ajoutent donc rien.",
+    "storageNotice.turnOn":
+        'Si vous avez besoin de ces rapports, activez le stockage dans les paramètres du projet et ajoutez data-storage="on" à son code d’installation. Enregistrer un identifiant peut demander d’abord le consentement de vos visiteurs.',
+    "storageNotice.when": "Quand l’activer, et ce que cela vous demande",
+    "storageNotice.nothingElse":
+        "Rien d’autre ne change, et vous n’avez rien à faire pour continuer à compter.",
+    "storageNotice.because":
+        "Vous recevez cet avis unique sur un changement du service parce que vous êtes Admin de {account}.",
 } satisfies Catalog<typeof en>;

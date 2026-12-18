@@ -229,4 +229,19 @@ export default {
         "Something went wrong while reading from {source}, so nothing was kept. Try again later.",
     "import.failed.importNoDays":
         "{source} had nothing for the days asked for, so nothing was imported. Check the property or site, or choose an earlier first day.",
+    "storageNotice.subject":
+        "Website visitors are now counted with nothing stored on their devices",
+    "storageNotice.lead":
+        "Since {day}, AnalyticsTrend counts visitors to your websites without storing anything on their devices. A visitor is recognised for one day, by a hash whose secret is deleted at the end of that day. That's what lets you run AnalyticsTrend without a cookie banner.",
+    "storageNotice.changes": "What changes in {account}:",
+    "storageNotice.same": "Visitors, pages, sources, events and goals are counted as before.",
+    "storageNotice.off":
+        "Every website project now has Storage off. Retention, new vs returning visitors, and funnels and journeys that cross midnight cover only visitors with a stored ID, so new days won't add to them.",
+    "storageNotice.turnOn":
+        "If you need those reports, turn Storage on in the project's settings and add data-storage=\"on\" to its snippet. Storing an ID may need your visitors' consent first.",
+    "storageNotice.when": "When to turn it on, and what it asks of you",
+    "storageNotice.nothingElse":
+        "Nothing else changes, and you don't need to do anything to keep counting.",
+    "storageNotice.because":
+        "You're getting this one-time notice about a change to the service because you're an Admin of {account}.",
 } as const;

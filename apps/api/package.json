@@ -20,6 +20,7 @@
         "delete-account": "node --import tsx --env-file-if-exists=.env src/accounts/purge.ts",
         "reset-link": "node --import tsx --env-file-if-exists=.env src/accounts/password-reset.ts",
         "missed-mail": "node --import tsx --env-file-if-exists=.env src/accounts/missed-mail.ts",
+        "storage-notice": "node --import tsx --env-file-if-exists=.env src/notifications/storage-notice.ts",
         "geoip": "node scripts/fetch-geoip.mjs",
         "referrers": "node scripts/fetch-referrers.mjs",
         "repair-sources": "node --import tsx --env-file-if-exists=.env src/analytics/repair-sources.ts",

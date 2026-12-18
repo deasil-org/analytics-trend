@@ -64,6 +64,7 @@ const ENGLISH_GUIDES = [
             ["Install with Google Tag Manager", "/guide/install-gtm"],
             ["Install on Webflow", "/guide/install-webflow"],
             ["Install on Ghost", "/guide/install-ghost"],
+            ["When to turn Storage on", "/guide/storage"],
             ["Connect an AI assistant", "/guide/connect-ai"],
             ["Naming events and properties", "/guide/naming"],
             ["Store policy and privacy", "/guide/store-policy"],
