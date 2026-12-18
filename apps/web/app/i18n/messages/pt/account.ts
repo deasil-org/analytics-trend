@@ -252,7 +252,7 @@ export default {
     notInAccount: "Você não está em nenhuma conta",
     loginStillHere: "Seu login continua aqui, mas agora não pertence a nenhuma conta.",
     createWithCode:
-        "Crie uma com um código de convite da beta, ou abra um link de convite que um admin enviou.",
+        "Crie uma com um código de convite, ou abra um link de convite que um admin enviou.",
     createOrOpen: "Crie uma, ou abra um link de convite que um admin enviou.",
     inviteCode: "Código de convite",
     createAccountButton: "Criar conta",

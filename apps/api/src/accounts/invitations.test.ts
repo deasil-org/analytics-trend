@@ -449,7 +449,7 @@ describe("acceptInvitation", () => {
 });
 
 describe("signUpWithInvitation", () => {
-    it("creates the login and the membership with no beta code", async () => {
+    it("creates the login and the membership with no invite code", async () => {
         const { token, accountId } = await invite();
 
         const result = await signUpWithInvitation(token, "a-long-enough-password", NOW);

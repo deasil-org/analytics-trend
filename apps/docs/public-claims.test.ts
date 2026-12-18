@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { DocsLocale } from "./.vitepress/i18n/index.ts";
 import { LOCALES, pagesOf, readPage, says } from "./docs-pages.ts";
 
-// Public claims that changed with the open beta, held to it in every page of
+// Public claims that changed when sign-up opened, held to it in every page of
 // the docs rather than only the ones the change happened to touch (privacy
-// checklist item 7; open beta review I6, M7, M8, M9), in every language.
+// checklist item 7; review I6, M7, M8, M9), in every language. The product is
+// out of beta: no page calls it a beta, closed or open.
 // Articles make public claims too.
 const WORDING: Record<
     DocsLocale,
     {
-        closedBeta: RegExp;
+        inBeta: RegExp;
         notAScriptTag: RegExp;
         integrityHash: string;
         afterLoading: RegExp;
@@ -19,7 +20,7 @@ const WORDING: Record<
     }
 > = {
     en: {
-        closedBeta: /closed beta/i,
+        inBeta: /(closed|open) beta/i,
         notAScriptTag: /not a script tag/,
         integrityHash: "integrity hash",
         afterLoading: /after it has finished loading/,
@@ -28,7 +29,7 @@ const WORDING: Record<
         twoMore: "two more",
     },
     fr: {
-        closedBeta: /bêta fermée/i,
+        inBeta: /bêta (fermée|ouverte)/i,
         notAScriptTag: /pas une balise script/,
         integrityHash: "d’intégrité",
         afterLoading: /(fini|terminé) de (se )?charger/,
@@ -37,7 +38,7 @@ const WORDING: Record<
         twoMore: "deux de plus",
     },
     es: {
-        closedBeta: /beta cerrada/i,
+        inBeta: /beta (cerrada|abierta)/i,
         notAScriptTag: /no una etiqueta script/,
         integrityHash: "hash de integridad",
         afterLoading: /terminado de cargar/,
@@ -46,7 +47,7 @@ const WORDING: Record<
         twoMore: "dos más",
     },
     pt: {
-        closedBeta: /beta fechada/i,
+        inBeta: /beta (fechada|aberta)/i,
         notAScriptTag: /não uma tag script/,
         integrityHash: "hash de integridade",
         afterLoading: /terminado de carregar/,
@@ -55,7 +56,7 @@ const WORDING: Record<
         twoMore: "mais dois",
     },
     de: {
-        closedBeta: /geschlossene(n)? Beta/i,
+        inBeta: /(geschlossene|offene)n? Beta/i,
         notAScriptTag: /kein Script-Tag/,
         integrityHash: "Integritäts-Hash",
         afterLoading: /fertig geladen/,
@@ -65,12 +66,12 @@ const WORDING: Record<
     },
 };
 
-describe.each(LOCALES)("the docs after the open beta, in %s", (locale) => {
+describe.each(LOCALES)("the docs' public claims, in %s", (locale) => {
     const words = WORDING[locale];
 
-    it("call the beta closed nowhere", () => {
+    it("call the product a beta nowhere", () => {
         for (const page of [...pagesOf(locale, "guide"), "index.md"]) {
-            expect(readPage(locale, page), page).not.toMatch(words.closedBeta);
+            expect(readPage(locale, page), page).not.toMatch(words.inBeta);
         }
     });
 

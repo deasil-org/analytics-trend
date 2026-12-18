@@ -237,8 +237,7 @@ export default {
     separateAccount: "A separate account with its own projects and members. You will be its admin.",
     notInAccount: "You're not in any account",
     loginStillHere: "Your login is still here, but it does not belong to any account right now.",
-    createWithCode:
-        "Create one with a beta invite code, or open an invitation link an admin sent you.",
+    createWithCode: "Create one with an invite code, or open an invitation link an admin sent you.",
     createOrOpen: "Create one, or open an invitation link an admin sent you.",
     inviteCode: "Invite code",
     createAccountButton: "Create account",

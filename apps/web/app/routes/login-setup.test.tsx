@@ -89,6 +89,16 @@ describe("RecoveryCodesView", () => {
         expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(CODES);
     });
 
+    // #26 removed the copy helper this button called, so a click threw.
+    it("copies the ten codes, one a line", async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+        renderRoute(<RecoveryCodesView codes={CODES} next="/projects" />);
+        await user.click(screen.getByRole("button", { name: "Copy" }));
+        expect(writeText).toHaveBeenCalledWith(CODES.join("\n"));
+        writeText.mockRestore();
+    });
+
     it("recovery codes cannot be left without ticking the box", () => {
         renderRoute(<RecoveryCodesView codes={CODES} next="/projects/p1" />);
         const box = screen.getByRole("checkbox", {

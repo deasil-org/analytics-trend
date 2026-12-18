@@ -372,7 +372,7 @@ export type InvitedSignup =
     | { ok: true; userId: string; accountId: string }
     | { ok: false; reason: "closed" | "weak" | "has-login" | "project-gone" };
 
-// A new login made from an invitation: no beta code, because an admin vouched
+// A new login made from an invitation: no invite code, because an admin vouched
 // for this address. The address is the invitation's, never typed.
 export async function signUpWithInvitation(
     token: string,
@@ -417,7 +417,7 @@ export async function signUpWithInvitation(
                     locale,
                     // Not confirmed: the inviter sees this link too, so opening it
                     // proves nothing about who reads mail at the address. The route
-                    // sends a confirmation email instead (open beta review I5).
+                    // sends a confirmation email instead (review I5).
                     memberships: {
                         create: {
                             accountId: invitation.accountId,

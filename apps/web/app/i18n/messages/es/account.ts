@@ -256,7 +256,7 @@ export default {
     loginStillHere:
         "Tu inicio de sesión sigue aquí, pero ahora mismo no pertenece a ninguna cuenta.",
     createWithCode:
-        "Crea una con un código de invitación a la beta, o abre un enlace de invitación que te haya enviado un admin.",
+        "Crea una con un código de invitación, o abre un enlace de invitación que te haya enviado un admin.",
     createOrOpen: "Crea una, o abre un enlace de invitación que te haya enviado un admin.",
     inviteCode: "Código de invitación",
     createAccountButton: "Crear cuenta",

@@ -1,5 +1,5 @@
 ---
-source: 5a2a68e583e1d688
+source: a1e1fb2719d9f0c4
 ---
 
 # Installer dans une extension Firefox
@@ -19,10 +19,9 @@ ici le guide Chrome. C’est pour cela que cette page est à part.
 npm install @analyticstrend/extension
 ```
 
-::: info Versions bêta
-L’API est assez stable pour construire dessus, mais AnalyticsTrend est en bêta et des changements
-incompatibles arriveront dans des versions mineures jusqu’à `1.0.0`. Fixez une version exacte si
-cela compte pour vous.
+::: info Versions
+Le SDK est encore en dessous de `1.0.0` : un changement incompatible peut donc arriver dans une
+version mineure. Fixez une version exacte si cela compte pour vous.
 :::
 
 ## 2. Initialiser dans le script d’arrière-plan {#_2-initialise-in-the-background-script}

@@ -50,7 +50,7 @@ export default {
     memberOfOtherAccounts:
         "Cette personne appartient aussi à un compte que vous n’administrez pas. Elle peut réinitialiser elle-même son application d’authentification depuis la page de connexion.",
     nameRequired: "Le nom est obligatoire, jusqu’à {max} caractères",
-    inviteCodeRequired: "Un code d’invitation est obligatoire tant qu’AnalyticsTrend est en bêta",
+    inviteCodeRequired: "Un code d’invitation est obligatoire pour créer un compte ici",
     chooseTimeZone: "Choisissez un fuseau horaire dans la liste",
     typeAccountToDelete: "Saisissez exactement {account} pour le supprimer",
     accountNotDeletedNow:

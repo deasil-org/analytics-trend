@@ -251,7 +251,7 @@ export default {
     notInAccount: "Sie gehören zu keinem Konto",
     loginStillHere: "Ihr Login ist noch da, gehört aber gerade zu keinem Konto.",
     createWithCode:
-        "Erstellen Sie eines mit einem Beta-Einladungscode, oder öffnen Sie einen Einladungslink, den ein Admin Ihnen geschickt hat.",
+        "Erstellen Sie eines mit einem Einladungscode, oder öffnen Sie einen Einladungslink, den ein Admin Ihnen geschickt hat.",
     createOrOpen:
         "Erstellen Sie eines, oder öffnen Sie einen Einladungslink, den ein Admin Ihnen geschickt hat.",
     inviteCode: "Einladungscode",

@@ -26,7 +26,7 @@ describe("DOCS_URL", () => {
 describe("pageMeta", () => {
     const tags = pageMeta({
         title: "Pricing — AnalyticsTrend",
-        description: "Free during the closed beta.",
+        description: "Three months free, no card.",
         path: "/pricing",
         imageAlt: "AnalyticsTrend social card",
         locale: "en",
