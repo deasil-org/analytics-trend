@@ -1,6 +1,6 @@
-import { Text } from "deasil-components";
+import { Link, Text } from "deasil-components";
 import { formatPercent } from "../i18n/format.ts";
-import { useT, type MetaArgs, metaT } from "../i18n/react.tsx";
+import { useLocale, useT, type MetaArgs, metaT } from "../i18n/react.tsx";
 import { useLoaderData } from "react-router";
 import {
     cohortGrid,
@@ -94,20 +94,29 @@ function CohortTable({ grid }: { grid: CohortGrid }) {
     );
 }
 
+// Visitors over retention's weeks, and those among them counted without
+// storing anything: known for one day only, so no cohort can hold them.
+export type DayOnlyShare = { visitors: number; dayOnlyVisitors: number };
+
 export function RetentionView({
     context,
     cohorts,
     scope,
     bounds,
+    dayOnly = { visitors: 0, dayOnlyVisitors: 0 },
 }: {
     context: ProjectContext;
     cohorts: Cohort[];
     scope: Scope;
     bounds: ScopeBounds;
+    dayOnly?: DayOnlyShare;
 }) {
     const td = useT("dashboard");
     const ta = useT("analyses");
+    const locale = useLocale();
     const { project, now } = context;
+    const allDayOnly = dayOnly.visitors > 0 && dayOnly.dayOnlyVisitors >= dayOnly.visitors;
+    const someDayOnly = !allDayOnly && dayOnly.dayOnlyVisitors > 0;
 
     return (
         <Shell context={context} current={{ project, section: "retention", scope }}>
@@ -127,8 +136,26 @@ export function RetentionView({
 
             <p className="lede">{ta("retentionLead", { people: peopleWord(project.kind, td) })}</p>
 
+            {allDayOnly ? (
+                <p>
+                    {ta("retentionAllDayOnly")}{" "}
+                    <Link href={projectHref(project.id, "settings")}>
+                        {ta("retentionStorageLink")}
+                    </Link>
+                    .
+                </p>
+            ) : someDayOnly ? (
+                <Text muted className="panel-note">
+                    {ta("retentionSomeDayOnly", {
+                        share: formatPercent(locale, dayOnly.dayOnlyVisitors / dayOnly.visitors),
+                    })}
+                </Text>
+            ) : null}
+
             {cohorts.length === 0 ? (
-                <p>{ta("noCohorts")}</p>
+                allDayOnly ? null : (
+                    <p>{ta("noCohorts")}</p>
+                )
             ) : (
                 <>
                     {/* Today, so a week a cohort has reached with nobody back reads 0%
@@ -177,8 +204,12 @@ export async function loader({
     );
     ensureOk("Retention", response);
 
-    const body = (await response.json()) as { cohorts: Cohort[] };
-    return { context, cohorts: body.cohorts, scope, bounds };
+    const body = (await response.json()) as { cohorts: Cohort[] } & Partial<DayOnlyShare>;
+    const dayOnly = {
+        visitors: body.visitors ?? 0,
+        dayOnlyVisitors: body.dayOnlyVisitors ?? 0,
+    };
+    return { context, cohorts: body.cohorts, scope, bounds, dayOnly };
 }
 
 export default function RetentionRoute() {

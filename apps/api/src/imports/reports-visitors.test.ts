@@ -102,6 +102,7 @@ describe("imported visitors", () => {
         expect(await getVisitorTotals(project.id, [], scope("2024-01-01", "2024-02-29"))).toEqual({
             visitors: 32,
             newVisitors: 11,
+            dayOnlyVisitors: 0,
         });
     });
 
@@ -188,6 +189,7 @@ describe("imported visitors", () => {
         expect(await getVisitorTotals(project.id, filtered.filters, filtered)).toEqual({
             visitors: 1,
             newVisitors: 1,
+            dayOnlyVisitors: 0,
         });
         const overview = PROJECT_REPORTS.find((report) => report.path === "overview")!;
         const result = await overview.build(project, {

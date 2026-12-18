@@ -44,7 +44,7 @@ function requirePositiveInteger(name: string, value: number): void {
 // identifiers over the wire per dashboard load instead of one integer per
 // window. The bind bounds (gte/lte) are inclusive of both day endpoints,
 // matching the semantics of the three windows in getActiveUsers.
-async function distinctUsersBetween(
+export async function distinctUsersBetween(
     projectId: string,
     filters: Filter[],
     from: Date,
@@ -111,7 +111,7 @@ export async function getRetentionCohorts(
     WITH cohorts AS (
       SELECT u."anonymousId", date_trunc('week', MIN(u."day")) AS cohort_week
       FROM "UserDay" u
-      WHERE u."projectId" = ${projectId} AND ${filterWhere(filters, "u")}
+      WHERE u."projectId" = ${projectId} AND NOT u."dayOnly" AND ${filterWhere(filters, "u")}
       GROUP BY u."anonymousId"
     ),
     activity AS (
@@ -122,7 +122,7 @@ export async function getRetentionCohorts(
         COUNT(DISTINCT u."anonymousId") AS users
       FROM "UserDay" u
       JOIN cohorts c ON c."anonymousId" = u."anonymousId"
-      WHERE u."projectId" = ${projectId} AND ${filterWhere(filters, "u")}
+      WHERE u."projectId" = ${projectId} AND NOT u."dayOnly" AND ${filterWhere(filters, "u")}
         -- Bound relative to each user's own cohort week, not to now(): a
         -- clock-relative bound would make fixed historical fixture dates
         -- drift out of the window as real time passes, turning these tests
@@ -143,6 +143,28 @@ export async function getRetentionCohorts(
         weekOffset: row.week_offset,
         users: Number(row.users),
     }));
+}
+
+/**
+ * Visitors counted without storing anything (UserDay.dayOnly), between the two
+ * days inclusive, under the filters. Each is known for one day only, so one
+ * person on three days counts three times: the reports that follow visitors
+ * across days leave them out and say how many they left out.
+ */
+export async function countDayOnlyVisitors(
+    projectId: string,
+    from: Date,
+    to: Date,
+    filters: Filter[],
+): Promise<number> {
+    const rows = await prisma.$queryRaw<{ count: bigint }[]>(Prisma.sql`
+    SELECT COUNT(DISTINCT u."anonymousId") AS count
+    FROM "UserDay" u
+    WHERE u."projectId" = ${projectId} AND u."dayOnly"
+      AND u."day" >= ${utcDayOf(from)} AND u."day" <= ${utcDayOf(to)}
+      AND ${filterWhere(filters, "u")}
+  `);
+    return Number(rows[0]?.count ?? 0n);
 }
 
 // ---------------------------------------------------------------------------

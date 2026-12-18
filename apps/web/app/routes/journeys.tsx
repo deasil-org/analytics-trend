@@ -53,6 +53,8 @@ export function meta({ matches = [] }: MetaArgs = {}) {
 
 /** What GET /api/projects/:id/journeys answers with. */
 export type JourneyReport = Journey & {
+    // Visitors counted without storing anything: followed within one day only.
+    dayOnlyVisitors?: number;
     scope: {
         from: string;
         to: string;
@@ -609,6 +611,9 @@ export function JourneysView({
                             <Text muted>
                                 {ta("journeysCover", { day: bucketText(report.from, "day", td) })}
                             </Text>
+                        ) : null}
+                        {(report.dayOnlyVisitors ?? 0) > 0 ? (
+                            <Text muted>{ta("dayOnlyWithinADay")}</Text>
                         ) : null}
                         <Text muted>{ta("journeysPrivacy")}</Text>
                     </div>

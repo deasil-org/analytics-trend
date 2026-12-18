@@ -834,3 +834,19 @@ describe("OverviewView, visits", () => {
         await expectNoAxeViolations(container);
     });
 });
+
+describe("OverviewView and visitors counted without storing anything", () => {
+    it("says they are counted once a day when the range has any", () => {
+        renderOverview({
+            overview: { ...OVERVIEW, totals: { ...OVERVIEW.totals, dayOnlyVisitors: 20 } },
+        });
+        expect(
+            screen.getByText("Visitors counted without storing anything are counted once a day."),
+        ).toBeTruthy();
+    });
+
+    it("says nothing when the range has none", () => {
+        renderOverview();
+        expect(screen.queryByText(/without storing anything/)).toBeNull();
+    });
+});

@@ -14,6 +14,7 @@ export default {
     notKept: "Não mantidos para este período",
     since: "Desde {day}",
     newVisitors: "Novos visitantes",
+    dayOnlyOnceADay: "Os visitantes contados sem guardar nada são contados uma vez por dia.",
     installsFirstOpens: "Instalações (primeiras aberturas)",
     installs: "Instalações",
     activeToday: "Ativos hoje",

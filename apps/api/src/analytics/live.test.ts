@@ -313,7 +313,7 @@ describe("GET /api/projects/:id/overview with a scope", () => {
         expect(response.statusCode).toBe(200);
         const body = response.json();
         expect(body.scope).toMatchObject({ to: today.toISOString().slice(0, 10), filters: [] });
-        expect(body.totals).toEqual({ events: 3, visitors: 2, newVisitors: 1 });
+        expect(body.totals).toEqual({ events: 3, visitors: 2, newVisitors: 1, dayOnlyVisitors: 0 });
         // Most visitors first, ties alphabetical, so the order is stable.
         expect(body.countries).toEqual([
             { value: "CA", visitors: 1 },
@@ -383,7 +383,7 @@ describe("GET /api/projects/:id/overview with a scope", () => {
             { dimension: "country", value: "CA" },
             { dimension: "browser", value: "Chrome" },
         ]);
-        expect(body.totals).toEqual({ events: 1, visitors: 1, newVisitors: 1 });
+        expect(body.totals).toEqual({ events: 1, visitors: 1, newVisitors: 1, dayOnlyVisitors: 0 });
         expect(body.countries).toEqual([{ value: "CA", visitors: 1 }]);
         expect(body.devices.browsers).toEqual([{ value: "Chrome", visitors: 1 }]);
         expect(body.devices.systems).toEqual([{ value: "macOS", visitors: 1 }]);
@@ -474,6 +474,7 @@ describe("GET /api/projects/:id/overview with a scope", () => {
         expect((await overview(app, cookie, project.id, "range=7")).json().previousTotals).toEqual({
             visitors: 2,
             newVisitors: 1,
+            dayOnlyVisitors: 0,
         });
         expect(
             (await overview(app, cookie, project.id, "range=all")).json().previousTotals,

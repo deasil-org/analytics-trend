@@ -58,6 +58,8 @@ export type FunnelReport = {
     window: string;
     // The first day counted: never more than 90 days back.
     from: string;
+    // Visitors counted without storing anything: followed within one day only.
+    dayOnlyVisitors?: number;
 };
 
 const percent = (part: number | null, whole: number | null, locale: Locale) =>
@@ -274,6 +276,11 @@ export function FunnelsView({
                                     {ta("funnelsCover", {
                                         day: bucketText(report.from, "day", td),
                                     })}
+                                </Text>
+                            ) : null}
+                            {(report.dayOnlyVisitors ?? 0) > 0 ? (
+                                <Text muted className="panel-note">
+                                    {ta("dayOnlyWithinADay")}
                                 </Text>
                             ) : null}
                             <Text muted className="panel-note">

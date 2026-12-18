@@ -16,6 +16,7 @@ export default {
     notKept: "Not kept for this range",
     since: "Since {day}",
     newVisitors: "New visitors",
+    dayOnlyOnceADay: "Visitors counted without storing anything are counted once a day.",
     installsFirstOpens: "Installs (first opens)",
     installs: "Installs",
     activeToday: "Active today",

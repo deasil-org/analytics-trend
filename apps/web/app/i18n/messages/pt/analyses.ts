@@ -98,6 +98,13 @@ export default {
     eachStepCounts:
         "Cada etapa conta os visitantes que a alcançaram depois da anterior, em até {window} da primeira etapa.",
     funnelsCover: "Os funis abrangem os últimos 90 dias: contados a partir de {day}.",
+    dayOnlyWithinADay:
+        "Os visitantes contados sem guardar nada só são acompanhados dentro de um mesmo dia (UTC).",
+    retentionSomeDayOnly:
+        "{share} dos visitantes foram contados sem guardar nada e não podem ser acompanhados de um dia para o outro, por isso não estão nestas coortes.",
+    retentionAllDayOnly:
+        "O armazenamento está desativado neste site, por isso nada fica guardado nos dispositivos dos visitantes e um visitante não pode ser acompanhado de um dia para o outro. A retenção precisa do armazenamento ativado:",
+    retentionStorageLink: "altere isso nas configurações do projeto",
     stepWithheld:
         "Uma etapa alcançada por menos de 5 visitantes não é mostrada, para que ninguém possa ser identificado.",
     deleteFunnelTitle: "Excluir um funil",

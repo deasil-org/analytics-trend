@@ -71,7 +71,9 @@ export type Overview = {
     eventsFrom: string | null;
     installs: number;
     uninstalls: number;
-    totals: { events: number; visitors: number; newVisitors: number };
+    // dayOnlyVisitors: counted without storing anything, so once for each day
+    // they visit.
+    totals: { events: number; visitors: number; newVisitors: number; dayOnlyVisitors?: number };
     // The period of equal length just before the range, for each figure's
     // change; null for all time. Visitors only: see the API route for why.
     previousTotals: { visitors: number; newVisitors: number } | null;
@@ -318,6 +320,11 @@ export function OverviewView({
                     {overview.visits?.from ? (
                         <Text muted className="panel-note">
                             {td("visitsFrom", { day: bucketText(overview.visits.from, "day", td) })}
+                        </Text>
+                    ) : null}
+                    {(overview.totals.dayOnlyVisitors ?? 0) > 0 ? (
+                        <Text muted className="panel-note">
+                            {tr("dayOnlyOnceADay")}
                         </Text>
                     ) : null}
 
