@@ -109,8 +109,10 @@ features:
   - title: Nobody identified, by construction
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
     details: >
-      A random identifier in the browser's own storage, scoped to your project alone. No
-      cookies, no fingerprinting, and IP addresses are discarded after a region lookup.
+      By default a website stores nothing on the device: visitors are counted by a hash whose
+      secret is deleted every day. Turn Storage on for a random identifier scoped to your
+      project alone. No cookies, no lasting fingerprint, and IP addresses are discarded after a
+      region lookup.
     link: /guide/what-is-analyticstrend#what-it-collects
     linkText: What it collects
 ---

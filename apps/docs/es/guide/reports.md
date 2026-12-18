@@ -1,6 +1,6 @@
 ---
 description: Qué muestran los informes Resumen, Páginas, Fuentes, Referencias, Eventos, Objetivos, Embudos, Ubicaciones, Dispositivos y Retención, cómo elegir un periodo y filtrarlos, y cómo cuentan.
-source: e97bdbf54141e1c5
+source: 428d0c02c12ae381
 ---
 
 # Leer tus informes
@@ -12,11 +12,14 @@ sin Páginas, Fuentes ni Referencias. Las aplicaciones y las extensiones tambié
 el mismo periodo y los mismos filtros, elegidos en la parte superior de la página, y se mantienen
 al pasar de un informe a otro.
 
-Los informes de un sitio web cuentan **visitantes** y los de una extensión **usuarios**. En ambos
-casos, uno es un navegador: el identificador aleatorio que el SDK guarda en el almacenamiento de
-ese navegador. La misma persona en un portátil y en un teléfono cuenta como dos, y quien borra los
-datos de su sitio vuelve a empezar como alguien nuevo. Es el precio de no identificar a nadie, y
-es el mismo para todos los proyectos.
+Los informes de un sitio web cuentan **visitantes** y los de una extensión **usuarios**. En
+ambos casos, uno es un navegador. Una extensión, o un sitio web con el
+[almacenamiento](/es/guide/storage) activado, lo reconoce por el identificador aleatorio que el
+SDK guarda en el almacenamiento de ese navegador, y quien borra los datos de su sitio vuelve a
+empezar como alguien nuevo. Un sitio web con el almacenamiento desactivado, por defecto, lo
+reconoce solo durante un día: un visitante que vuelve al día siguiente cuenta otra vez, y nunca
+se cuenta como nuevo. La misma persona en un portátil y en un teléfono cuenta como dos. Es el
+precio de no identificar a nadie.
 
 ## Elegir un periodo {#choosing-a-range}
 

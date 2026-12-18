@@ -114,10 +114,11 @@ features:
   - title: Ninguém identificado, por construção
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
     details: >
-      Um identificador aleatório no armazenamento do próprio navegador, restrito ao seu projeto.
-      Sem cookies, sem impressão digital, e os endereços IP são descartados depois da consulta da
-      região.
+      Por padrão, um site não guarda nada no dispositivo: os visitantes são contados por um hash
+      cujo segredo é apagado todo dia. Ative o armazenamento para um identificador aleatório
+      restrito ao seu projeto. Sem cookies, sem impressão digital duradoura, e os endereços IP
+      são descartados depois da consulta da região.
     link: /pt/guide/what-is-analyticstrend#what-it-collects
     linkText: O que ele coleta
-source: 6ae277d7ee8e67c5
+source: 852b0f23c36e5b56
 ---

@@ -1,6 +1,6 @@
 ---
 description: "O que o AnalyticsTrend mede para sites, extensões de navegador e aplicativos, com cada número que o limita: metas, funis, jornadas, por quanto tempo os dados são guardados, planos, membros e tokens."
-source: aed15eb3db96e5e6
+source: 4c57225470259681
 ---
 
 # Recursos e limites
@@ -54,7 +54,8 @@ personalizados, e todo filtro, e compara o período com o anterior.
 | --- | --- |
 | Funis e jornadas | Uma etapa ou uma passagem alcançada por menos de 5 visitantes fica oculta, nunca aparece como número |
 | Visitas | Com menos de 5 visitas, só a contagem aparece, sem taxa de rejeição nem duração |
-| Identidade | Ninguém é identificado: um visitante é o identificador aleatório de um navegador, para um projeto |
+| Identidade | Ninguém é identificado: um visitante é um navegador, reconhecido por um identificador aleatório para um projeto ou, em um site com o armazenamento desativado, por um hash que muda todo dia |
+| Armazenamento desativado | Os visitantes de um site são contados um dia de cada vez: a retenção, os visitantes novos, e os funis e jornadas que passam da meia-noite só contam os visitantes com um ID guardado |
 
 ## Histórico importado {#imported-history}
 

@@ -1,6 +1,6 @@
 ---
 description: "Was AnalyticsTrend für Websites, Browsererweiterungen und Apps misst, mit jeder Zahl, die es begrenzt: Ziele, Funnels, Pfade, wie lange Daten aufbewahrt werden, Tarife, Mitglieder und Tokens."
-source: aed15eb3db96e5e6
+source: 4c57225470259681
 ---
 
 # Funktionen und Limits
@@ -54,7 +54,8 @@ eigenen Tagen und jeden Filter, und vergleicht den Zeitraum mit dem davor.
 | --- | --- |
 | Funnels und Pfade | Ein Schritt oder ein Übergang, den weniger als 5 Besucher erreicht haben, wird nicht gezeigt, nie als Zahl |
 | Besuche | Bei weniger als 5 Besuchen steht nur die Anzahl da, ohne Absprungrate oder Dauer |
-| Identität | Niemand wird identifiziert: Ein Besucher ist die zufällige Kennung eines Browsers, für ein Projekt |
+| Identität | Niemand wird identifiziert: Ein Besucher ist ein Browser, erkannt an einer zufälligen Kennung für ein Projekt oder, auf einer Website mit ausgeschalteter Speicherung, an einem Hash, der sich jeden Tag ändert |
+| Speicherung aus | Die Besucher einer Website werden Tag für Tag gezählt: Bindung, neue Besucher sowie Funnels und Pfade über Mitternacht hinaus zählen nur Besucher mit gespeicherter Kennung |
 
 ## Importierter Verlauf {#imported-history}
 

@@ -1,6 +1,6 @@
 ---
 description: "Ce qu’AnalyticsTrend mesure pour les sites web, les extensions de navigateur et les applications, avec chaque chiffre qui l’encadre : objectifs, entonnoirs, parcours, durée de conservation des données, offres, membres et jetons."
-source: aed15eb3db96e5e6
+source: 4c57225470259681
 ---
 
 # Fonctionnalités et limites
@@ -54,7 +54,8 @@ choisis, et chaque filtre, et compare la période avec la précédente.
 | --- | --- |
 | Entonnoirs et parcours | Une étape ou un passage atteint par moins de 5 visiteurs est masqué, jamais affiché sous forme de nombre |
 | Visites | Moins de 5 visites n’affiche que le nombre, sans taux de rebond ni durée |
-| Identité | Personne n’est identifié : un visiteur est l’identifiant aléatoire d’un navigateur, pour un projet |
+| Identité | Personne n’est identifié : un visiteur est un navigateur, reconnu par un identifiant aléatoire pour un projet ou, sur un site web dont le stockage est désactivé, par une empreinte qui change chaque jour |
+| Stockage désactivé | Les visiteurs d’un site web sont comptés un jour à la fois : la rétention, les nouveaux visiteurs, ainsi que les entonnoirs et les parcours qui passent minuit ne comptent que les visiteurs ayant un identifiant conservé |
 
 ## Historique importé {#imported-history}
 

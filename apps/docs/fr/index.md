@@ -114,10 +114,11 @@ features:
   - title: Personne n’est identifié, par conception
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
     details: >
-      Un identifiant aléatoire dans le stockage du navigateur, propre à votre seul projet. Aucun
-      cookie, aucune empreinte numérique, et les adresses IP sont effacées après la recherche de
-      la région.
+      Par défaut, un site web n’enregistre rien sur l’appareil : les visiteurs sont comptés par
+      une empreinte dont le secret est supprimé chaque jour. Activez le stockage pour un
+      identifiant aléatoire propre à votre seul projet. Aucun cookie, aucune empreinte durable,
+      et les adresses IP sont effacées après la recherche de la région.
     link: /fr/guide/what-is-analyticstrend#what-it-collects
     linkText: Ce qu’il collecte
-source: 6ae277d7ee8e67c5
+source: 852b0f23c36e5b56
 ---

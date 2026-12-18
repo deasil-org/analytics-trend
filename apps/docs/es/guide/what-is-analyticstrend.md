@@ -1,5 +1,5 @@
 ---
-source: 1e196edd1e12135d
+source: d6c4a755786c8ace
 ---
 
 # Qué es AnalyticsTrend
@@ -26,16 +26,23 @@ Este SDK es un paquete que incluyes en tu build. No se descarga nada en tiempo d
 La segunda razón vale para ambos. Las herramientas de analítica generales identifican a las
 personas —con una cookie, una huella del dispositivo o ambas—, y eso es lo que pone un banner de
 cookies en un sitio web y lo que hace que los revisores lean dos veces la declaración de
-privacidad de una extensión. Aquí nada identifica a nadie, y no hay cookies. Aun así, el
-identificador aleatorio descrito abajo se guarda en el dispositivo, y en algunos lugares, entre
-ellos la UE, eso puede requerir consentimiento por sí solo; consulta
-[Analítica sin cookies](/es/articles/cookieless-analytics).
+privacidad de una extensión. Aquí nada identifica a nadie, y no hay cookies. Por defecto, un
+sitio web ni siquiera guarda nada en el dispositivo. Una extensión o una aplicación, o un sitio
+web con el almacenamiento activado, guarda el identificador aleatorio descrito abajo, y en
+algunos lugares, entre ellos la UE, eso puede requerir consentimiento por sí solo; consulta
+[Cuándo activar el almacenamiento](/es/guide/storage) y [Analítica sin
+cookies](/es/articles/cookieless-analytics).
 
 ## Lo que recopila {#what-it-collects}
 
-- Un identificador aleatorio generado en el primer uso y guardado en el almacenamiento propio
-  de tu extensión o tu sitio. No se deriva de nada sobre el dispositivo ni la persona, y es solo
-  tuyo, así que no puede unirse con ninguna otra extensión ni ningún otro sitio.
+- En un sitio web, por defecto, ningún identificador: cada visitante se cuenta por un hash del
+  secreto del día, el proyecto, la dirección IP y el User-Agent. El secreto se borra al terminar
+  el día, así que un visitante solo se conoce durante un día y no se le puede seguir a otro día
+  ni a otro sitio. Consulta [Cuándo activar el almacenamiento](/es/guide/storage).
+- En una extensión o una aplicación, o en un sitio web con el almacenamiento activado, un
+  identificador aleatorio generado en el primer uso y guardado en su propio almacenamiento. No
+  se deriva de nada sobre el dispositivo ni la persona, y es solo tuyo, así que no puede unirse
+  con ninguna otra extensión ni ningún otro sitio.
 - Los nombres de eventos que decidas enviar, con las propiedades que les adjuntes.
 - Un país, deducido de la dirección IP de la solicitud, tras lo cual la dirección se descarta
   en lugar de guardarse. En 21 países también registra la región: un estado, provincia o
@@ -78,8 +85,8 @@ funcionen sin que escribas código:
 - La ruta de la página actual y, en una vista de página, la ruta de la página anterior.
 - Desde 0.6.0, cuánto tiempo estuvo visible una página: un número de milisegundos, enviado
   cuando la página se oculta o se cierra, o cuando una aplicación de una sola página pasa a otra
-  página. No lleva más identidad que el identificador aleatorio que lleva cada evento, y es de
-  donde se cuentan la duración de la visita y la tasa de rebote. Nunca desde una extensión.
+  página. No lleva más identidad que la que ya lleva cada evento, y es de donde se cuentan la
+  duración de la visita y la tasa de rebote. Nunca desde una extensión.
 
 Solo se leen esos nombres de parámetros. El resto de la cadena de consulta nunca se mira, lo
 cual importa porque las cadenas de consulta suelen llevar direcciones de correo y tokens de un
@@ -113,9 +120,9 @@ Para una aplicación conectada al iniciar sesión, AnalyticsTrend guarda el nomb
 el host al que devuelve, los hashes de sus tokens de acceso y de renovación, el acceso elegido, la caducidad y cuándo se usó por última vez, hasta que tú o un Admin la revoquéis, la misma aplicación se conecte de nuevo, se desactiven los tokens de acceso para ti o dejes la cuenta. Una conexión caducada sigue en la lista como caducada hasta que se elimina. Consulta
 [conectar un asistente de IA](/es/guide/connect-ai).
 
-Sin cookies. Sin huella digital. Sin guardar direcciones IP. Nada sobre quién es la gente,
-salvo que tú lo pongas en una propiedad de evento, cosa que la [guía de nombres](/es/guide/naming)
-te pide no hacer.
+Sin cookies. Sin huella duradera. Sin guardar direcciones IP. Nada sobre quién es la gente,
+salvo que tú lo pongas en una propiedad de evento, cosa que la [guía de
+nombres](/es/guide/naming) te pide no hacer.
 
 ## Lo que mide este sitio {#what-this-site-measures}
 

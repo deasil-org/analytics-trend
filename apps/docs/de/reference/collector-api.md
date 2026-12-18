@@ -1,6 +1,6 @@
 ---
 description: Die HTTP-API des Collectors, um Ereignisse von einer Plattform ohne SDK zu senden.
-source: f6993e32bb4f58b1
+source: c9b7768779f8641d
 ---
 
 # HTTP-API des Collectors
@@ -43,7 +43,7 @@ curl https://analyticstrend.com/v1/collect \
 | `client` | ja | `"web"`, `"extension"` oder `"app"`: Eine App ist alles, was ohne SDK sendet. |
 | `clientVersion` | ja | Was sendet: Ihre eigene Versionsangabe genügt. Bis zu 64 Zeichen. |
 | `appVersion` | nein | Die Version des gemessenen Produkts, so wie Sie sie benennen, für [Versionen](/de/guide/versions). Bis zu 64 Zeichen, so aufbewahrt, wie gesendet. |
-| `anonymousId` | ja | Eine zufällige Kennung pro Installation oder Browser, bis zu 64 Zeichen. |
+| `anonymousId` | ja, außer bei `web` | Eine zufällige Kennung pro Installation oder Browser, bis zu 64 Zeichen. Ein `web`-Stapel darf sie weglassen, um gezählt zu werden, ohne etwas auf dem Gerät zu speichern. |
 | `location` | nein | `false`, um für diesen Stapel weder Land noch Region zu behalten, wie es ein Server tut, der im Namen eines Nutzers sendet. |
 | `os` | nein | Worauf eine App läuft, da der User-Agent einer nativen App nichts nennt: `"iOS"`, `"Android"`, `"macOS"`, `"Windows"`, `"Linux"` oder `"ChromeOS"`. Nur verwendet, wenn der User-Agent kein System nennt. |
 | `deviceType` | nein | `"mobile"`, `"tablet"` oder `"desktop"`. Nur zusammen mit `os` verwendet. |
@@ -54,6 +54,10 @@ speichern Sie sie, und senden Sie jedes Mal dieselbe. Verwenden Sie nie eine E-M
 Konto-ID oder irgendetwas anderes, das eine Person identifiziert: Das würde Ihre Daten zu
 personenbezogenen Daten machen, und es ließe sich mit anderen Daten auf eine Weise verknüpfen, wie
 es ein Zufallswert nicht kann.
+
+Ein `web`-Stapel ohne `anonymousId` wird gezählt wie eine Website mit ausgeschalteter
+Speicherung: über einen Hash aus dem Geheimnis des Tages, dem Projekt, der IP-Adresse und dem
+User-Agent, nur für diesen Tag. Siehe [Wann Sie die Speicherung einschalten](/de/guide/storage).
 
 ### Jedes Ereignis {#each-event}
 

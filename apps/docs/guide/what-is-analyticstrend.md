@@ -18,18 +18,23 @@ reason is often reported in terms that do not name the cause.
 
 This SDK is a package you bundle. Nothing is fetched at runtime.
 
-The second reason applies to both. General analytics tools identify people — with a cookie,
-a device fingerprint, or both — which is what puts a cookie banner on a website and what
-makes an extension's privacy disclosure something reviewers read twice. Nothing here
-identifies anyone, and there are no cookies. The random identifier below is still kept on
-the device, though, and in some places, the EU among them, that can need consent on its own;
-see [Analytics without cookies](/articles/cookieless-analytics).
+The second reason applies to both. General analytics tools identify people — with a cookie, a
+device fingerprint, or both — which is what puts a cookie banner on a website and what makes an
+extension's privacy disclosure something reviewers read twice. Nothing here identifies anyone,
+and there are no cookies. By default a website keeps nothing on the device at all. An extension
+or an app, or a website with Storage on, keeps the random identifier below, and in some places,
+the EU among them, that can need consent on its own; see [When to turn Storage
+on](/guide/storage) and [Analytics without cookies](/articles/cookieless-analytics).
 
 ## What it collects
 
-- A random identifier generated on first run and kept in your extension's or site's own
-  storage. It is not derived from anything about the device or the person, and it is scoped
-  to you alone, so it cannot be joined to any other extension or site.
+- On a website, by default, no identifier at all: each visitor is counted by a hash of the day's
+  secret, the project, the IP address and the User-Agent. The secret is deleted when the day
+  ends, so a visitor is known for one day only and can't be followed to another day or another
+  site. See [When to turn Storage on](/guide/storage).
+- In an extension or an app, or on a website with Storage on, a random identifier generated on
+  first run and kept in its own storage. It is not derived from anything about the device or the
+  person, and it is scoped to you alone, so it cannot be joined to any other extension or site.
 - The event names you choose to send, with whatever properties you attach.
 - A country, resolved from the request's IP address, after which the address is discarded
   rather than stored. In 21 countries it also records the region: a state, province or
@@ -72,8 +77,8 @@ writing any code:
 - The current page's path, and on a page view the previous page's path.
 - From 0.6.0, how long a page was visible: a number of milliseconds, sent when the page is
   hidden or closed, or when a single-page app moves to another page. It carries no identity
-  beyond the random identifier every event has, and is what visit duration and bounce rate
-  are counted from. Never from an extension.
+  beyond what every event already has, and is what visit duration and bounce rate are counted
+  from. Never from an extension.
 
 Only those parameter names are read. The rest of the query string is never looked at, which
 matters because query strings routinely carry email addresses and one-time tokens. If you
@@ -103,8 +108,9 @@ event names and counts alone. For an app connected by signing in, AnalyticsTrend
 name and the host it returns to, the hashes of its access and refresh tokens, the access chosen, the expiry and when it was last used, until you or an Admin revoke it, the same app connects again, access tokens are turned off for you or you leave the account. An expired one stays listed as expired until it is removed. See
 [connect an AI assistant](/guide/connect-ai).
 
-No cookies. No fingerprinting. No IP addresses kept. Nothing about who people are unless you
-put it in an event property yourself, which the [naming guide](/guide/naming) asks you not to do.
+No cookies. No lasting fingerprint. No IP addresses kept. Nothing about who people are unless
+you put it in an event property yourself, which the [naming guide](/guide/naming) asks you not
+to do.
 
 ## What this site measures
 

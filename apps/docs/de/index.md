@@ -113,10 +113,11 @@ features:
   - title: Niemand identifiziert, von Grund auf
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
     details: >
-      Eine zufällige Kennung im eigenen Speicher des Browsers, nur für Ihr Projekt. Keine
-      Cookies, kein Fingerprinting, und IP-Adressen werden nach dem Nachschlagen der Region
-      verworfen.
+      Standardmäßig speichert eine Website nichts auf dem Gerät: Besucher werden über einen Hash
+      gezählt, dessen Geheimnis jeden Tag gelöscht wird. Schalten Sie die Speicherung ein, für
+      eine zufällige Kennung nur für Ihr Projekt. Keine Cookies, kein dauerhaftes
+      Fingerprinting, und IP-Adressen werden nach dem Nachschlagen der Region verworfen.
     link: /de/guide/what-is-analyticstrend#what-it-collects
     linkText: Was es erfasst
-source: 6ae277d7ee8e67c5
+source: 852b0f23c36e5b56
 ---
