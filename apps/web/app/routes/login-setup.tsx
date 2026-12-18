@@ -126,6 +126,10 @@ export function continueTarget(next: string): { action: string; fields: [string,
     }
 }
 
+function copy(text: string) {
+    void navigator.clipboard?.writeText(text);
+}
+
 export function RecoveryCodesView({ codes, next }: { codes: string[]; next: string }) {
     const t = useT("auth");
     const target = continueTarget(next);
