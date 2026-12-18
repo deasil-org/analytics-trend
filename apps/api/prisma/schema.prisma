@@ -314,6 +314,15 @@ model Project {
   // null for one created after, whose visits are counted from its start.
   visitsFrom            DateTime?
   silences              ProjectSilence[]
+  // Website projects: true keeps the visitor ID the web SDK stores in the
+  // browser. False, the default, counts every web batch by the day's hash
+  // instead (collect/day-visitor.ts), whatever the snippet sends.
+  storage               Boolean             @default(false)
+  // When a web batch last arrived carrying an ID, and last arrived without
+  // one, so the install check can say when the snippet and the setting
+  // disagree. Written at most once a minute.
+  storedIdSeenAt        DateTime?
+  missingIdSeenAt       DateTime?
 
   events  Event[]
   origins ProjectOrigin[]
@@ -405,6 +414,9 @@ model UserDay {
   // visitor-day, like source: never the pages a visitor saw.
   entryPath    String?
   referrer     String?
+  // A visitor known for this day only: their ID is the day's hash, which no
+  // other day can produce. Left out of new vs returning and of retention.
+  dayOnly      Boolean   @default(false)
 
   @@id([projectId, anonymousId, day])
   @@index([projectId, day])
@@ -758,4 +770,12 @@ model InvitationProject {
 
   @@id([invitationId, projectId])
   @@index([projectId])
+}
+
+// The secret the day's visitor hashes are made with (collect/day-visitor.ts).
+// One row per UTC day, deleted once its day is over, so nobody can link a
+// past day's visitors to anyone: privacy promise 1.2.
+model DaySecret {
+  day    DateTime @id @db.Date
+  secret Bytes
 }
