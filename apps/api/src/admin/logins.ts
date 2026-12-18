@@ -140,7 +140,7 @@ export async function listLogins(options: {
     const page = options.page ?? 1;
 
     // Every matching login is read and the waiting filter applied here, because
-    // "waiting" depends on three tables. Fine for the beta's few hundred logins;
+    // "waiting" depends on three tables. Fine for a few hundred logins;
     // past a few thousand, the filter and paging belong in SQL.
     const users = await prisma.user.findMany({
         where: search ? { email: { contains: escapeLike(search) } } : {},

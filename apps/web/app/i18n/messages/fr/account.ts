@@ -258,7 +258,7 @@ export default {
     loginStillHere:
         "Votre identifiant existe toujours, mais il n’appartient à aucun compte pour le moment.",
     createWithCode:
-        "Créez-en un avec un code d’invitation à la bêta, ou ouvrez un lien d’invitation envoyé par un admin.",
+        "Créez-en un avec un code d’invitation, ou ouvrez un lien d’invitation envoyé par un admin.",
     createOrOpen: "Créez-en un, ou ouvrez un lien d’invitation envoyé par un admin.",
     inviteCode: "Code d’invitation",
     createAccountButton: "Créer le compte",

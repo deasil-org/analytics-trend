@@ -42,7 +42,7 @@ export const SITE_EVENTS = {
     project_created: { kind: KINDS },
     install_code_copied: { kind: KINDS, what: ["command", "code", "key"] },
     first_event_received: { kind: KINDS },
-    cta_clicked: { place: ["home_hero", "home_beta", "pricing"], target: ["signup", "demo"] },
+    cta_clicked: { place: ["home_hero", "home_trial", "pricing"], target: ["signup", "demo"] },
     disclosure_copied: { what: ["manifest", "policy", "link"] },
     outbound_link_clicked: { host: [...OUTBOUND_HOSTS, "other"] },
     docs_code_copied: {},

@@ -52,7 +52,7 @@ export default {
     memberOfOtherAccounts:
         "This person also belongs to an account you don't administer. They can reset their authenticator themselves from the sign-in page.",
     nameRequired: "Name is required, up to {max} characters",
-    inviteCodeRequired: "An invite code is required while AnalyticsTrend is in beta",
+    inviteCodeRequired: "An invite code is required to create an account here",
     chooseTimeZone: "Choose a time zone from the list",
     typeAccountToDelete: "Type {account} exactly to delete it",
     accountNotDeletedNow:

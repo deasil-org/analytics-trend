@@ -164,7 +164,7 @@ describe("POST /api/session/account", () => {
 });
 
 describe("POST /api/accounts", () => {
-    it("creates an account with a beta code, makes the caller its admin, and switches to it", async () => {
+    it("creates an account with an invite code, makes the caller its admin, and switches to it", async () => {
         await seed();
         await prisma.inviteCode.create({ data: { code: "VT-MEMB-0001" } });
         const app = buildTestApp();

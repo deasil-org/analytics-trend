@@ -48,7 +48,6 @@ and is never translated either.
 | sign up | créer un compte | registrarse | criar conta | registrieren |
 | sign in | se connecter | iniciar sesión | entrar | anmelden |
 | sign out | se déconnecter | cerrar sesión | sair | abmelden |
-| open beta | bêta ouverte | beta abierta | beta aberta | offene Beta |
 | live demo | démo en direct | demo en vivo | demonstração ao vivo | Live-Demo |
 | cookie banner | bandeau cookies | banner de cookies | banner de cookies | Cookie-Banner |
 | fingerprinting | empreinte numérique | huella digital | impressão digital | Fingerprinting |

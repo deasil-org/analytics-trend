@@ -34,7 +34,7 @@ describe("NewAccountView", () => {
         );
     });
 
-    it("asks for a name and a beta invite code", () => {
+    it("asks for a name and an invite code", () => {
         renderRoute(<NewAccountView inviteRequired hasAccounts={true} error={null} />);
         expect(screen.getByLabelText("Account name")).toBeRequired();
         expect(screen.getByLabelText("Invite code")).toBeRequired();

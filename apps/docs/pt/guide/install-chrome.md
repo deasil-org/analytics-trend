@@ -1,5 +1,5 @@
 ---
-source: 576428443ba2b620
+source: 840a04f662c0124a
 ---
 
 # Instalar em uma extensão do Chrome
@@ -20,10 +20,9 @@ explica.
 npm install @analyticstrend/extension
 ```
 
-::: info Versões beta
-A API está estável o bastante para construir em cima dela, mas o AnalyticsTrend está em beta e
-mudanças incompatíveis vão chegar em versões menores até a `1.0.0`. Fixe uma versão exata se isso
-importar para você.
+::: info Versões
+O SDK ainda está abaixo de `1.0.0`, então uma mudança incompatível pode chegar em uma versão
+menor. Fixe uma versão exata se isso importa para você.
 :::
 
 ## 2. Inicialize no service worker de segundo plano {#_2-initialise-in-the-background-service-worker}

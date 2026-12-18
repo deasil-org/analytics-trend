@@ -51,8 +51,7 @@ export default {
     memberOfOtherAccounts:
         "Diese Person gehört auch zu einem Konto, das Sie nicht verwalten. Sie kann ihren Authenticator selbst über die Anmeldeseite zurücksetzen.",
     nameRequired: "Ein Name ist erforderlich, bis zu {max} Zeichen",
-    inviteCodeRequired:
-        "Solange AnalyticsTrend in der Beta ist, ist ein Einladungscode erforderlich",
+    inviteCodeRequired: "Um hier ein Konto zu erstellen, ist ein Einladungscode erforderlich",
     chooseTimeZone: "Wählen Sie eine Zeitzone aus der Liste",
     typeAccountToDelete: "Geben Sie {account} genau ein, um es zu löschen",
     accountNotDeletedNow:

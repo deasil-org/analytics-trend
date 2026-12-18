@@ -15,9 +15,9 @@ here. That is why this is a separate page.
 npm install @analyticstrend/extension
 ```
 
-::: info Beta versioning
-The API is settled enough to build on, but AnalyticsTrend is in beta and breaking changes
-will land in minor versions until `1.0.0`. Pin an exact version if that matters to you.
+::: info Versioning
+The SDK is still below `1.0.0`, so a breaking change can land in a minor version. Pin an
+exact version if that matters to you.
 :::
 
 ## 2. Initialise in the background script

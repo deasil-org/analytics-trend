@@ -48,7 +48,7 @@ export default {
     memberOfOtherAccounts:
         "Esta pessoa também faz parte de uma conta que você não administra. Ela mesma pode redefinir o autenticador na página de entrada.",
     nameRequired: "O nome é obrigatório, com até {max} caracteres",
-    inviteCodeRequired: "É preciso um código de convite enquanto o AnalyticsTrend está em beta",
+    inviteCodeRequired: "É preciso um código de convite para criar uma conta aqui",
     chooseTimeZone: "Escolha um fuso horário da lista",
     typeAccountToDelete: "Digite {account} exatamente para excluí-la",
     accountNotDeletedNow:

@@ -106,7 +106,7 @@ describe("redeemInviteCode", () => {
 
         expect(await redeemInviteCode(code!, first)).toBe(true);
         // The whole point of an invite is that it admits one person. A second
-        // redemption succeeding would make the beta gate decorative.
+        // redemption succeeding would make the invite-code gate decorative.
         expect(await redeemInviteCode(code!, second)).toBe(false);
     });
 
