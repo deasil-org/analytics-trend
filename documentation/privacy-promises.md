@@ -21,26 +21,44 @@ customers themselves, who sign in to the dashboard, are covered in §2.
 ### 1.1 No cookies on the people measured
 
 - **Stated in:** the home page, the docs footer, and [store policy](../apps/docs/guide/store-policy.md).
-- **Kept by:** the SDKs keep their identifier in the site's `localStorage` or the extension's
-  own storage, never in a cookie. The collector sends no credentials and sets no cookie.
+- **Kept by:** by default the web SDK keeps nothing on the device at all (§1.2). With a
+  project's Storage on, it keeps its identifier in the site's `localStorage`; an extension
+  keeps its own in the extension's storage. Never in a cookie. The collector sends no
+  credentials and sets no cookie.
 - **Guarded by:** `apps/api/src/privacy.test.ts` ("never sets a cookie").
 
-### 1.2 No fingerprinting
+### 1.2 No identifier lasting beyond a day is made from the device
 
 - **Stated in:** the home page, the docs, and store policy ("canvas or otherwise").
-- **Kept by:** the identifier is a random UUID, not derived from anything about the device
-  (`packages/sdk-core`, `packages/web`). It is scoped to one project's write key, so
-  it can never be joined across sites or extensions. Browser, OS and device are **families
-  only**: no versions, models, screen sizes, fonts, languages or time zones
-  (`apps/api/src/collect/device.ts`).
-- **Guarded by:** `device.test.ts`, which checks that only families come out.
+- **Kept by:** a website project's Storage setting, off by default.
+  - **Off:** nothing is stored on the device. The collector makes the visitor's ID as
+    `"d_" + SHA-256(day secret, project, IP address, User-Agent)`, cut to 22 characters
+    (`apps/api/src/collect/day-visitor.ts`). The day secret is 32 random bytes for each UTC
+    day, kept in `DaySecret` and deleted by the first batch of the next day, so no one, us
+    included, can link a past day's visitors to anyone. The visitor-day is marked
+    `UserDay.dayOnly`, and the reports leave it out of retention and new vs returning. The
+    server follows the setting whatever the snippet sends: a stored ID sent to a project with
+    Storage off is replaced by the day's hash.
+  - **On:** the web SDK keeps a random UUID in `localStorage`, derived from nothing about the
+    device (`packages/sdk-core`, `packages/web`). Extensions and apps always send their own
+    random ID; the setting does not apply to them.
+
+  Either way the ID is scoped to one project, so it can never be joined across sites or
+  extensions. Browser, OS and device are **families only**: no versions, models, screen sizes,
+  fonts, languages or time zones (`apps/api/src/collect/device.ts`).
+- **Guarded by:** `device.test.ts`, which checks that only families come out;
+  `collect/day-visitor.test.ts` (the same visitor on one day gets one ID and another day's
+  secret another; one secret a day; yesterday's secret is deleted; new projects store
+  nothing); and `collect/day-visitor-ingest.test.ts` (a stored ID sent to a project with
+  Storage off is replaced; an app batch keeps its own ID).
 
 ### 1.3 The IP address resolves a country and a region, then is discarded
 
 - **Stated in:** the home page ("The IP resolves a region, then is discarded"), What it
   collects, store policy, the collector API page and the docs home.
-- **Kept by:** `collect/routes.ts` reads the address for `lookupLocation`, and nothing
-  downstream receives it. No column holds it. The one other use is the sender's share of a
+- **Kept by:** `collect/routes.ts` reads the address for `lookupLocation` and, for a
+  website batch counted without storage, for the day's hash (§1.2), whose result alone is
+  kept. Nothing downstream receives the address itself. No column holds it. The one other use is the sender's share of a
   project's rate (`collect/rate-limit.ts`, `SENDER_RATE`): the address and the project are a
   key in the API's memory, forgotten within a minute of the sender stopping, never written
   anywhere. `UserDay` keeps the country code and the region
@@ -65,7 +83,8 @@ customers themselves, who sign in to the dashboard, are covered in §2.
 
 - **Stated in:** What it collects, and the store-policy table.
 - **Kept by:** `classifyUserAgent` runs once per request. Only its three families reach
-  `UserDay`, and the headers go no further. A native app, whose User-Agent names no system,
+  `UserDay`, and the headers go no further, except into the day's hash for a website batch
+  counted without storage (§1.2), whose result alone is kept. A native app, whose User-Agent names no system,
   may declare `os` and `deviceType` in its batch: only values from event-schema's
   `APP_OS` and `DEVICE_TYPES` lists are kept, the same families and nothing finer, and only
   when the User-Agent gave none.

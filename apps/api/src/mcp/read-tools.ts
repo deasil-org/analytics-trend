@@ -395,12 +395,18 @@ export function registerReadTools(server: McpServer, caller: Caller, deps: ToolD
             if (!project) return refusal("No such project");
             const row = await prisma.project.findUnique({
                 where: { id: project.id },
-                select: { name: true, versionsSeenAt: true },
+                select: { name: true, versionsSeenAt: true, storage: true },
             });
             if (!row) return refusal("No such project");
+            const { storage, ...described } = row;
             try {
                 return answer(
-                    await describeProject({ ...project, ...row }, new Date()),
+                    {
+                        ...(await describeProject({ ...project, ...described }, new Date())),
+                        // A website's Storage setting: on keeps a random ID in the
+                        // browser; off counts each visitor for one day only.
+                        ...(project.kind === "web" ? { storage: storage ? "on" : "off" } : {}),
+                    },
                     describeProjectLink(deps.appUrl, project.id),
                 );
             } catch (error) {

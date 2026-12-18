@@ -19,6 +19,7 @@ export const INSTRUCTIONS = [
     "Visitor counts by page, and funnels, cover at most the last 90 days, the raw events still held; each answer's scope says from when it counts.",
     "A funnel step marked withheld was reached by fewer than 5 visitors, never zero, and is not shown so that nobody can be singled out.",
     "Raw events and visitor identifiers are not available here; every answer is a total the dashboard also shows.",
+    "A website with Storage off stores nothing on visitors' devices and counts each visitor for one day only: they count once for each day they visit, and are left out of retention and new visitors; an answer's dayOnlyNote says so when it applies, and describe_project gives the setting.",
     "An answer's imported days came from another tool (Google Analytics, Plausible or Fathom) as daily totals; its importedNote says which days, and that their visitors add up day by day.",
     "Each answer has a link to the dashboard page showing the same numbers: offer it with them, so the reader can check.",
 ].join(" ");
