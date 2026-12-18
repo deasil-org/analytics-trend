@@ -64,13 +64,13 @@ describe("visitors counted without storing anything, in an answer", () => {
         expect(text(result)).toContain("Retention needs Storage on");
     });
 
-    it("the overview says they are counted once a day", () => {
+    it("the overview says they are counted once a day, and are never new", () => {
         const result = fromReport({
             status: 200,
             body: { totals: { visitors: 9, newVisitors: 2, dayOnlyVisitors: 5 } },
         });
         expect(text(result)).toContain(
-            "Visitors counted without storing anything are counted once a day.",
+            "Visitors counted without storing anything are counted once a day, and are never new: only a visitor with a stored ID can be.",
         );
     });
 

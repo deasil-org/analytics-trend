@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { LIMITS, validateBatch } from "@analyticstrend/event-schema";
 import { prisma } from "../db.ts";
 import { provisionProject } from "../provision.ts";
+import { daySecret } from "../collect/day-visitor.ts";
 import { runRollup } from "./rollup.ts";
 
 const ACCOUNT = "vitest-rollup";
@@ -538,6 +539,23 @@ describe("runRollup and the email record", () => {
         } finally {
             await prisma.emailLog.deleteMany({ where: { to: { endsWith: "@rollup.test" } } });
         }
+    });
+});
+
+describe("runRollup and the day secrets", () => {
+    // A quiet site may send nothing after midnight, so the hourly run deletes
+    // a finished day's secret rather than waiting for the next day's first batch.
+    it("deletes the secret of a day that is over, and keeps today's", async () => {
+        const today = await daySecret(new Date());
+        const over = new Date("2000-06-01T00:00:00Z");
+        await prisma.daySecret.create({ data: { day: over, secret: Buffer.alloc(32, 1) } });
+
+        await runRollup({ now: new Date("2026-10-06T12:00:00Z") });
+
+        expect(await prisma.daySecret.count({ where: { day: over } })).toBe(0);
+        expect(
+            await prisma.daySecret.findMany({ where: { secret: Uint8Array.from(today) } }),
+        ).toHaveLength(1);
     });
 });
 

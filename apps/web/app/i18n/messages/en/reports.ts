@@ -17,6 +17,7 @@ export default {
     since: "Since {day}",
     newVisitors: "New visitors",
     dayOnlyOnceADay: "Visitors counted without storing anything are counted once a day.",
+    newNeedsStoredId: "Only visitors with a stored ID can be new.",
     installsFirstOpens: "Installs (first opens)",
     installs: "Installs",
     activeToday: "Active today",

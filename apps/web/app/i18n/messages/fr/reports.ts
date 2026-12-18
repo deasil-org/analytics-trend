@@ -15,6 +15,8 @@ export default {
     since: "Depuis le {day}",
     newVisitors: "Nouveaux visiteurs",
     dayOnlyOnceADay: "Les visiteurs comptés sans rien enregistrer sont comptés une fois par jour.",
+    newNeedsStoredId:
+        "Seuls les visiteurs dont un identifiant est enregistré peuvent être nouveaux.",
     installsFirstOpens: "Installations (premières ouvertures)",
     installs: "Installations",
     activeToday: "Actifs aujourd’hui",

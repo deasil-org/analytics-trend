@@ -34,8 +34,9 @@ customers themselves, who sign in to the dashboard, are covered in §2.
   - **Off:** nothing is stored on the device. The collector makes the visitor's ID as
     `"d_" + SHA-256(day secret, project, IP address, User-Agent)`, cut to 22 characters
     (`apps/api/src/collect/day-visitor.ts`). The day secret is 32 random bytes for each UTC
-    day, kept in `DaySecret` and deleted by the first batch of the next day, so no one, us
-    included, can link a past day's visitors to anyone. The visitor-day is marked
+    day, kept in `DaySecret` and deleted once the day is over: by the next day's first batch,
+    or by the hourly rollup (`analytics/rollup.ts`) if no batch comes first. No one, us
+    included, can then link a past day's visitors to anyone. The visitor-day is marked
     `UserDay.dayOnly`, and the reports leave it out of retention and new vs returning. The
     server follows the setting whatever the snippet sends: a stored ID sent to a project with
     Storage off is replaced by the day's hash.
@@ -49,7 +50,7 @@ customers themselves, who sign in to the dashboard, are covered in §2.
 - **Guarded by:** `device.test.ts`, which checks that only families come out;
   `collect/day-visitor.test.ts` (the same visitor on one day gets one ID and another day's
   secret another; one secret a day; yesterday's secret is deleted; new projects store
-  nothing); and `collect/day-visitor-ingest.test.ts` (a stored ID sent to a project with
+  nothing); `analytics/rollup.test.ts` (a finished day's secret is deleted by the hourly run); and `collect/day-visitor-ingest.test.ts` (a stored ID sent to a project with
   Storage off is replaced; an app batch keeps its own ID).
 
 ### 1.3 The IP address resolves a country and a region, then is discarded

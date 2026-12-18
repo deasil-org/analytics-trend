@@ -251,6 +251,8 @@ export function OverviewView({
     const waiting = project.lastEventAt === null;
     const path = projectHref(project.id);
     const previous = overview.previousTotals;
+    // Visitors counted without storing anything, known for one day only.
+    const dayOnly = (overview.totals.dayOnlyVisitors ?? 0) > 0;
     // StatTile says "on the previous 30 days"; the scope names that period.
     const period = previousTitle(scope, td) ?? "";
     const note = rangeTitle(scope, td);
@@ -322,7 +324,7 @@ export function OverviewView({
                             {td("visitsFrom", { day: bucketText(overview.visits.from, "day", td) })}
                         </Text>
                     ) : null}
-                    {(overview.totals.dayOnlyVisitors ?? 0) > 0 ? (
+                    {dayOnly ? (
                         <Text muted className="panel-note">
                             {tr("dayOnlyOnceADay")}
                         </Text>
@@ -360,9 +362,12 @@ export function OverviewView({
                                       : tr("installs")
                             }
                             value={overview.totals.newVisitors}
-                            previous={previous?.newVisitors}
+                            // A visitor known for one day is never new: compared
+                            // with a period before Storage was off, the tile
+                            // would only show a fall.
+                            previous={dayOnly ? undefined : previous?.newVisitors}
                             period={period}
-                            note={note}
+                            note={dayOnly ? tr("newNeedsStoredId") : note}
                         />
                         {/* A range ending today has a last day still under way: said so, or
                 a figure from just after midnight reads as a quiet day. */}

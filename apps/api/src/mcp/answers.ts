@@ -64,7 +64,7 @@ function dayOnlyNote(body: unknown): string | null {
         totals?: { dayOnlyVisitors?: number };
     };
     if ((fields.totals?.dayOnlyVisitors ?? 0) > 0)
-        return "Visitors counted without storing anything are counted once a day.";
+        return "Visitors counted without storing anything are counted once a day, and are never new: only a visitor with a stored ID can be.";
     const dayOnly = fields.dayOnlyVisitors ?? 0;
     if (dayOnly <= 0) return null;
     if (fields.cohorts !== undefined) {
