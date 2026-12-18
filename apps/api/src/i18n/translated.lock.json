@@ -145,6 +145,8 @@
   "errors.signupFields": "4baa0028103357c7",
   "errors.signupFieldsWithCode": "12547dac719ac9da",
   "errors.startAgain": "b20abc596eb5de2b",
+  "errors.storageInvalid": "040d0a2b85a3ea56",
+  "errors.storageKind": "b5427d49719407a2",
   "errors.teamFull": "1ee99d3a64ec74bd",
   "errors.threeLinksToday": "591dd0c43563150a",
   "errors.throughAtMost": "c35302efab41f25c",

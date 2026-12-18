@@ -72,6 +72,9 @@ export type ProjectSummary = {
     // Whether the project offers Versions: an app or an
     // extension always, a website once it has sent a version.
     hasVersions: boolean;
+    // A website's Storage setting: true keeps a random ID in the browser.
+    // Absent or false, nothing is stored on visitors' devices.
+    storage?: boolean;
 };
 
 export type AccountContext = {

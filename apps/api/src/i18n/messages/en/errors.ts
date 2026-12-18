@@ -99,6 +99,8 @@ export default {
     originsList: "allowedOrigins must be a list",
     uninstallPageInvalid: "The page must be an https address, such as https://example.com/goodbye",
     uninstallPageKind: "Only an extension project has an uninstall page",
+    storageInvalid: "Storage is on or off: true or false",
+    storageKind: "Only a website project has a Storage setting",
     appAnyOrigin: "An app accepts requests from anywhere: its write key is its credential",
     originExtensionId:
         "{entry}: An extension ID is 32 letters from a to p, as shown in the store's address for it",

@@ -93,6 +93,8 @@ export default {
     uninstallPageInvalid:
         "A página precisa ser um endereço https, como https://example.com/ate-logo",
     uninstallPageKind: "Só um projeto de extensão tem página de desinstalação",
+    storageInvalid: "O armazenamento está ativado ou desativado: true ou false",
+    storageKind: "Só um projeto de site tem a configuração de armazenamento",
     appAnyOrigin:
         "Um app aceita requisições de qualquer lugar: sua chave de escrita é sua credencial",
     originExtensionId:

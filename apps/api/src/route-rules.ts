@@ -102,6 +102,8 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
     "POST /api/projects/:id/origins/allow": "write",
     "GET /api/projects/:id/uninstall-page": "read",
     "PUT /api/projects/:id/uninstall-page": "write",
+    "GET /api/projects/:id/storage": "read",
+    "PUT /api/projects/:id/storage": "write",
     "GET /api/projects/summary": "read",
     // The public demo: demo projects only.
     "GET /api/demo/projects": "public",

@@ -36,6 +36,8 @@ export type ProjectSummary = {
     series: { day: string; count: number }[];
     // Whether the project offers Versions.
     hasVersions: boolean;
+    // A website's Storage setting; absent for any other kind.
+    storage?: boolean;
 };
 
 /**
@@ -54,6 +56,7 @@ export async function getProjectSummaries(
             kind: true,
             createdAt: true,
             versionsSeenAt: true,
+            storage: true,
             imports: {
                 where: { status: "done", firstDay: { not: null } },
                 orderBy: { firstDay: "asc" },
@@ -111,6 +114,8 @@ export async function getProjectSummaries(
             name: project.name,
             kind: project.kind,
             hasVersions: hasVersions(project.kind, project.versionsSeenAt),
+            // A website's Storage setting, for the snippets Setup shows.
+            ...(project.kind === "web" ? { storage: project.storage } : {}),
             createdAt: project.createdAt.toISOString(),
             historyFrom: (project.imports[0]?.firstDay &&
             project.imports[0].firstDay < project.createdAt

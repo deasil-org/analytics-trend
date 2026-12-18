@@ -7,8 +7,9 @@ export const SCRIPT_INTEGRITY =
     "sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74";
 
 // With an endpoint, a self-hosted copy's own address: the script sends there
-// rather than to analyticstrend.com.
-export function scriptTag(writeKey: string, endpoint?: string | null): string {
+// rather than to analyticstrend.com. With storage, the project's Storage
+// setting is on, and the script keeps a random ID in the browser.
+export function scriptTag(writeKey: string, endpoint?: string | null, storage = false): string {
     return `<script
   src="${SCRIPT_SRC}"
   integrity="${SCRIPT_INTEGRITY}"
@@ -17,6 +18,11 @@ export function scriptTag(writeKey: string, endpoint?: string | null): string {
       endpoint
           ? `
   data-endpoint="${endpoint}"`
+          : ""
+  }${
+      storage
+          ? `
+  data-storage="on"`
           : ""
   }
   defer

@@ -69,6 +69,28 @@ export default {
     uninstallPageNotSaved: "No se pudo guardar la página de desinstalación.",
     uninstallPageNeedsWrite:
         "Solo los miembros que pueden cambiar el proyecto pueden elegir esta página.",
+    storageHeading: "Almacenamiento",
+    storageIsOff:
+        "El almacenamiento está desactivado: no se guarda nada en los dispositivos de los visitantes. Un visitante solo se reconoce durante un día, así que la retención, los visitantes nuevos y recurrentes, y los recorridos y embudos que pasan la medianoche no lo incluyen.",
+    storageIsOn:
+        "El almacenamiento está activado: el script guarda un ID aleatorio en el navegador de cada visitante, así que la retención y todos los demás informes funcionan de un día a otro.",
+    storageTurnOnEffect:
+        'Con el almacenamiento activado se guarda un ID aleatorio en el navegador de cada visitante. En la UE y el Reino Unido, eso suele requerir antes el consentimiento del visitante: da data-storage="on" solo a los visitantes que aceptaron. Cada visitante empieza como nuevo, ya que no había nada guardado para reconocerlo.',
+    storageTurnOffEffect:
+        'Los visitantes de antes ya no se pueden relacionar con nadie después, así que las cohortes de retención dejan de crecer desde hoy. Quita también data-storage="on" del fragmento: el script borra entonces el ID anterior del navegador de cada visitante en su próxima visita.',
+    storageWhenLink: "Cuándo activar el almacenamiento",
+    storageConfirm: "Entiendo lo que cambia",
+    storageTurnOn: "Activar el almacenamiento",
+    storageTurnOff: "Desactivar el almacenamiento",
+    confirmBeforeStorage: "Confirma el cambio antes de cambiar el almacenamiento.",
+    storageSaved: "Almacenamiento guardado.",
+    storageNotSaved: "No se pudo guardar el almacenamiento.",
+    storageNeedsWrite:
+        "Solo los miembros que pueden cambiar el proyecto pueden cambiar el almacenamiento.",
+    storageSnippetStoresId:
+        "El fragmento de este sitio todavía guarda un ID. Actualiza el script, o activa el almacenamiento en los ajustes del proyecto.",
+    storageSnippetStoresNothing:
+        'El almacenamiento está activado, pero el fragmento de este sitio no guarda nada. Añade data-storage="on" para mantener la retención.',
     originNotAllowed: "No se pudo permitir ese origen.",
     originAllowed: "{origin} está permitido.",
     typeExactly: "Escribe {name} exactamente para eliminarlo.",

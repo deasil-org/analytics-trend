@@ -94,6 +94,8 @@ export default {
     originsList: "allowedOrigins debe ser una lista",
     uninstallPageInvalid: "La página debe ser una dirección https, como https://example.com/adios",
     uninstallPageKind: "Solo un proyecto de extensión tiene página de desinstalación",
+    storageInvalid: "El almacenamiento está activado o desactivado: true o false",
+    storageKind: "Solo un proyecto de sitio web tiene el ajuste de almacenamiento",
     appAnyOrigin:
         "Una app acepta solicitudes desde cualquier lugar: su clave de escritura es su credencial",
     originExtensionId:
