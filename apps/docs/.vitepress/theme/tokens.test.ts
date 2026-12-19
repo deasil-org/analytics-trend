@@ -108,6 +108,13 @@ describe("the docs' type and brand", () => {
         expect(theme).not.toMatch(/archivo/i);
     });
 
+    it("name the ICO as the dashboard does, with the three sizes it holds", () => {
+        const config = readFileSync(join(import.meta.dirname, "..", "config.ts"), "utf8");
+        expect(config).toContain(
+            '{ rel: "shortcut icon", href: "/docs/favicon.ico", sizes: "16x16 32x32 48x48" }',
+        );
+    });
+
     it("use the dashboard's own icons and sharing image", () => {
         const docs = join(import.meta.dirname, "..", "..", "public");
         const web = join(import.meta.dirname, "..", "..", "..", "web", "public");
