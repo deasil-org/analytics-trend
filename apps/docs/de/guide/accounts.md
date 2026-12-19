@@ -1,6 +1,6 @@
 ---
 description: Registrieren, anmelden und wie Logins, Konten und Projekte in AnalyticsTrend zusammenhängen.
-source: 9b69897e54e58924
+source: 3ff85fb62f445bf2
 ---
 
 # Ihr Konto
@@ -92,7 +92,7 @@ haben, solange Sie Mitglied ihres Kontos sind.
 Drei E-Mails können Ihnen Neues über Ihre Projekte bringen, jede von Ihnen für jedes Konto
 gewählt, zu dem Sie gehören, unter **Konto → Benachrichtigungen**:
 
-- **Der Wochenbericht.** Eine kurze Zusammenfassung jedes Projekts im Konto, montags morgens in
+- **Der Wochenbericht.** Eine kurze Zusammenfassung jedes Projekts, das Sie im Konto sehen, montags morgens in
   der Zeitzone des Kontos: Besucher oder Nutzer im Vergleich zur Vorwoche, Ereignisse und die drei
   häufigsten, Installationen und Deinstallationen bei einer Erweiterung, die wichtigsten Quellen
   bei einer Website und ein Link zu jedem Projekt. Er ist aus, bis Sie ihn einschalten, und die

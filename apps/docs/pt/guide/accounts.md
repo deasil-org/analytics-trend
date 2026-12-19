@@ -1,6 +1,6 @@
 ---
 description: Criar conta, entrar e como logins, contas e projetos se encaixam no AnalyticsTrend.
-source: 9b69897e54e58924
+source: 3ff85fb62f445bf2
 ---
 
 # Sua conta
@@ -87,7 +87,7 @@ mesmo que você estivesse trabalhando em outra conta, desde que seja membro da d
 Três e-mails podem trazer notícias dos seus projetos, cada um escolhido por você para cada conta
 a que pertence, em **Conta → Notificações**:
 
-- **O relatório semanal.** Um resumo curto de cada projeto da conta, nas manhãs de segunda-feira
+- **O relatório semanal.** Um resumo curto de cada projeto que você vê na conta, nas manhãs de segunda-feira
   no fuso horário da conta: visitantes ou usuários em relação à semana anterior, eventos e os três
   principais, instalações e desinstalações para uma extensão, principais origens para um site, e
   um link para cada projeto. Ele fica desativado até você ativá-lo, e a página de projetos o

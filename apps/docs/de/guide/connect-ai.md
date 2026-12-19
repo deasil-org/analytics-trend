@@ -1,6 +1,6 @@
 ---
 description: "Wie Sie einen KI-Assistenten über MCP mit AnalyticsTrend verbinden: mit einem Klick in Grok Build (ehemals Cursor) und VS Code, per Anmeldung in Claude, ChatGPT oder Gemini, oder mit einem persönlichen Zugriffstoken."
-source: ff28c206f02e6f9a
+source: 878574684f6f0332
 ---
 
 # Einen KI-Assistenten verbinden
@@ -263,8 +263,9 @@ Die Werkzeuge, die er nutzt, und was jedes beantwortet, stehen in der Referenz d
 
 ## Worauf er zugreifen kann {#what-it-can-reach}
 
-- **Ihre Berichte,** für jedes Projekt im Konto des Tokens: die Summen, die das Dashboard zeigt,
-  für jeden Zeitraum und jeden Filter.
+- **Ihre Berichte,** für jedes Projekt, das Sie im Konto des Tokens sehen: die Summen, die das
+  Dashboard zeigt, für jeden Zeitraum und jeden Filter. Das Token eines Mitglieds mit Lesen oder
+  Schreiben erreicht nur die Projekte auf seiner Liste.
 - **Ziele und Funnels,** angelegt und geändert, mit einem Token, das sie ändern darf, und solange
   Sie Mitglied mit Schreiben oder Admin sind. Über MCP wird nie etwas gelöscht.
 - **Neue Projekte,** mit demselben Token und derselben Rolle. Die Antwort enthält den

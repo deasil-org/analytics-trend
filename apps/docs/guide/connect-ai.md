@@ -248,8 +248,9 @@ reference.
 
 ## What it can reach
 
-- **Your reports,** for every project in the token's account: the totals the dashboard shows,
-  for any range and filters.
+- **Your reports,** for every project you see in the token's account: the totals the dashboard
+  shows, for any range and filters. A Read or Write member's token reaches only the projects on
+  their list.
 - **Goals and funnels,** created and changed, with a token that may change them and while you
   are a Write or Admin member. Nothing is ever deleted through MCP.
 - **New projects,** with the same token and role. The answer carries the new project’s write

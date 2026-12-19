@@ -126,8 +126,8 @@ sees only their own sites.
 
 ## Access tokens
 
-A personal access token lets an AI assistant read this account's reports through MCP, and, if its
-owner chooses, create projects and create and change goals and funnels. Admins can always make one.
+A personal access token lets an AI assistant read the reports of the projects its owner sees in
+this account, through MCP, and, if its owner chooses, create projects and create and change goals and funnels. Admins can always make one.
 Anyone else can once an Admin allows them: on **Account → Members**, the **Access tokens** column
 says whether each member may, and **Edit**, in the member's menu, has the **Allow access tokens**
 switch.

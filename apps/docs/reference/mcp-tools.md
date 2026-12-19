@@ -27,14 +27,15 @@ so you can check them.
 
 | Input | Meaning |
 | --- | --- |
-| `projectId` | A project of the token's account, from `list_projects` |
+| `projectId` | A project you see in the token's account, from `list_projects` |
 | `range` | `"7"`, `"30"`, `"90"`, `"365"` or `"all"` days; `"30"` when left out |
 | `from`, `to` | A range by its first and last days, `YYYY-MM-DD`, used instead of `range` |
 | `filters` | A list of `dimension:value`, such as `country:CA`. Dimensions: `country`, `region`, `browser`, `os`, `device`, `language`, `channel`, `source`, `medium`, `campaign`, `content`, `term`, `entry`, `referrer` |
 
 ## `list_projects`
 
-Takes nothing. Returns your role in the token's account and its projects, each with `id`,
+Takes nothing. Returns your role in the token's account and the projects you see in it, each
+with `id`,
 `name` and `kind` (`web`, `extension` or `app`).
 
 ## `get_overview`

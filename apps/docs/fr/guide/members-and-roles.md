@@ -1,6 +1,6 @@
 ---
 description: Inviter des personnes dans un compte, ce que chaque rôle permet, les projets que voit chaque membre, et comment le dernier admin est protégé.
-source: 7db7b38d90fb9fd1
+source: fd2500a14fb17054
 ---
 
 # Membres et rôles
@@ -134,7 +134,8 @@ en Lecture qui ne voit que ses propres sites.
 
 ## Jetons d’accès {#access-tokens}
 
-Un jeton d’accès personnel permet à un assistant IA de lire les rapports de ce compte par MCP et, si
+Un jeton d’accès personnel permet à un assistant IA de lire les rapports des projets que son propriétaire
+voit dans ce compte, par MCP et, si
 son propriétaire le choisit, de créer des projets et de créer et modifier des objectifs et des
 entonnoirs. Les admins peuvent toujours en créer un. Les autres le peuvent dès qu’un Admin les y
 autorise : dans **Compte → Membres**, la colonne **Jetons d’accès** indique si chaque membre y a
