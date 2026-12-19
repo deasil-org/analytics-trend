@@ -177,7 +177,7 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
             if (!WRITE_KEY.test(writeKey)) return refuse(request, reply, 400, "webflowBadKey");
             const project = await prisma.project.findUnique({
                 where: { writeKey },
-                select: { kind: true },
+                select: { kind: true, storage: true },
             });
             if (!project) return refuse(request, reply, 404, "webflowNoProject");
             if (project.kind !== "web") return refuse(request, reply, 400, "webflowNotWebsite");
@@ -186,6 +186,9 @@ export async function webflowRoutes(app: FastifyInstance, options: WebflowRouteO
                 const scriptId = await ensureRegistered(held.token, held.siteId, fetchImpl);
                 await applyScript(held.token, held.siteId, scriptId, writeKey, fetchImpl, {
                     linkEvents: request.body?.linkEvents === true,
+                    // Read at install: after a change of the setting, installing
+                    // again from the app carries the new one.
+                    storage: project.storage,
                 });
             } catch (error) {
                 logFailure(request, error);

@@ -36,6 +36,8 @@ export type ProjectSummary = {
     series: { day: string; count: number }[];
     // Whether the project offers Versions.
     hasVersions: boolean;
+    // A website's Storage setting; absent for any other kind.
+    storage?: boolean;
 };
 
 /**
@@ -54,6 +56,7 @@ export async function getProjectSummaries(
             kind: true,
             createdAt: true,
             versionsSeenAt: true,
+            storage: true,
             imports: {
                 where: { status: "done", firstDay: { not: null } },
                 orderBy: { firstDay: "asc" },
@@ -111,6 +114,8 @@ export async function getProjectSummaries(
             name: project.name,
             kind: project.kind,
             hasVersions: hasVersions(project.kind, project.versionsSeenAt),
+            // A website's Storage setting, for the snippets Setup shows.
+            ...(project.kind === "web" ? { storage: project.storage } : {}),
             createdAt: project.createdAt.toISOString(),
             historyFrom: (project.imports[0]?.firstDay &&
             project.imports[0].firstDay < project.createdAt
@@ -166,7 +171,9 @@ export async function getRecentActivity(projectId: string, limit: number): Promi
     }));
 }
 
-export type VisitorTotals = { visitors: number; newVisitors: number };
+// dayOnlyVisitors: those counted without storing anything, known for one day
+// only; never new, so returning visitors are the rest.
+export type VisitorTotals = { visitors: number; newVisitors: number; dayOnlyVisitors: number };
 
 /** Distinct visitors and first-seen visitors over the days, under the filters. */
 export async function getVisitorTotals(
@@ -174,9 +181,12 @@ export async function getVisitorTotals(
     filters: Filter[],
     days: Days,
 ): Promise<VisitorTotals> {
-    const [row] = await prisma.$queryRaw<{ visitors: bigint; new_visitors: bigint }[]>(Prisma.sql`
+    const [row] = await prisma.$queryRaw<
+        { visitors: bigint; new_visitors: bigint; day_only_visitors: bigint }[]
+    >(Prisma.sql`
     SELECT COUNT(DISTINCT u."anonymousId") AS visitors,
-           COUNT(*) FILTER (WHERE u."firstSeen") AS new_visitors
+           COUNT(*) FILTER (WHERE u."firstSeen") AS new_visitors,
+           COUNT(DISTINCT u."anonymousId") FILTER (WHERE u."dayOnly") AS day_only_visitors
     FROM "UserDay" u
     WHERE ${visitorWhere(projectId, filters, days, "u")}
   `);
@@ -188,6 +198,7 @@ export async function getVisitorTotals(
     return {
         visitors: Number(row?.visitors ?? 0n) + (imported?.visitors ?? 0),
         newVisitors: Number(row?.new_visitors ?? 0n) + (imported?.newVisitors ?? 0),
+        dayOnlyVisitors: Number(row?.day_only_visitors ?? 0n),
     };
 }
 

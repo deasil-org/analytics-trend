@@ -47,6 +47,7 @@ const GUIDES: [DocsKey, [DocsKey, string][]][] = [
             ["pageInstallGtm", "/guide/install-gtm"],
             ["pageInstallWebflow", "/guide/install-webflow"],
             ["pageInstallGhost", "/guide/install-ghost"],
+            ["pageStorage", "/guide/storage"],
             ["pageConnectAi", "/guide/connect-ai"],
             ["pageNaming", "/guide/naming"],
             ["pageStorePolicy", "/guide/store-policy"],

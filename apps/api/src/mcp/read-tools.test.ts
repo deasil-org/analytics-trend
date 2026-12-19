@@ -523,3 +523,35 @@ describe("what the read tools never show", () => {
         expect(call).not.toContain(seed.secret);
     });
 });
+
+describe("describe_project and the Storage setting", () => {
+    it("describe_project says whether storage is on", async () => {
+        // A token of its own: the limit is per token, per minute.
+        const user = await prisma.user.findFirstOrThrow({
+            where: { email: `writer${DOMAIN}` },
+            include: { memberships: true },
+        });
+        const accountId = user.memberships.find(
+            (membership) => membership.role === "write",
+        )!.accountId;
+        const made = await createToken({
+            userId: user.id,
+            accountId,
+            name: "storage",
+            kind: "read",
+            expiry: "1w",
+            now: new Date(),
+        });
+        if (!made.ok) throw new Error(made.error);
+        const describe = (projectId: string) =>
+            tool("describe_project", { projectId }, made.secret);
+        const off = await describe(seed.webId);
+        expect(off.structuredContent).toMatchObject({ storage: "off" });
+        await prisma.project.update({ where: { id: seed.webId }, data: { storage: true } });
+        const on = await describe(seed.webId);
+        await prisma.project.update({ where: { id: seed.webId }, data: { storage: false } });
+        expect(on.structuredContent).toMatchObject({ storage: "on" });
+        const ext = await describe(seed.extId);
+        expect(ext.structuredContent).not.toHaveProperty("storage");
+    });
+});

@@ -501,3 +501,117 @@ describe("the uninstall page intent", () => {
         expect(result).toEqual({ notice: "The page must be an https address" });
     });
 });
+
+describe("the Storage panel on Settings", () => {
+    it("the settings page shows the switch off by default and confirms a change", () => {
+        renderSettings({ context: projectContext(SITE), storage: { storage: false } });
+        const panel = screen.getByRole("region", { name: "Storage" });
+        expect(within(panel).getByText(/Storage is off: nothing is stored/)).toBeTruthy();
+        // Turning it on says what it asks of the site, and links to when to.
+        expect(within(panel).getByText(/usually needs the visitor's consent first/)).toBeTruthy();
+        expect(
+            within(panel)
+                .getByRole("link", { name: "When to turn Storage on" })
+                .getAttribute("href"),
+        ).toMatch(/guide\/storage$/);
+        const confirm = within(panel).getByRole("checkbox", { name: "I understand what changes" });
+        expect((confirm as HTMLInputElement).required).toBe(true);
+        expect(within(panel).getByRole("button", { name: "Turn Storage on" })).toBeTruthy();
+    });
+
+    it("offers to turn it off when it is on, saying what that changes", () => {
+        renderSettings({ context: projectContext(SITE), storage: { storage: true } });
+        const panel = screen.getByRole("region", { name: "Storage" });
+        expect(within(panel).getByText(/Storage is on: the script keeps a random ID/)).toBeTruthy();
+        expect(within(panel).getByText(/retention cohorts stop growing/)).toBeTruthy();
+        expect(within(panel).getByRole("button", { name: "Turn Storage off" })).toBeTruthy();
+    });
+
+    it("warns when the site's snippet disagrees with the setting", () => {
+        renderSettings({
+            context: projectContext(SITE),
+            storage: { storage: false, snippet: "stores-an-id" },
+        });
+        expect(screen.getByText(/This site's snippet still stores an ID/)).toBeTruthy();
+    });
+
+    it("shows a reader the setting, but no way to change it", () => {
+        renderSettings({
+            context: asRole(projectContext(SITE), "read"),
+            storage: { storage: false },
+        });
+        const panel = screen.getByRole("region", { name: "Storage" });
+        expect(within(panel).queryByRole("button")).toBeNull();
+        expect(
+            within(panel).getByText("Only members who can change the project can change Storage."),
+        ).toBeTruthy();
+    });
+
+    it("is not offered for an extension", () => {
+        renderSettings({ storage: { storage: false } });
+        expect(screen.queryByRole("region", { name: "Storage" })).toBeNull();
+    });
+});
+
+describe("the storage intent", () => {
+    it("sends the new setting, and says it was saved", async () => {
+        const sent: unknown[] = [];
+        const api = mockApi((method, path, init) => {
+            if (method === "PUT" && path === "/api/projects/p-site/storage") {
+                sent.push(JSON.parse(String(init?.body)));
+                return json({ storage: true });
+            }
+            return accountRoutes(method, path);
+        });
+        const saved = await action({
+            request: new Request("http://localhost/projects/p-site/settings", {
+                method: "POST",
+                body: new URLSearchParams({
+                    intent: "save-storage",
+                    storage: "on",
+                    confirm: "yes",
+                }),
+            }),
+            params: { projectId: "p-site" },
+        });
+        await action({
+            request: new Request("http://localhost/projects/p-site/settings", {
+                method: "POST",
+                body: new URLSearchParams({
+                    intent: "save-storage",
+                    storage: "off",
+                    confirm: "yes",
+                }),
+            }),
+            params: { projectId: "p-site" },
+        });
+        api.restore();
+        expect(sent).toEqual([{ storage: true }, { storage: false }]);
+        expect(saved).toEqual({ notice: "Storage saved." });
+    });
+});
+
+describe("the storage intent without its confirmation", () => {
+    it("changes nothing, and says to confirm first", async () => {
+        const sent: unknown[] = [];
+        const api = mockApi((method, path, init) => {
+            if (method === "PUT" && path === "/api/projects/p-site/storage") {
+                sent.push(JSON.parse(String(init?.body)));
+                return json({ storage: true });
+            }
+            return accountRoutes(method, path);
+        });
+        const result = await action({
+            request: new Request("http://localhost/projects/p-site/settings", {
+                method: "POST",
+                body: new URLSearchParams({ intent: "save-storage", storage: "on" }),
+            }),
+            params: { projectId: "p-site" },
+        });
+        api.restore();
+        expect(sent).toEqual([]);
+        expect(result).toEqual({
+            notice: "Confirm the change before changing Storage.",
+        });
+    });
+});

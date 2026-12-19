@@ -325,6 +325,10 @@ export async function runRollup(
     // The email record is about logins, not projects, so only the full hourly
     // run prunes it.
     if (!projectIds) {
+        // A finished day's visitor-hash secret (collect/day-visitor.ts): the
+        // next day's first batch deletes it too, but a quiet site may send
+        // none for hours. Privacy promise 1.2.
+        await prisma.daySecret.deleteMany({ where: { day: { lt: today } } });
         // The return emails' records: sends after 90
         // days, and silences 90 days after they ended. A silence still open is kept.
         const ninetyDaysAgo = new Date(now.getTime() - 90 * 86_400_000);

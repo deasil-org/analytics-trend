@@ -6,6 +6,7 @@ import { renderRoute } from "../lib/render.tsx";
 import type { Scope } from "../lib/scope.ts";
 import {
     EXTENSION,
+    SITE,
     NOW,
     accountRoutes,
     json,
@@ -165,5 +166,40 @@ describe("Retention's download", () => {
             "href",
             expect.stringMatching(/^\/projects\/[^/]+\/retention\.csv/),
         );
+    });
+});
+
+describe("RetentionView and visitors counted without storing anything", () => {
+    it("says what share of visitors the cohorts leave out", () => {
+        renderRetention({
+            context: projectContext(SITE),
+            dayOnly: { visitors: 10, dayOnlyVisitors: 4 },
+        });
+        expect(
+            screen.getByText(
+                "40% of visitors were counted without storing anything and can't be followed from one day to the next, so they are not in these cohorts.",
+            ),
+        ).toBeTruthy();
+    });
+
+    it("explains an empty retention when every visitor is day-only, and links to the setting", () => {
+        renderRetention({
+            context: projectContext(SITE),
+            cohorts: [],
+            dayOnly: { visitors: 7, dayOnlyVisitors: 7 },
+        });
+        expect(screen.getByText(/Storage is off for this site/)).toBeTruthy();
+        expect(
+            screen
+                .getByRole("link", { name: "change it in the project's settings" })
+                .getAttribute("href"),
+        ).toBe(`/projects/${SITE.id}/settings`);
+        expect(screen.queryByText(/were counted without storing anything/)).toBeNull();
+    });
+
+    it("says nothing when no visitor is day-only", () => {
+        renderRetention({ dayOnly: { visitors: 10, dayOnlyVisitors: 0 } });
+        expect(screen.queryByText(/without storing anything/)).toBeNull();
+        expect(screen.queryByText(/Storage is off/)).toBeNull();
     });
 });

@@ -289,6 +289,21 @@ describe("the Webflow routes", () => {
         });
     });
 
+    // The project's Storage setting decides, as it does on the server: only
+    // on adds the attribute, and without it the script stores nothing.
+    it("Webflow's script carries data-storage on only when storage is on", async () => {
+        const { webflow, call, connect } = await setUp();
+        await call(await connect(), "POST", "/api/webflow/connection/install", { writeKey: KEY });
+        expect(webflow.state.applied[0]?.attributes).toEqual({ "data-write-key": KEY });
+
+        await prisma.project.update({ where: { writeKey: KEY }, data: { storage: true } });
+        await call(await connect(), "POST", "/api/webflow/connection/install", { writeKey: KEY });
+        expect(webflow.state.applied[0]?.attributes).toEqual({
+            "data-write-key": KEY,
+            "data-storage": "on",
+        });
+    });
+
     it("remove takes our script off and forgets the token", async () => {
         const other = { id: "cms_slider", location: "footer" as const, version: "1.0.0" };
         const { webflow, call, connect } = await setUp({

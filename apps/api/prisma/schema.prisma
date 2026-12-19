@@ -16,6 +16,7 @@ model Account {
   invitations Invitation[]
   domains     AccountDomain[]
   projects    Project[]
+  noticesSent NoticeSent[]
   createdAt   DateTime        @default(now())
 }
 
@@ -64,6 +65,7 @@ model User {
   trustResetAt          DateTime?
   recoveryCodes         RecoveryCode[]
   twoFactorResets       TwoFactorReset[]
+  noticesSent           NoticeSent[]
 }
 
 // A login's place in an account. One login may belong to any number of
@@ -314,6 +316,15 @@ model Project {
   // null for one created after, whose visits are counted from its start.
   visitsFrom            DateTime?
   silences              ProjectSilence[]
+  // Website projects: true keeps the visitor ID the web SDK stores in the
+  // browser. False, the default, counts every web batch by the day's hash
+  // instead (collect/day-visitor.ts), whatever the snippet sends.
+  storage               Boolean             @default(false)
+  // When a web batch last arrived carrying an ID, and last arrived without
+  // one, so the install check can say when the snippet and the setting
+  // disagree. Written at most once a minute.
+  storedIdSeenAt        DateTime?
+  missingIdSeenAt       DateTime?
 
   events  Event[]
   origins ProjectOrigin[]
@@ -405,6 +416,9 @@ model UserDay {
   // visitor-day, like source: never the pages a visitor saw.
   entryPath    String?
   referrer     String?
+  // A visitor known for this day only: their ID is the day's hash, which no
+  // other day can produce. Left out of new vs returning and of retention.
+  dayOnly      Boolean   @default(false)
 
   @@id([projectId, anonymousId, day])
   @@index([projectId, day])
@@ -522,7 +536,7 @@ model EmailLog {
   to         String
   user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     String?
-  kind       String // "confirmation" | "reset" | "invitation" | "domain-request" | "domain-decision" | "weekly-report" | "no-events" | "events-resumed" | "usage" | "billing"
+  kind       String // "confirmation" | "reset" | "invitation" | "domain-request" | "domain-decision" | "weekly-report" | "no-events" | "events-resumed" | "usage" | "billing" | "storage-notice"
   late       Boolean  @default(false)
   outcome    String // "sent" | "logged" | "failed"
   error      String?
@@ -758,4 +772,28 @@ model InvitationProject {
 
   @@id([invitationId, projectId])
   @@index([projectId])
+}
+
+// The secret the day's visitor hashes are made with (collect/day-visitor.ts).
+// One row per UTC day, deleted once its day is over, so nobody can link a
+// past day's visitors to anyone: privacy promise 1.2.
+model DaySecret {
+  day    DateTime @id @db.Date
+  secret Bytes
+}
+
+// A one-time notice about a change to the service, sent to a login as a
+// member of one account (notifications/storage-notice.ts), so that running
+// its script again never sends it twice. Goes with the login or the account.
+model NoticeSent {
+  notice    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+  sentAt    DateTime @default(now())
+
+  @@id([notice, userId, accountId])
+  @@index([userId])
+  @@index([accountId])
 }

@@ -98,6 +98,13 @@ export default {
     eachStepCounts:
         "Chaque étape compte les visiteurs qui l’ont atteinte après la précédente, dans un délai de {window} après la première étape.",
     funnelsCover: "Les entonnoirs couvrent les 90 derniers jours : comptés à partir du {day}.",
+    dayOnlyWithinADay:
+        "Les visiteurs comptés sans rien enregistrer ne sont suivis que sur une seule journée (UTC).",
+    retentionSomeDayOnly:
+        "{share} des visiteurs ont été comptés sans rien enregistrer et ne peuvent pas être suivis d'un jour à l'autre : ils ne figurent donc pas dans ces cohortes.",
+    retentionAllDayOnly:
+        "Le stockage est désactivé pour ce site : rien n'est conservé sur les appareils des visiteurs, et un visiteur ne peut pas être suivi d'un jour à l'autre. La rétention nécessite le stockage activé :",
+    retentionStorageLink: "modifiez-le dans les paramètres du projet",
     stepWithheld:
         "Une étape atteinte par moins de 5 visiteurs n’est pas affichée, pour que personne ne puisse être identifié.",
     deleteFunnelTitle: "Supprimer un entonnoir",

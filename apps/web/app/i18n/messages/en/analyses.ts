@@ -98,6 +98,13 @@ export default {
     eachStepCounts:
         "Each step counts the visitors who reached it after the one before, within {window} of the first step.",
     funnelsCover: "Funnels cover the last 90 days: counted from {day}.",
+    dayOnlyWithinADay:
+        "Visitors counted without storing anything are followed within one day (UTC) only.",
+    retentionSomeDayOnly:
+        "{share} of visitors were counted without storing anything and can't be followed from one day to the next, so they are not in these cohorts.",
+    retentionAllDayOnly:
+        "Storage is off for this site, so nothing is kept on visitors' devices and a visitor can't be followed from one day to the next. Retention needs Storage on:",
+    retentionStorageLink: "change it in the project's settings",
     stepWithheld:
         "A step reached by fewer than 5 visitors is not shown, so nobody can be singled out.",
     deleteFunnelTitle: "Delete a funnel",

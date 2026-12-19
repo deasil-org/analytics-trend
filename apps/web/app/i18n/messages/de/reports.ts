@@ -14,6 +14,8 @@ export default {
     notKept: "Für diesen Zeitraum nicht aufbewahrt",
     since: "Seit dem {day}",
     newVisitors: "Neue Besucher",
+    dayOnlyOnceADay: "Besucher, die ohne Speichern gezählt werden, werden einmal pro Tag gezählt.",
+    newNeedsStoredId: "Nur Besucher mit einer gespeicherten ID können neu sein.",
     installsFirstOpens: "Installationen (erste Starts)",
     installs: "Installationen",
     activeToday: "Heute aktiv",

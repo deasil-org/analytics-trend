@@ -14,6 +14,8 @@ export default {
     notKept: "No se guardan para este periodo",
     since: "Desde el {day}",
     newVisitors: "Visitantes nuevos",
+    dayOnlyOnceADay: "Los visitantes contados sin guardar nada se cuentan una vez al día.",
+    newNeedsStoredId: "Solo los visitantes con un ID guardado pueden ser nuevos.",
     installsFirstOpens: "Instalaciones (primeras aperturas)",
     installs: "Instalaciones",
     activeToday: "Activos hoy",

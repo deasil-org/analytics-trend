@@ -70,6 +70,28 @@ export default {
     uninstallPageNotSaved: "La page de désinstallation n’a pas pu être enregistrée.",
     uninstallPageNeedsWrite:
         "Seuls les membres qui peuvent modifier le projet peuvent choisir cette page.",
+    storageHeading: "Stockage",
+    storageIsOff:
+        "Le stockage est désactivé : rien n’est enregistré sur les appareils des visiteurs. Un visiteur n’est reconnu que pour une journée, donc la rétention, les nouveaux visiteurs et les visiteurs de retour, ainsi que les parcours et les entonnoirs qui passent minuit ne l’incluent pas.",
+    storageIsOn:
+        "Le stockage est activé : le script conserve un identifiant aléatoire dans le navigateur de chaque visiteur, donc la rétention et tous les autres rapports fonctionnent d’un jour à l’autre.",
+    storageTurnOnEffect:
+        'Le stockage activé conserve un identifiant aléatoire dans le navigateur de chaque visiteur. Dans l’UE et au Royaume-Uni, cela demande en général d’abord le consentement du visiteur : ne donnez data-storage="on" qu’aux visiteurs qui ont accepté. Chaque visiteur repart comme nouveau, puisque rien n’était enregistré pour le reconnaître.',
+    storageTurnOffEffect:
+        'Les visiteurs d’avant ne peuvent plus être reliés à personne ensuite, donc les cohortes de rétention cessent de grandir à partir d’aujourd’hui. Retirez aussi data-storage="on" de l’extrait : le script supprime alors l’ancien identifiant du navigateur de chaque visiteur à sa prochaine visite.',
+    storageWhenLink: "Quand activer le stockage",
+    storageConfirm: "Je comprends ce qui change",
+    storageTurnOn: "Activer le stockage",
+    storageTurnOff: "Désactiver le stockage",
+    confirmBeforeStorage: "Confirmez le changement avant de modifier le stockage.",
+    storageSaved: "Stockage enregistré.",
+    storageNotSaved: "Le stockage n’a pas pu être enregistré.",
+    storageNeedsWrite:
+        "Seuls les membres qui peuvent modifier le projet peuvent changer le stockage.",
+    storageSnippetStoresId:
+        "L’extrait de ce site enregistre encore un identifiant. Mettez le script à jour, ou activez le stockage dans les paramètres du projet.",
+    storageSnippetStoresNothing:
+        'Le stockage est activé, mais l’extrait de ce site n’enregistre rien. Ajoutez data-storage="on" pour garder la rétention.',
     originNotAllowed: "Cette origine n’a pas pu être autorisée.",
     originAllowed: "{origin} est autorisée.",
     typeExactly: "Saisissez exactement {name} pour le supprimer.",

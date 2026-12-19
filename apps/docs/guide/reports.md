@@ -11,9 +11,11 @@ without Pages, Sources and Referrals. Apps and extensions also have
 the top of the page, and they stay chosen as you move from one report to another.
 
 A website's reports count **visitors** and an extension's count **users**. Either way, one is
-one browser: the random identifier the SDK keeps in that browser's storage. The same person on
-a laptop and a phone is two, and someone who clears their site data starts again as a new one.
-That is the price of identifying nobody, and it is the same for every project.
+one browser. An extension, or a website with [Storage](/guide/storage) on, knows it by the
+random identifier the SDK keeps in that browser's storage, and someone who clears their site
+data starts again as a new one. A website with Storage off, the default, knows it for one day
+only: a visitor who comes back the next day counts again, and is never counted as new. The same
+person on a laptop and a phone is two. That is the price of identifying nobody.
 
 ## Choosing a range
 

@@ -1,6 +1,6 @@
 ---
 description: O que mostram os relatórios Visão geral, Páginas, Origens, Referências, Eventos, Metas, Funis, Locais, Dispositivos e Retenção, como escolher um período e filtrá-los, e como eles contam.
-source: e97bdbf54141e1c5
+source: 428d0c02c12ae381
 ---
 
 # Lendo seus relatórios
@@ -13,10 +13,12 @@ escolhidos no topo da página, e eles continuam escolhidos quando você passa de
 outro.
 
 Os relatórios de um site contam **visitantes** e os de uma extensão contam **usuários**. De um
-jeito ou de outro, um é um navegador: o identificador aleatório que o SDK guarda no armazenamento
-daquele navegador. A mesma pessoa em um notebook e em um celular conta como duas, e quem apaga os
-dados do site começa de novo como alguém novo. Esse é o preço de não identificar ninguém, e ele é
-o mesmo para todo projeto.
+jeito ou de outro, um é um navegador. Uma extensão, ou um site com o
+[armazenamento](/pt/guide/storage) ativado, o reconhece pelo identificador aleatório que o SDK
+guarda no armazenamento daquele navegador, e quem apaga os dados do site começa de novo como
+alguém novo. Um site com o armazenamento desativado, o padrão, o reconhece só durante um dia: um
+visitante que volta no dia seguinte conta outra vez, e nunca é contado como novo. A mesma pessoa
+em um notebook e em um celular conta como duas. Esse é o preço de não identificar ninguém.
 
 ## Escolher um período {#choosing-a-range}
 

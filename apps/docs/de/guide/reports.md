@@ -1,6 +1,6 @@
 ---
 description: Was die Berichte Übersicht, Seiten, Quellen, Verweise, Ereignisse, Ziele, Funnels, Standorte, Geräte und Bindung zeigen, wie Sie einen Zeitraum wählen und sie filtern und wie sie zählen.
-source: e97bdbf54141e1c5
+source: 428d0c02c12ae381
 ---
 
 # Ihre Berichte lesen
@@ -12,11 +12,14 @@ Seiten, Quellen und Verweise. Apps und Erweiterungen haben außerdem
 denselben Zeitraum und dieselben Filter, oben auf der Seite gewählt, und sie bleiben gewählt,
 wenn Sie von einem Bericht zum nächsten wechseln.
 
-Die Berichte einer Website zählen **Besucher** und die einer Erweiterung **Nutzer**. So oder so ist
-einer ein Browser: die zufällige Kennung, die das SDK im Speicher dieses Browsers hält. Dieselbe
-Person auf einem Laptop und einem Smartphone zählt doppelt, und wer seine Website-Daten löscht,
-fängt als jemand Neues wieder an. Das ist der Preis dafür, niemanden zu identifizieren, und er ist
-für jedes Projekt derselbe.
+Die Berichte einer Website zählen **Besucher** und die einer Erweiterung **Nutzer**. So oder so
+ist einer ein Browser. Eine Erweiterung, oder eine Website mit eingeschalteter
+[Speicherung](/de/guide/storage), erkennt ihn an der zufälligen Kennung, die das SDK im Speicher
+dieses Browsers hält, und wer seine Website-Daten löscht, fängt als jemand Neues wieder an. Eine
+Website mit ausgeschalteter Speicherung, der Voreinstellung, erkennt ihn nur einen Tag lang: Ein
+Besucher, der am nächsten Tag wiederkommt, zählt erneut und gilt nie als neu. Dieselbe Person
+auf einem Laptop und einem Smartphone zählt doppelt. Das ist der Preis dafür, niemanden zu
+identifizieren.
 
 ## Einen Zeitraum wählen {#choosing-a-range}
 

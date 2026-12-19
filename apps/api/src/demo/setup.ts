@@ -146,6 +146,7 @@ export async function ensureDemo(
                     accountId: account.id,
                     writeKey: generateWriteKey(),
                     isDemo: true,
+                    storage: true,
                     createdAt,
                 },
                 select: { id: true },

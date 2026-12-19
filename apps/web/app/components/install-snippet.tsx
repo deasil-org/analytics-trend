@@ -38,10 +38,16 @@ export function snippetFor(
     kind: Exclude<ProjectKind, "app">,
     writeKey: string,
     endpoint?: string | null,
+    // A website's Storage setting: on keeps a random ID in the browser.
+    storage = false,
 ): string {
     const sendTo = endpoint
         ? `
   endpoint: "${endpoint}",`
+        : "";
+    const keep = storage
+        ? `
+  storage: "on",`
         : "";
     if (kind === "extension") {
         return `import { initBackground } from "@analyticstrend/extension";
@@ -57,9 +63,9 @@ analytics.track("popup_opened");`;
     return `import { init } from "@analyticstrend/web";
 
 const analytics = ${
-        endpoint
+        endpoint || storage
             ? `init({
-  writeKey: "${writeKey}",${sendTo}
+  writeKey: "${writeKey}",${sendTo}${keep}
 })`
             : `init({ writeKey: "${writeKey}" })`
     };
@@ -206,6 +212,8 @@ export function SetupGuide({
     const site = useSite();
     // A self-hosted copy's snippets send to it; a tab it does not offer is npm's.
     const endpoint = site.address;
+    // The snippets carry the website's Storage setting, so a copy matches it.
+    const storage = project.kind === "web" && project.storage === true;
     if (!installsFor(site).includes(install)) install = "npm";
     const web = project.kind === "web";
     const script = web && install === "script" && tabHref !== undefined;
@@ -257,7 +265,7 @@ export function SetupGuide({
             <CodeBlock
                 step={addTitle}
                 language="JavaScript"
-                code={snippetFor(kind, writeKey, endpoint)}
+                code={snippetFor(kind, writeKey, endpoint, storage)}
                 label={tp("copyCode")}
                 onCopied={() => track("install_code_copied", { kind: project.kind, what: "code" })}
                 note={
@@ -313,7 +321,7 @@ export function SetupGuide({
             <CodeBlock
                 step={tp("addTag")}
                 language="HTML"
-                code={scriptTag(writeKey, endpoint)}
+                code={scriptTag(writeKey, endpoint, storage)}
                 label={tp("copyTag")}
                 onCopied={() => track("install_code_copied", { kind: project.kind, what: "code" })}
                 note={
@@ -424,7 +432,7 @@ export function SetupGuide({
                     <CodeBlock
                         step={tp("addTag")}
                         language="HTML"
-                        code={scriptTag(writeKey, endpoint)}
+                        code={scriptTag(writeKey, endpoint, storage)}
                         label={tp("copyTag")}
                         onCopied={() =>
                             track("install_code_copied", { kind: project.kind, what: "code" })

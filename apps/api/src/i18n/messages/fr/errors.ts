@@ -96,6 +96,8 @@ export default {
     uninstallPageInvalid:
         "La page doit être une adresse https, comme https://example.com/au-revoir",
     uninstallPageKind: "Seul un projet d’extension a une page de désinstallation",
+    storageInvalid: "Le stockage est activé ou désactivé : true ou false",
+    storageKind: "Seul un projet de site web a un réglage de stockage",
     appAnyOrigin: "Une app accepte les requêtes de partout : sa clé d’écriture est son identifiant",
     originExtensionId:
         "{entry} : un ID d’extension compte 32 lettres de a à p, comme dans l’adresse de sa page sur la boutique",

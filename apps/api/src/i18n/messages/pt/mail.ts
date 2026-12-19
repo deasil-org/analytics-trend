@@ -232,4 +232,19 @@ export default {
         "Algo deu errado ao ler do {source}, então nada foi guardado. Tente mais tarde.",
     "import.failed.importNoDays":
         "O {source} não tinha nada para os dias pedidos, então nada foi importado. Confira a propriedade ou o site, ou escolha um primeiro dia anterior.",
+    "storageNotice.subject":
+        "Os visitantes dos seus sites agora são contados sem guardar nada nos dispositivos deles",
+    "storageNotice.lead":
+        "Desde {day}, o AnalyticsTrend conta os visitantes dos seus sites sem guardar nada nos dispositivos deles. Um visitante é reconhecido durante um dia, por um hash cujo segredo é apagado no fim desse dia. É isso que permite usar o AnalyticsTrend sem um banner de cookies.",
+    "storageNotice.changes": "O que muda em {account}:",
+    "storageNotice.same": "Visitantes, páginas, origens, eventos e metas são contados como antes.",
+    "storageNotice.off":
+        "Agora todos os projetos de site têm o armazenamento desativado. A retenção, os visitantes novos e recorrentes, e os funis e jornadas que passam da meia-noite só cobrem os visitantes com um ID guardado, por isso os dias novos não os aumentam.",
+    "storageNotice.turnOn":
+        'Se você precisa desses relatórios, ative o armazenamento nas configurações do projeto e adicione data-storage="on" ao código de instalação dele. Guardar um ID pode exigir antes o consentimento dos seus visitantes.',
+    "storageNotice.when": "Quando ativar e o que isso pede de você",
+    "storageNotice.nothingElse":
+        "Nada mais muda, e você não precisa fazer nada para continuar contando.",
+    "storageNotice.because":
+        "Você está recebendo este aviso único sobre uma mudança no serviço porque é Admin de {account}.",
 } satisfies Catalog<typeof en>;

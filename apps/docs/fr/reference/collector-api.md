@@ -1,6 +1,6 @@
 ---
 description: L’API HTTP du collecteur, pour envoyer des événements depuis une plateforme sans SDK.
-source: f6993e32bb4f58b1
+source: c9b7768779f8641d
 ---
 
 # API HTTP du collecteur
@@ -43,7 +43,7 @@ curl https://analyticstrend.com/v1/collect \
 | `client` | oui | `"web"`, `"extension"` ou `"app"` : une application, c’est tout ce qui envoie sans SDK. |
 | `clientVersion` | oui | Ce qui envoie : votre propre chaîne de version convient. Jusqu’à 64 caractères. |
 | `appVersion` | non | La version du produit mesuré, telle que vous la nommez, pour [Versions](/fr/guide/versions). Jusqu’à 64 caractères, conservée telle qu’envoyée. |
-| `anonymousId` | oui | Un identifiant aléatoire par installation ou par navigateur, jusqu’à 64 caractères. |
+| `anonymousId` | oui, sauf depuis `web` | Un identifiant aléatoire par installation ou par navigateur, jusqu’à 64 caractères. Un lot `web` peut s’en passer, pour être compté sans rien enregistrer sur l’appareil. |
 | `location` | non | `false` pour ne garder ni pays ni région pour ce lot, comme le fait un serveur qui envoie au nom d’un utilisateur. |
 | `os` | non | Ce sur quoi tourne une application, puisque le User-Agent d’une application native ne nomme rien : `"iOS"`, `"Android"`, `"macOS"`, `"Windows"`, `"Linux"` ou `"ChromeOS"`. Utilisé seulement quand le User-Agent ne nomme aucun système. |
 | `deviceType` | non | `"mobile"`, `"tablet"` ou `"desktop"`. Utilisé seulement avec `os`. |
@@ -54,6 +54,10 @@ au hasard, stockez-le, et envoyez le même à chaque fois. N’utilisez jamais u
 identifiant de compte ou quoi que ce soit d’autre qui identifie une personne : cela ferait de vos
 données des données personnelles, et pourrait être recoupé avec d’autres données comme une valeur
 aléatoire ne le peut pas.
+
+Un lot `web` sans `anonymousId` est compté comme un site web dont le stockage est désactivé :
+par une empreinte du secret du jour, du projet, de l’adresse IP et du User-Agent, pour ce jour
+seulement. Voir [Quand activer le stockage](/fr/guide/storage).
 
 ### Chaque événement {#each-event}
 

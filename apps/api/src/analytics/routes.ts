@@ -11,6 +11,8 @@ import {
 } from "../i18n/locale.ts";
 import type { ErrorKey } from "../i18n/messages.ts";
 import {
+    countDayOnlyVisitors,
+    distinctUsersBetween,
     getActiveUsers,
     getRetentionCohorts,
     getSourcesReport,
@@ -43,7 +45,9 @@ import {
     FILTER_DIMENSIONS,
     parseFilters,
     parseScope,
+    type Filter,
     type FilterDimension,
+    type Scope,
     type ScopeQuery,
 } from "./scope.ts";
 
@@ -73,6 +77,30 @@ function within(value: unknown, fallback: number, min: number, max: number): num
 // At most this many steps hidden, each a step's length.
 const MAX_HIDDEN = 20;
 const MAX_HIDDEN_LENGTH = 200;
+
+// Visitors counted without storing anything in the scope's days, under its
+// filters: known for one day only, so a report that follows visitors across
+// days notes them.
+function dayOnlyIn(projectId: string, scope: Scope): Promise<number> {
+    return countDayOnlyVisitors(projectId, scope.from, scope.to, scope.filters);
+}
+
+// Retention's weeks end today: the visitors in them, and those among them
+// known for one day only, whom the cohorts cannot follow.
+async function retentionVisitors(
+    projectId: string,
+    weeks: number,
+    filters: Filter[],
+): Promise<{ visitors: number; dayOnlyVisitors: number }> {
+    const now = new Date();
+    const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const from = new Date(to.getTime() - (weeks * 7 - 1) * 86_400_000);
+    const [visitors, dayOnlyVisitors] = await Promise.all([
+        distinctUsersBetween(projectId, filters, from, to),
+        countDayOnlyVisitors(projectId, from, to, filters),
+    ]);
+    return { visitors, dayOnlyVisitors };
+}
 
 const ok = (body: unknown): ReportResult => ({ status: 200, body });
 const bad = (error: ErrorKey, params?: Params): ReportResult => ({ status: 400, error, params });
@@ -315,6 +343,8 @@ export const PROJECT_REPORTS: {
             return ok({
                 scope: echoScope(parsed.scope),
                 ...(await countFunnel(project.id, funnel, parsed.scope, now)),
+                // Followed within one day only: the page says so when there are any.
+                dayOnlyVisitors: await dayOnlyIn(project.id, parsed.scope),
             });
         },
     },
@@ -396,6 +426,7 @@ export const PROJECT_REPORTS: {
                     },
                     now,
                 )),
+                dayOnlyVisitors: await dayOnlyIn(project.id, parsed.scope),
             });
         },
     },
@@ -481,6 +512,9 @@ export const PROJECT_REPORTS: {
             return ok({
                 filters: filters.filters,
                 cohorts: await getRetentionCohorts(project.id, weeks, filters.filters),
+                // Over the same weeks, so the page can say what share of the
+                // visitors the cohorts leave out: those known for one day only.
+                ...(await retentionVisitors(project.id, weeks, filters.filters)),
             });
         },
     },

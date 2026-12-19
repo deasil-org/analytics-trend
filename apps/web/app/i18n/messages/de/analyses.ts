@@ -99,6 +99,13 @@ export default {
     eachStepCounts:
         "Jeder Schritt zählt die Besucher, die ihn nach dem vorherigen erreicht haben, innerhalb von {window} nach dem ersten Schritt.",
     funnelsCover: "Funnels umfassen die letzten 90 Tage: gezählt ab dem {day}.",
+    dayOnlyWithinADay:
+        "Besucher, die ohne Speichern gezählt werden, werden nur innerhalb eines Tages (UTC) verfolgt.",
+    retentionSomeDayOnly:
+        "{share} der Besucher wurden ohne Speichern gezählt und lassen sich nicht von einem Tag zum nächsten verfolgen, daher sind sie nicht in diesen Kohorten.",
+    retentionAllDayOnly:
+        "Die Speicherung ist für diese Website aus: Auf den Geräten der Besucher wird nichts gespeichert, und ein Besucher lässt sich nicht von einem Tag zum nächsten verfolgen. Für die Bindung muss die Speicherung an sein:",
+    retentionStorageLink: "ändern Sie das in den Projekteinstellungen",
     stepWithheld:
         "Ein Schritt, den weniger als 5 Besucher erreicht haben, wird nicht angezeigt, damit niemand herausgegriffen werden kann.",
     deleteFunnelTitle: "Einen Funnel löschen",

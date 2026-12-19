@@ -65,6 +65,27 @@ export default {
     uninstallPageSaved: "Uninstall page saved.",
     uninstallPageNotSaved: "The uninstall page could not be saved.",
     uninstallPageNeedsWrite: "Only members who can change the project can set this page.",
+    storageHeading: "Storage",
+    storageIsOff:
+        "Storage is off: nothing is stored on visitors' devices. A visitor is recognised for one day only, so retention, new vs returning visitors, and journeys and funnels that cross midnight don't include them.",
+    storageIsOn:
+        "Storage is on: the script keeps a random ID in each visitor's browser, so retention and every other report work across days.",
+    storageTurnOnEffect:
+        "Storage on keeps a random ID in each visitor's browser. In the EU and the UK, that usually needs the visitor's consent first: give data-storage=\"on\" only to visitors who agreed. Every visitor starts as new, since nothing was stored to recognise them by.",
+    storageTurnOffEffect:
+        "Visitors from before can't be linked to anyone after, so retention cohorts stop growing from today. Take data-storage=\"on\" out of the snippet too: the script then removes the old ID from each visitor's browser on their next visit.",
+    storageWhenLink: "When to turn Storage on",
+    storageConfirm: "I understand what changes",
+    storageTurnOn: "Turn Storage on",
+    storageTurnOff: "Turn Storage off",
+    confirmBeforeStorage: "Confirm the change before changing Storage.",
+    storageSaved: "Storage saved.",
+    storageNotSaved: "Storage could not be saved.",
+    storageNeedsWrite: "Only members who can change the project can change Storage.",
+    storageSnippetStoresId:
+        "This site's snippet still stores an ID. Update the script, or turn Storage on in the project's settings.",
+    storageSnippetStoresNothing:
+        'Storage is on, but this site\'s snippet stores nothing. Add data-storage="on" to keep retention.',
     originNotAllowed: "That origin could not be allowed.",
     originAllowed: "{origin} is allowed.",
     typeExactly: "Type {name} exactly to delete it.",

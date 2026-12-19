@@ -53,7 +53,8 @@ filter, and compares the range with the one before it.
 | --- | --- |
 | Funnels and journeys | A step or a move reached by fewer than 5 visitors is withheld, never shown as a number |
 | Visits | Fewer than 5 visits shows the count only, with no bounce rate or duration |
-| Identity | Nobody is identified: one visitor is one browser's random identifier, for one project |
+| Identity | Nobody is identified: one visitor is one browser, known by a random identifier for one project or, on a website with Storage off, by a hash that changes every day |
+| Storage off | A website's visitors are counted one day at a time: retention, new visitors, and funnels and journeys that cross midnight count only visitors with a stored ID |
 
 ## Imported history
 

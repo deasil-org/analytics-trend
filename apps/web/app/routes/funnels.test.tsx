@@ -379,3 +379,19 @@ describe("Funnels' download", () => {
         );
     });
 });
+
+describe("FunnelsView and visitors counted without storing anything", () => {
+    it("says they are followed within one day only when the range has any", () => {
+        view({ report: { ...REPORT, dayOnlyVisitors: 3 } });
+        expect(
+            screen.getByText(
+                "Visitors counted without storing anything are followed within one day (UTC) only.",
+            ),
+        ).toBeTruthy();
+    });
+
+    it("says nothing when the range has none", () => {
+        view();
+        expect(screen.queryByText(/without storing anything/)).toBeNull();
+    });
+});

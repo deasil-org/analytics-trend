@@ -69,6 +69,28 @@ export default {
     uninstallPageNotSaved: "Die Seite nach der Deinstallation konnte nicht gespeichert werden.",
     uninstallPageNeedsWrite:
         "Nur Mitglieder, die das Projekt ändern dürfen, können diese Seite festlegen.",
+    storageHeading: "Speicherung",
+    storageIsOff:
+        "Die Speicherung ist aus: Auf den Geräten der Besucher wird nichts gespeichert. Ein Besucher wird nur für einen Tag erkannt, daher enthalten Bindung, neue und wiederkehrende Besucher sowie Pfade und Funnels über Mitternacht hinaus ihn nicht.",
+    storageIsOn:
+        "Die Speicherung ist an: Das Skript behält eine zufällige ID im Browser jedes Besuchers, daher funktionieren die Bindung und alle anderen Berichte über Tage hinweg.",
+    storageTurnOnEffect:
+        'Mit eingeschalteter Speicherung bleibt eine zufällige ID im Browser jedes Besuchers. In der EU und im Vereinigten Königreich braucht das meist zuerst die Einwilligung des Besuchers: Geben Sie data-storage="on" nur Besuchern, die zugestimmt haben. Jeder Besucher beginnt als neu, da nichts gespeichert war, um ihn wiederzuerkennen.',
+    storageTurnOffEffect:
+        'Frühere Besucher lassen sich danach mit niemandem mehr verknüpfen, daher wachsen die Kohorten der Bindung ab heute nicht mehr. Nehmen Sie data-storage="on" auch aus dem Snippet: Das Skript entfernt dann die alte ID beim nächsten Besuch aus dem Browser jedes Besuchers.',
+    storageWhenLink: "Wann Sie die Speicherung einschalten",
+    storageConfirm: "Ich verstehe, was sich ändert",
+    storageTurnOn: "Speicherung einschalten",
+    storageTurnOff: "Speicherung ausschalten",
+    confirmBeforeStorage: "Bestätigen Sie die Änderung, bevor Sie die Speicherung ändern.",
+    storageSaved: "Speicherung gespeichert.",
+    storageNotSaved: "Die Speicherung konnte nicht gespeichert werden.",
+    storageNeedsWrite:
+        "Nur Mitglieder, die das Projekt ändern dürfen, können die Speicherung ändern.",
+    storageSnippetStoresId:
+        "Das Snippet dieser Website speichert noch eine ID. Aktualisieren Sie das Skript, oder schalten Sie die Speicherung in den Projekteinstellungen ein.",
+    storageSnippetStoresNothing:
+        'Die Speicherung ist an, aber das Snippet dieser Website speichert nichts. Fügen Sie data-storage="on" hinzu, um die Bindung zu behalten.',
     originNotAllowed: "Diese Herkunft konnte nicht zugelassen werden.",
     originAllowed: "{origin} ist zugelassen.",
     typeExactly: "Geben Sie {name} genau ein, um es zu löschen.",

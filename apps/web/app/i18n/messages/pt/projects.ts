@@ -67,6 +67,27 @@ export default {
     uninstallPageSaved: "Página de desinstalação salva.",
     uninstallPageNotSaved: "Não foi possível salvar a página de desinstalação.",
     uninstallPageNeedsWrite: "Só membros que podem alterar o projeto podem escolher esta página.",
+    storageHeading: "Armazenamento",
+    storageIsOff:
+        "O armazenamento está desativado: nada fica guardado nos dispositivos dos visitantes. Um visitante só é reconhecido durante um dia, por isso a retenção, os visitantes novos e recorrentes, e as jornadas e funis que passam da meia-noite não o incluem.",
+    storageIsOn:
+        "O armazenamento está ativado: o script guarda um ID aleatório no navegador de cada visitante, por isso a retenção e todos os outros relatórios funcionam de um dia para o outro.",
+    storageTurnOnEffect:
+        'Com o armazenamento ativado, um ID aleatório fica guardado no navegador de cada visitante. Na UE e no Reino Unido, isso costuma exigir antes o consentimento do visitante: dê data-storage="on" só aos visitantes que aceitaram. Cada visitante começa como novo, já que nada estava guardado para reconhecê-lo.',
+    storageTurnOffEffect:
+        'Os visitantes de antes não podem mais ser ligados a ninguém depois, por isso as coortes de retenção param de crescer a partir de hoje. Tire também data-storage="on" do snippet: o script então apaga o ID antigo do navegador de cada visitante na próxima visita.',
+    storageWhenLink: "Quando ativar o armazenamento",
+    storageConfirm: "Entendo o que muda",
+    storageTurnOn: "Ativar o armazenamento",
+    storageTurnOff: "Desativar o armazenamento",
+    confirmBeforeStorage: "Confirme a mudança antes de alterar o armazenamento.",
+    storageSaved: "Armazenamento salvo.",
+    storageNotSaved: "Não foi possível salvar o armazenamento.",
+    storageNeedsWrite: "Só membros que podem alterar o projeto podem mudar o armazenamento.",
+    storageSnippetStoresId:
+        "O snippet deste site ainda guarda um ID. Atualize o script, ou ative o armazenamento nas configurações do projeto.",
+    storageSnippetStoresNothing:
+        'O armazenamento está ativado, mas o snippet deste site não guarda nada. Adicione data-storage="on" para manter a retenção.',
     originNotAllowed: "Não foi possível permitir essa origem.",
     originAllowed: "{origin} está permitida.",
     typeExactly: "Digite {name} exatamente para excluí-lo.",

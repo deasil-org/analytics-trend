@@ -1,6 +1,6 @@
 ---
 description: Ce que montrent les rapports Vue d’ensemble, Pages, Sources, Sites référents, Événements, Objectifs, Entonnoirs, Lieux, Appareils et Rétention, comment choisir une période et les filtrer, et comment ils comptent.
-source: e97bdbf54141e1c5
+source: 428d0c02c12ae381
 ---
 
 # Lire vos rapports
@@ -12,12 +12,14 @@ sans Pages, Sources ni Sites référents. Les applications et les extensions ont
 affichent la même période et les mêmes filtres, choisis en haut de la page, et ils restent
 choisis quand vous passez d’un rapport à l’autre.
 
-Les rapports d’un site web comptent des **visiteurs** et ceux d’une extension des
-**utilisateurs**. Dans les deux cas, un, c’est un navigateur : l’identifiant aléatoire que le SDK
-garde dans le stockage de ce navigateur. La même personne sur un ordinateur portable et sur un
-téléphone compte pour deux, et quelqu’un qui efface les données de son site recommence comme
-quelqu’un de nouveau. C’est le prix à payer pour n’identifier personne, et il est le même pour
-chaque projet.
+Les rapports d’un site web comptent des **visiteurs** et ceux d’une extension des **utilisateurs**.
+Dans les deux cas, un, c’est un navigateur. Une extension, ou un site web dont le
+[stockage](/fr/guide/storage) est activé, le reconnaît à l’identifiant aléatoire que le SDK
+garde dans le stockage de ce navigateur, et quelqu’un qui efface les données de son site
+recommence comme quelqu’un de nouveau. Un site web dont le stockage est désactivé, par défaut,
+ne le reconnaît que pendant une journée : un visiteur qui revient le lendemain compte une
+seconde fois, et n’est jamais compté comme nouveau visiteur. La même personne sur un ordinateur
+portable et sur un téléphone compte pour deux. C’est le prix à payer pour n’identifier personne.
 
 ## Choisir une période {#choosing-a-range}
 

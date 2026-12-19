@@ -97,6 +97,13 @@ export default {
     eachStepCounts:
         "Cada paso cuenta a los visitantes que lo alcanzaron después del anterior, en un plazo de {window} desde el primer paso.",
     funnelsCover: "Los embudos abarcan los últimos 90 días: contados desde el {day}.",
+    dayOnlyWithinADay:
+        "Los visitantes contados sin guardar nada solo se siguen dentro de un mismo día (UTC).",
+    retentionSomeDayOnly:
+        "El {share} de los visitantes se contó sin guardar nada y no se puede seguir de un día a otro, así que no está en estas cohortes.",
+    retentionAllDayOnly:
+        "El almacenamiento está desactivado en este sitio, así que no se guarda nada en los dispositivos de los visitantes y no se puede seguir a un visitante de un día a otro. La retención necesita el almacenamiento activado:",
+    retentionStorageLink: "cámbialo en los ajustes del proyecto",
     stepWithheld:
         "Un paso alcanzado por menos de 5 visitantes no se muestra, para que nadie pueda ser identificado.",
     deleteFunnelTitle: "Eliminar un embudo",

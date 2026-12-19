@@ -4,6 +4,7 @@ import { useLocale, useT, type MetaArgs, metaT, createTranslator } from "../i18n
 import { redirect, useActionData, useLoaderData } from "react-router";
 import { AllowedOrigins, type Origins } from "../components/allowed-origins.tsx";
 import { UninstallPage, type UninstallPageSetting } from "../components/uninstall-page.tsx";
+import { StorageSettingPanel, type StorageSetting } from "../components/storage-setting.tsx";
 import { CopyButton } from "../components/copy-button.tsx";
 import { ProjectHeader } from "../components/page-header.tsx";
 import { Shell } from "../components/shell.tsx";
@@ -30,6 +31,7 @@ export function SettingsView({
     scope,
     origins = null,
     uninstallPage = null,
+    storage = null,
     imports = null,
 }: {
     context: ProjectContext;
@@ -44,6 +46,9 @@ export function SettingsView({
     // An extension's page after an uninstall; null for any other kind, or when
     // it could not be read, and the panel is then left out.
     uninstallPage?: UninstallPageSetting | null;
+    // A website's Storage setting; null for any other kind, or when it could
+    // not be read, and the panel is then left out.
+    storage?: StorageSetting | null;
     // The range and filters this page was opened with: it does not use them,
     // but the menu carries them back to the reports.
     scope?: Scope;
@@ -144,6 +149,10 @@ export function SettingsView({
 
             {uninstallPage && project.kind === "extension" ? (
                 <UninstallPage setting={uninstallPage} canWrite={canWrite} />
+            ) : null}
+
+            {storage && project.kind === "web" ? (
+                <StorageSettingPanel setting={storage} canWrite={canWrite} />
             ) : null}
 
             <Panel heading={tp("dataRetention")} surface="raised" className="page-panel">
@@ -263,6 +272,12 @@ export async function loader({
         uninstallPage = response.ok ? ((await response.json()) as UninstallPageSetting) : null;
     }
 
+    let storage: StorageSetting | null = null;
+    if (context.project.kind === "web") {
+        const response = await apiFetch(`/api/projects/${context.project.id}/storage`, {}, request);
+        storage = response.ok ? ((await response.json()) as StorageSetting) : null;
+    }
+
     // A website's imports, for its Admins.
     let imports: ImportItem[] | null = null;
     if (context.project.kind === "web" && atLeast(context.me.account.role, "admin")) {
@@ -275,6 +290,7 @@ export async function loader({
         writeKey,
         origins,
         uninstallPage,
+        storage,
         imports,
         scope: readScope(new URL(request.url), boundsFor(context.project, context.now)),
     };
@@ -371,6 +387,24 @@ export async function action({
             return { notice: body.error ?? tp("uninstallPageNotSaved") };
         }
         return { notice: tp("uninstallPageSaved") };
+    }
+
+    if (intent === "save-storage") {
+        if (form.get("confirm") !== "yes") return { notice: tp("confirmBeforeStorage") };
+        const response = await apiFetch(
+            `/api/projects/${project.id}/storage`,
+            {
+                method: "PUT",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ storage: form.get("storage") === "on" }),
+            },
+            request,
+        );
+        if (!response.ok) {
+            const body = (await response.json().catch(() => ({}))) as { error?: string };
+            return { notice: body.error ?? tp("storageNotSaved") };
+        }
+        return { notice: tp("storageSaved") };
     }
 
     if (intent === "allow-origin") {

@@ -9,6 +9,7 @@ import { generateWriteKey } from "../provision.ts";
 import { createProject, MAX_NAME_LENGTH } from "./change.ts";
 import { allowOrigin, parseList, readOrigins } from "./origins.ts";
 import { parseUninstallPage, readUninstallPage } from "./uninstall-page.ts";
+import { parseStorage, readStorage } from "./storage.ts";
 
 // Every route here goes through accounts/access.ts, which checks the caller's
 // membership of the project's account rather than trusting an id from the
@@ -209,6 +210,59 @@ export async function projectRoutes(app: FastifyInstance) {
                     data: { uninstallPage: parsed.uninstallPage },
                 });
                 return readUninstallPage(access.project.id);
+            },
+        );
+
+        // A website's Storage setting. Every member reads it, with whether the
+        // site's snippet disagrees; changing it is for the roles that may change
+        // the project.
+        guarded.get<{ Params: { id: string } }>(
+            "/api/projects/:id/storage",
+            async (request, reply) => {
+                const access = await authorizeProject(
+                    request.session.get("userId") as string,
+                    request.params.id,
+                    "read",
+                );
+                if (!access.ok)
+                    return reply
+                        .code(access.status)
+                        .send({ error: translateError(requestLocale(request), access) });
+                return readStorage(access.project.id);
+            },
+        );
+
+        guarded.put<{ Params: { id: string } }>(
+            "/api/projects/:id/storage",
+            async (request, reply) => {
+                const access = await authorizeProject(
+                    request.session.get("userId") as string,
+                    request.params.id,
+                    "write",
+                );
+                if (!access.ok)
+                    return reply
+                        .code(access.status)
+                        .send({ error: translateError(requestLocale(request), access) });
+
+                const body = (request.body ?? {}) as Record<string, unknown>;
+                const project = await prisma.project.findUniqueOrThrow({
+                    where: { id: access.project.id },
+                    select: { kind: true },
+                });
+                const parsed = parseStorage(project.kind, body.storage);
+                if (!parsed.ok)
+                    return reply
+                        .code(400)
+                        .send({ error: translateError(requestLocale(request), parsed) });
+
+                // The timestamps start again, so the warnings speak of the
+                // snippet as it is under the new setting.
+                await prisma.project.update({
+                    where: { id: access.project.id },
+                    data: { storage: parsed.storage, storedIdSeenAt: null, missingIdSeenAt: null },
+                });
+                return readStorage(access.project.id);
             },
         );
 

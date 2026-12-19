@@ -243,7 +243,8 @@ const LINK_EVENTS = { "data-outbound-links": "true", "data-file-downloads": "tru
 /**
  * Puts our script in every page's head with the write key, in place of any
  * earlier one of ours; with linkEvents, it also counts link clicks to other
- * sites and file downloads.
+ * sites and file downloads; with storage, it keeps a random ID in the browser
+ * (the project's Storage setting), and without it stores nothing.
  */
 export async function applyScript(
     token: string,
@@ -251,14 +252,18 @@ export async function applyScript(
     scriptId: string,
     writeKey: string,
     fetchImpl: typeof fetch,
-    { linkEvents = false }: { linkEvents?: boolean } = {},
+    { linkEvents = false, storage = false }: { linkEvents?: boolean; storage?: boolean } = {},
 ): Promise<void> {
     const others = (await applied(token, siteId, fetchImpl)).filter(
         (script) => !isOurs(script, scriptId),
     );
     // Webflow takes only data- attributes on an app's script: it refuses
     // crossorigin, and writes the tag itself from the registration.
-    const attributes = { "data-write-key": writeKey, ...(linkEvents ? LINK_EVENTS : {}) };
+    const attributes = {
+        "data-write-key": writeKey,
+        ...(linkEvents ? LINK_EVENTS : {}),
+        ...(storage ? { "data-storage": "on" } : {}),
+    };
     await putScripts(
         token,
         siteId,

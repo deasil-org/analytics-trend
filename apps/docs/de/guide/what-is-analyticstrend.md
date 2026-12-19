@@ -1,5 +1,5 @@
 ---
-source: 1e196edd1e12135d
+source: d6c4a755786c8ace
 ---
 
 # Was ist AnalyticsTrend?
@@ -27,17 +27,24 @@ Dieses SDK ist ein Paket, das Sie mitbündeln. Zur Laufzeit wird nichts nachgela
 Der zweite Grund gilt für beide. Allgemeine Analysetools identifizieren Menschen — mit einem
 Cookie, einem Geräte-Fingerprint oder beidem —, und genau das bringt einer Website ein
 Cookie-Banner ein und sorgt dafür, dass Prüfer die Datenschutzangaben einer Erweiterung zweimal
-lesen. Hier identifiziert nichts irgendjemanden, und es gibt keine Cookies. Die unten
-beschriebene zufällige Kennung wird allerdings trotzdem auf dem Gerät gespeichert, und an
+lesen. Hier identifiziert nichts irgendjemanden, und es gibt keine Cookies. Standardmäßig
+speichert eine Website sogar gar nichts auf dem Gerät. Eine Erweiterung oder eine App, oder eine
+Website mit eingeschalteter Speicherung, hält die unten beschriebene zufällige Kennung, und an
 manchen Orten, darunter in der EU, kann das für sich genommen eine Einwilligung erfordern; siehe
-[Analyse ohne Cookies](/de/articles/cookieless-analytics).
+[Wann Sie die Speicherung einschalten](/de/guide/storage) und [Analyse ohne
+Cookies](/de/articles/cookieless-analytics).
 
 ## Was es erfasst {#what-it-collects}
 
-- Eine zufällige Kennung, beim ersten Start erzeugt und im eigenen Speicher Ihrer Erweiterung
-  oder Website gehalten. Sie wird aus nichts abgeleitet, was das Gerät oder die Person betrifft,
-  und gilt nur für Sie, sodass sie mit keiner anderen Erweiterung und keiner anderen Website
-  verknüpft werden kann.
+- Auf einer Website standardmäßig gar keine Kennung: Jeder Besucher wird über einen Hash aus dem
+  Geheimnis des Tages, dem Projekt, der IP-Adresse und dem User-Agent gezählt. Das Geheimnis
+  wird am Ende des Tages gelöscht, ein Besucher ist also nur einen Tag lang bekannt und lässt
+  sich weder zu einem anderen Tag noch zu einer anderen Website verfolgen. Siehe [Wann Sie die
+  Speicherung einschalten](/de/guide/storage).
+- In einer Erweiterung oder einer App, oder auf einer Website mit eingeschalteter Speicherung,
+  eine zufällige Kennung, beim ersten Start erzeugt und im eigenen Speicher gehalten. Sie wird
+  aus nichts abgeleitet, was das Gerät oder die Person betrifft, und gilt nur für Sie, sodass
+  sie mit keiner anderen Erweiterung und keiner anderen Website verknüpft werden kann.
 - Die Ereignisnamen, die Sie senden möchten, mit den Eigenschaften, die Sie anhängen.
 - Ein Land, ermittelt aus der IP-Adresse der Anfrage, wonach die Adresse verworfen statt
   gespeichert wird. In 21 Ländern erfasst es außerdem die Region: einen Bundesstaat, eine
@@ -79,8 +86,8 @@ dass Sie Code schreiben:
   ist — nie seinen Wert, ein Token je Klick, das nichts Nützliches über die Quelle aussagt.
 - Den Pfad der aktuellen Seite und bei einem Seitenaufruf den Pfad der vorigen Seite.
 - Ab 0.6.0, wie lange eine Seite sichtbar war: eine Anzahl Millisekunden, gesendet, wenn die
-  Seite verborgen oder geschlossen wird oder eine Single-Page-App zu einer anderen Seite wechselt.
-  Sie trägt keine Identität über die zufällige Kennung hinaus, die jedes Ereignis hat, und aus ihr
+  Seite verborgen oder geschlossen wird oder eine Single-Page-App zu einer anderen Seite
+  wechselt. Sie trägt keine Identität über das hinaus, was jedes Ereignis schon hat, und aus ihr
   werden Besuchsdauer und Absprungrate gezählt. Nie aus einer Erweiterung.
 
 Nur diese Parameternamen werden gelesen. Der Rest des Query-Strings wird nie angesehen, was
@@ -115,8 +122,8 @@ Ereignisnamen und Anzahlen enthält. Für eine per Anmeldung verbundene App spei
 AnalyticsTrend den Namen der App und den Host, an den sie zurückleitet, die Hashes ihrer Zugriffs-
 und Aktualisierungs-Tokens, den gewählten Zugriff, den Ablauf und die letzte Verwendung, bis Sie oder ein Admin sie widerrufen, dieselbe App sich erneut verbindet, Zugriffstokens für Sie abgeschaltet werden oder Sie das Konto verlassen. Eine abgelaufene Verbindung bleibt als abgelaufen aufgeführt, bis sie entfernt wird. Siehe [einen KI-Assistenten verbinden](/de/guide/connect-ai).
 
-Keine Cookies. Kein Fingerprinting. Keine gespeicherten IP-Adressen. Nichts darüber, wer
-jemand ist, es sei denn, Sie schreiben es selbst in eine Ereigniseigenschaft, worum der
+Keine Cookies. Kein dauerhaftes Fingerprinting. Keine gespeicherten IP-Adressen. Nichts darüber,
+wer jemand ist, es sei denn, Sie schreiben es selbst in eine Ereigniseigenschaft, worum der
 [Leitfaden zur Benennung](/de/guide/naming) Sie bittet, es nicht zu tun.
 
 ## Was diese Website misst {#what-this-site-measures}

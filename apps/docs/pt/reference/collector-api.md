@@ -1,6 +1,6 @@
 ---
 description: A API HTTP do coletor, para enviar eventos de uma plataforma sem SDK.
-source: f6993e32bb4f58b1
+source: c9b7768779f8641d
 ---
 
 # API HTTP do coletor
@@ -43,7 +43,7 @@ curl https://analyticstrend.com/v1/collect \
 | `client` | sim | `"web"`, `"extension"` ou `"app"`: um aplicativo é qualquer coisa que envia sem SDK. |
 | `clientVersion` | sim | O que está enviando: a sua própria string de versão serve. Até 64 caracteres. |
 | `appVersion` | não | A versão do produto medido, do jeito que você a nomeia, para [Versões](/pt/guide/versions). Até 64 caracteres, guardada como enviada. |
-| `anonymousId` | sim | Um identificador aleatório por instalação ou navegador, de até 64 caracteres. |
+| `anonymousId` | sim, exceto de `web` | Um identificador aleatório por instalação ou navegador, de até 64 caracteres. Um lote `web` pode omiti-lo, para ser contado sem guardar nada no dispositivo. |
 | `location` | não | `false` para não guardar país nem região deste lote, como faz um servidor que envia em nome de um usuário. |
 | `os` | não | Onde um aplicativo roda, já que o User-Agent de um aplicativo nativo não nomeia nada: `"iOS"`, `"Android"`, `"macOS"`, `"Windows"`, `"Linux"` ou `"ChromeOS"`. Usado só quando o User-Agent não nomeia nenhum sistema. |
 | `deviceType` | não | `"mobile"`, `"tablet"` ou `"desktop"`. Usado só junto com `os`. |
@@ -53,6 +53,10 @@ curl https://analyticstrend.com/v1/collect \
 guarde-o e envie sempre o mesmo. Nunca use um endereço de e-mail, um id de conta nem qualquer outra
 coisa que identifique uma pessoa: isso tornaria os seus dados pessoais, e poderia ser cruzado com
 outros dados de um jeito que um valor aleatório não pode.
+
+Um lote `web` sem `anonymousId` é contado como um site com o armazenamento desativado: por um
+hash do segredo do dia, do projeto, do endereço IP e do User-Agent, só para aquele dia. Veja
+[Quando ativar o armazenamento](/pt/guide/storage).
 
 ### Cada evento {#each-event}
 

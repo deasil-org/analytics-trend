@@ -1,5 +1,5 @@
 ---
-source: 1e196edd1e12135d
+source: d6c4a755786c8ace
 ---
 
 # Qu’est-ce qu’AnalyticsTrend ?
@@ -28,16 +28,23 @@ La seconde raison vaut pour les deux. Les outils d’analyse généralistes iden
 personnes — avec un cookie, une empreinte de l’appareil, ou les deux —, et c’est ce qui impose
 un bandeau cookies sur un site web et ce qui pousse les relecteurs à lire deux fois la
 déclaration de confidentialité d’une extension. Ici, rien n’identifie personne, et il n’y a
-aucun cookie. L’identifiant aléatoire décrit plus bas reste toutefois conservé sur l’appareil,
-et à certains endroits, dont l’UE, cela peut exiger un consentement à lui seul ; voir
-[L’analyse sans cookies](/fr/articles/cookieless-analytics).
+aucun cookie. Par défaut, un site web ne conserve même rien sur l’appareil. Une extension ou une
+application, ou un site web dont le stockage est activé, conserve l’identifiant aléatoire décrit
+plus bas, et à certains endroits, dont l’UE, cela peut exiger un consentement à lui seul ; voir
+[Quand activer le stockage](/fr/guide/storage) et [L’analyse sans
+cookies](/fr/articles/cookieless-analytics).
 
 ## Ce qu’il collecte {#what-it-collects}
 
-- Un identifiant aléatoire, généré au premier lancement et conservé dans le stockage propre à
-  votre extension ou à votre site. Il n’est dérivé de rien qui concerne l’appareil ou la
-  personne, et il vous est propre, si bien qu’il ne peut être rapproché d’aucune autre
-  extension ni d’aucun autre site.
+- Sur un site web, par défaut, aucun identifiant : chaque visiteur est compté par une empreinte
+  du secret du jour, du projet, de l’adresse IP et du User-Agent. Le secret est supprimé à la
+  fin de la journée : un visiteur n’est donc connu que pendant une journée, et ne peut être
+  suivi ni d’un jour à l’autre ni d’un site à l’autre. Voir [Quand activer le
+  stockage](/fr/guide/storage).
+- Dans une extension ou une application, ou sur un site web dont le stockage est activé, un
+  identifiant aléatoire, généré au premier lancement et conservé dans son propre stockage. Il
+  n’est dérivé de rien qui concerne l’appareil ou la personne, et il vous est propre, si bien
+  qu’il ne peut être rapproché d’aucune autre extension ni d’aucun autre site.
 - Les noms d’événements que vous choisissez d’envoyer, avec les propriétés que vous y joignez.
 - Un pays, déduit de l’adresse IP de la requête, après quoi l’adresse est effacée plutôt que
   stockée. Dans 21 pays, il enregistre aussi la région : un État, une province ou un territoire
@@ -80,11 +87,11 @@ parcours des pages fonctionnent sans que vous écriviez de code :
   a un — jamais sa valeur, qui est un jeton propre à chaque clic et ne dit rien d’utile sur la
   source.
 - Le chemin de la page en cours et, lors d’une page vue, celui de la page précédente.
-- Depuis 0.6.0, la durée pendant laquelle une page a été visible : un nombre de
-  millisecondes, envoyé quand la page est masquée ou fermée, ou quand une application monopage
-  passe à une autre page. Il ne porte aucune identité au-delà de l’identifiant aléatoire que
-  porte chaque événement, et c’est à partir de lui que sont comptés la durée de visite et le
-  taux de rebond. Jamais depuis une extension.
+- Depuis 0.6.0, la durée pendant laquelle une page a été visible : un nombre de millisecondes,
+  envoyé quand la page est masquée ou fermée, ou quand une application monopage passe à une
+  autre page. Il ne porte aucune identité au-delà de ce que porte déjà chaque événement, et
+  c’est à partir de lui que sont comptés la durée de visite et le taux de rebond. Jamais depuis
+  une extension.
 
 Seuls ces noms de paramètres sont lus. Le reste de la chaîne de requête n’est jamais regardé,
 ce qui compte, car les chaînes de requête transportent couramment des adresses e-mail et des
@@ -119,9 +126,9 @@ des nombres. Pour une application connectée en se connectant, AnalyticsTrend ga
 l’application et l’hôte vers lequel elle renvoie, les empreintes de ses jetons d’accès et de
 renouvellement, l’accès choisi, l’expiration et la dernière utilisation, jusqu’à ce que vous ou un Admin la révoquiez, que la même application se reconnecte, que les jetons d’accès soient désactivés pour vous ou que vous quittiez le compte. Une connexion expirée reste listée comme expirée jusqu’à ce qu’elle soit supprimée. Voir [connecter un assistant IA](/fr/guide/connect-ai).
 
-Aucun cookie. Aucune empreinte numérique. Aucune adresse IP conservée. Rien sur l’identité des
-gens, sauf si vous le mettez vous-même dans une propriété d’événement, ce que le
-[guide de nommage](/fr/guide/naming) vous demande de ne pas faire.
+Aucun cookie. Aucune empreinte durable. Aucune adresse IP conservée. Rien sur l’identité des
+gens, sauf si vous le mettez vous-même dans une propriété d’événement, ce que le [guide de
+nommage](/fr/guide/naming) vous demande de ne pas faire.
 
 ## Ce que ce site mesure {#what-this-site-measures}
 

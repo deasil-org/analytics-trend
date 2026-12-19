@@ -1,6 +1,6 @@
 ---
 description: "Lo que AnalyticsTrend mide para sitios web, extensiones de navegador y aplicaciones, con cada cifra que lo limita: objetivos, embudos, recorridos, cuánto tiempo se guardan los datos, planes, miembros y tokens."
-source: aed15eb3db96e5e6
+source: 4c57225470259681
 ---
 
 # Capacidades y límites
@@ -54,7 +54,8 @@ cada filtro, y compara el periodo con el anterior.
 | --- | --- |
 | Embudos y recorridos | Un paso o un movimiento al que llegaron menos de 5 visitantes se oculta, nunca se muestra como número |
 | Visitas | Con menos de 5 visitas solo se muestra el recuento, sin tasa de rebote ni duración |
-| Identidad | No se identifica a nadie: un visitante es el identificador aleatorio de un navegador, para un proyecto |
+| Identidad | No se identifica a nadie: un visitante es un navegador, reconocido por un identificador aleatorio para un proyecto o, en un sitio web con el almacenamiento desactivado, por un hash que cambia cada día |
+| Almacenamiento desactivado | Los visitantes de un sitio web se cuentan día a día: la retención, los visitantes nuevos, y los embudos y recorridos que pasan la medianoche solo cuentan a los visitantes con un ID guardado |
 
 ## Historial importado {#imported-history}
 

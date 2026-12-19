@@ -45,6 +45,7 @@ export default {
     pageInstallGtm: "Instalar com o Google Tag Manager",
     pageInstallWebflow: "Instalar no Webflow",
     pageInstallGhost: "Instalar no Ghost",
+    pageStorage: "Quando ativar o armazenamento",
     pageConnectAi: "Conectar um assistente de IA",
     pageNaming: "Nomeando eventos e propriedades",
     pageStorePolicy: "Políticas das lojas e privacidade",

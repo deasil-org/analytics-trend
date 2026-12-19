@@ -834,3 +834,38 @@ describe("OverviewView, visits", () => {
         await expectNoAxeViolations(container);
     });
 });
+
+describe("OverviewView and visitors counted without storing anything", () => {
+    it("says they are counted once a day when the range has any", () => {
+        renderOverview({
+            overview: { ...OVERVIEW, totals: { ...OVERVIEW.totals, dayOnlyVisitors: 20 } },
+        });
+        expect(
+            screen.getByText("Visitors counted without storing anything are counted once a day."),
+        ).toBeTruthy();
+    });
+
+    it("says nothing when the range has none", () => {
+        renderOverview();
+        expect(screen.queryByText(/without storing anything/)).toBeNull();
+    });
+
+    // A visitor known for one day is never new, so with Storage off the tile
+    // would fall to nothing: it says why, and compares with nothing.
+    it("says only a visitor with a stored ID can be new, without a comparison", () => {
+        const { container } = renderOverview({
+            overview: {
+                ...OVERVIEW,
+                totals: { ...OVERVIEW.totals, newVisitors: 0, dayOnlyVisitors: 20 },
+                previousTotals: { visitors: 100, newVisitors: 50 },
+            },
+        });
+        const tile = [...container.querySelectorAll(".stat-tile")].find(
+            (each) => each.querySelector("dt")?.textContent === "New visitors",
+        )!;
+        expect(tile.querySelector(".stat-tile-note")?.textContent).toBe(
+            "Only visitors with a stored ID can be new.",
+        );
+        expect(tile.querySelector(".stat-tile-change")).toBeNull();
+    });
+});

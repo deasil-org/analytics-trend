@@ -1,5 +1,5 @@
 ---
-source: 1e196edd1e12135d
+source: d6c4a755786c8ace
 ---
 
 # O que é o AnalyticsTrend
@@ -25,15 +25,22 @@ Este SDK é um pacote que você inclui no build. Nada é buscado em tempo de exe
 O segundo motivo vale para os dois. Ferramentas de análise genéricas identificam as pessoas —
 com um cookie, uma impressão digital do dispositivo ou os dois —, e é isso que coloca um banner
 de cookies em um site e faz os revisores lerem duas vezes a declaração de privacidade de uma
-extensão. Aqui nada identifica ninguém, e não há cookies. O identificador aleatório descrito
-abaixo, porém, ainda fica guardado no dispositivo, e em alguns lugares, entre eles a UE, isso
-pode exigir consentimento por si só; veja [Análise sem cookies](/pt/articles/cookieless-analytics).
+extensão. Aqui nada identifica ninguém, e não há cookies. Por padrão, um site nem guarda nada no
+dispositivo. Uma extensão ou um aplicativo, ou um site com o armazenamento ativado, guarda o
+identificador aleatório descrito abaixo, e em alguns lugares, entre eles a UE, isso pode exigir
+consentimento por si só; veja [Quando ativar o armazenamento](/pt/guide/storage) e [Análise sem
+cookies](/pt/articles/cookieless-analytics).
 
 ## O que ele coleta {#what-it-collects}
 
-- Um identificador aleatório gerado na primeira execução e guardado no armazenamento da própria
-  extensão ou do próprio site. Ele não é derivado de nada sobre o dispositivo ou a pessoa e é só
-  seu, então não pode ser cruzado com nenhuma outra extensão ou site.
+- Em um site, por padrão, nenhum identificador: cada visitante é contado por um hash do segredo
+  do dia, do projeto, do endereço IP e do User-Agent. O segredo é apagado quando o dia termina,
+  então um visitante só é conhecido durante um dia e não pode ser seguido para outro dia nem
+  para outro site. Veja [Quando ativar o armazenamento](/pt/guide/storage).
+- Em uma extensão ou um aplicativo, ou em um site com o armazenamento ativado, um identificador
+  aleatório gerado na primeira execução e guardado no seu próprio armazenamento. Ele não é
+  derivado de nada sobre o dispositivo ou a pessoa e é só seu, então não pode ser cruzado com
+  nenhuma outra extensão ou site.
 - Os nomes de eventos que você escolhe enviar, com as propriedades que anexar.
 - Um país, obtido do endereço IP da requisição, depois do que o endereço é descartado em vez de
   armazenado. Em 21 países ele também registra a região: um estado, província ou território de
@@ -75,9 +82,8 @@ funcionem sem você escrever código:
 - O caminho da página atual e, em uma visualização de página, o caminho da página anterior.
 - A partir do 0.6.0, quanto tempo uma página ficou visível: um número de milissegundos, enviado
   quando a página é ocultada ou fechada, ou quando uma aplicação de página única passa para
-  outra página. Ele não carrega identidade além do identificador aleatório que todo evento tem,
-  e é a partir dele que a duração da visita e a taxa de rejeição são contadas. Nunca de uma
-  extensão.
+  outra página. Ele não carrega identidade além da que todo evento já tem, e é a partir dele que
+  a duração da visita e a taxa de rejeição são contadas. Nunca de uma extensão.
 
 Só esses nomes de parâmetros são lidos. O resto da query string nunca é olhado, o que importa
 porque query strings costumam carregar endereços de e-mail e tokens de uso único. Se você
@@ -110,9 +116,9 @@ aplicativo conectado ao entrar, o AnalyticsTrend guarda o nome do aplicativo e o
 ele retorna, os hashes dos tokens de acesso e de renovação dele, o acesso escolhido, a expiração e quando foi usada pela última vez, até você ou um Admin revogar, o mesmo aplicativo se conectar de novo, os tokens de acesso serem desativados para você ou você sair da conta. Uma conexão expirada continua na lista como expirada até ser removida. Veja
 [conectar um assistente de IA](/pt/guide/connect-ai).
 
-Sem cookies. Sem impressão digital. Sem guardar endereços IP. Nada sobre quem as pessoas são, a
-menos que você mesmo coloque em uma propriedade de evento, o que o
-[guia de nomes](/pt/guide/naming) pede que você não faça.
+Sem cookies. Sem impressão digital duradoura. Sem guardar endereços IP. Nada sobre quem as
+pessoas são, a menos que você mesmo coloque em uma propriedade de evento, o que o [guia de
+nomes](/pt/guide/naming) pede que você não faça.
 
 ## O que este site mede {#what-this-site-measures}
 

@@ -14,6 +14,7 @@ import { languageOf } from "./language.ts";
 import { lookupLocation } from "./geo.ts";
 import { ingestBatch } from "./ingest.ts";
 import { countOrigin } from "./origin-count.ts";
+import { webVisitor, withPendingId } from "./day-visitor.ts";
 import { touchReceived } from "./received.ts";
 import { ENGAGEMENT_EVENT } from "../visits/signal.ts";
 import { isAllowed, originKey } from "./origin.ts";
@@ -48,7 +49,10 @@ export async function collectRoutes(
     // chunk, and an integrator with no onError hook got no signal at all. One
     // event named with a space cost ninety-nine good events per batch, forever.
     app.post("/v1/collect", async (request, reply) => {
-        const envelope = validateEnvelope(request.body);
+        // A web batch may carry no ID: its visitor is then counted by the day's
+        // hash (day-visitor.ts). The installed event-schema still requires one,
+        // so a placeholder stands in until webVisitor below replaces it.
+        const envelope = validateEnvelope(withPendingId(request.body));
         if (!envelope.ok) {
             return reply.code(400).send({ error: envelope.error });
         }
@@ -62,6 +66,7 @@ export async function collectRoutes(
                 allowedOrigins: true,
                 allowAnyFirefoxSafari: true,
                 isDemo: true,
+                storage: true,
             },
         });
         // A demo project holds only what the server makes up,
@@ -187,24 +192,40 @@ export async function collectRoutes(
         // as on the uninstall route. The rest of its batch counts as usual.
         const leaving = keptEvents.filter((event) => event.name === "uninstall");
         const staying = keptEvents.filter((event) => event.name !== "uninstall");
+
+        // Only the web SDK's batches follow the project's Storage setting: an
+        // extension or an app always sends an ID of its own, and keeps it. The
+        // address and User-Agent go into the day's hash and nowhere else.
+        const visitor =
+            envelope.envelope.client === "web"
+                ? await webVisitor({
+                      project,
+                      anonymousId: envelope.envelope.anonymousId,
+                      ip: clientIp(request),
+                      userAgent: typeof userAgent === "string" ? userAgent : undefined,
+                      now: new Date(),
+                  })
+                : { anonymousId: envelope.envelope.anonymousId, dayOnly: false };
+        const batch = { ...envelope.envelope, anonymousId: visitor.anonymousId };
+
         const options = {
             location,
             device,
             language,
+            dayOnly: visitor.dayOnly,
             resolve: (props: Record<string, unknown> | undefined) => resolveSource(props, datasets),
         };
         let inserted = 0;
         if (staying.length > 0) {
             // Resolved per event, not once per batch: see IngestOptions.resolve.
-            inserted += (
-                await ingestBatch(project.id, { ...envelope.envelope, events: staying }, options)
-            ).inserted;
+            inserted += (await ingestBatch(project.id, { ...batch, events: staying }, options))
+                .inserted;
         }
         if (leaving.length > 0) {
             inserted += (
                 await ingestBatch(
                     project.id,
-                    { ...envelope.envelope, events: leaving },
+                    { ...batch, events: leaving },
                     { ...options, countTowardActivity: false },
                 )
             ).inserted;

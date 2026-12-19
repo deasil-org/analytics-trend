@@ -1,6 +1,7 @@
 import { prisma } from "../db.ts";
 import { docsOrigin } from "./search-docs.ts";
 import type { Locale } from "../i18n/locale.ts";
+import { snippetMismatch, type SnippetMismatch } from "../projects/storage.ts";
 
 // check_install: whether events arrived in the last few
 // minutes, and which. Event names and counts alone: no properties, no
@@ -19,6 +20,9 @@ export type CheckInstall = {
     newest: string | null;
     events: { name: string; count: number }[];
     installGuide?: string;
+    // A website whose snippet disagrees with its Storage setting: one that
+    // still stores an ID with storage off, or stores nothing with it on.
+    snippet?: SnippetMismatch;
 };
 
 /**
@@ -59,6 +63,14 @@ export async function checkInstall(
         newest: newest?.toISOString() ?? null,
         events,
     };
+    if (project.kind === "web") {
+        const storage = await prisma.project.findUnique({
+            where: { id: project.id },
+            select: { storage: true, storedIdSeenAt: true, missingIdSeenAt: true },
+        });
+        const snippet = storage ? snippetMismatch(storage, now) : undefined;
+        if (snippet) result.snippet = snippet;
+    }
     const guide = GUIDES[project.kind];
     if (!result.arrived && guide && docs) {
         const locale = typeof docs.locale === "function" ? await docs.locale() : docs.locale;

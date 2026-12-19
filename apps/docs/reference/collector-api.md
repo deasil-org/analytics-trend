@@ -41,7 +41,7 @@ curl https://analyticstrend.com/v1/collect \
 | `client` | yes | `"web"`, `"extension"` or `"app"`: an app is anything sending without an SDK. |
 | `clientVersion` | yes | What is sending: your own version string is fine. Up to 64 characters. |
 | `appVersion` | no | The version of the product being measured, as you name it, for [Versions](/guide/versions). Up to 64 characters, kept as sent. |
-| `anonymousId` | yes | One random identifier per install or browser, up to 64 characters. |
+| `anonymousId` | yes, except from `web` | One random identifier per install or browser, up to 64 characters. A `web` batch may leave it out, to be counted with nothing stored on the device. |
 | `location` | no | `false` to keep no country or region for this batch, as a server sending on a user's behalf does. |
 | `os` | no | What an app runs on, since a native app's User-Agent names nothing: `"iOS"`, `"Android"`, `"macOS"`, `"Windows"`, `"Linux"` or `"ChromeOS"`. Used only when the User-Agent names no system. |
 | `deviceType` | no | `"mobile"`, `"tablet"` or `"desktop"`. Used only alongside `os`. |
@@ -51,6 +51,10 @@ curl https://analyticstrend.com/v1/collect \
 and send the same one every time. Never use an email address, an account id or anything else
 that identifies a person: it would make your data personal data, and it can be joined with
 other data in a way a random value cannot.
+
+A `web` batch without `anonymousId` is counted the way a website with Storage off is: by a hash
+of the day's secret, the project, the IP address and the User-Agent, for that day only. See
+[When to turn Storage on](/guide/storage).
 
 ### Each event
 
