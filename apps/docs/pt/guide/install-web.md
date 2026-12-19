@@ -1,6 +1,6 @@
 ---
 description: "Adicione o AnalyticsTrend a um site com o SDK web pelo npm ou com uma única tag script, e conte visualizações de página, links, formulários e seus próprios eventos."
-source: 2d9bc2600449f881
+source: 35668721e250bf0c
 ---
 
 # Instalar em um site
@@ -49,8 +49,8 @@ página, no `<head>`:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
+  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.10.0/dist/script.js"
+  integrity="sha384-5QS+miBy7721HtPI3ukijwJsNF84f2N+wFIS2TOgLSsV5l8d45RKicW1EHqDFp4i"
   crossorigin="anonymous"
   data-write-key="wk_your_key_here"
   defer
@@ -64,7 +64,7 @@ elas cliques em links e downloads; veja [a tag script](/pt/reference/web-sdk#the
 
 A versão no endereço é exata de propósito. Uma versão publicada nunca pode mudar, e o valor
 `integrity` faz o navegador recusar qualquer coisa que não seja exatamente este arquivo. O unpkg
-serve o mesmo caminho como alternativa: `https://unpkg.com/@analyticstrend/web@0.9.0/dist/script.js`.
+serve o mesmo caminho como alternativa: `https://unpkg.com/@analyticstrend/web@0.10.0/dist/script.js`.
 
 **O que o jsDelivr vê.** Carregar o arquivo do jsDelivr significa que o navegador de cada
 visitante o pede ao jsDelivr, então o jsDelivr vê essa requisição como qualquer CDN veria. Se isso
