@@ -1,5 +1,6 @@
 ---
-source: 34537d0d3e80dfdf
+description: "O que dizer à Chrome Web Store e ao Mozilla Add-ons sobre o AnalyticsTrend: sem código remoto, o que coleta, onde os dados ficam e o que nunca faz."
+source: 2cca246c7cddb062
 ---
 
 # Política das lojas e privacidade

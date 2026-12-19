@@ -1,5 +1,6 @@
 ---
-source: 246679524ce8eaa3
+description: "Ajouter AnalyticsTrend à une extension Plasmo : lancer le SDK d’extension en arrière-plan et envoyer par lui les événements des popups et des pages."
+source: 7786957ba4eebb9e
 ---
 
 # Installer avec Plasmo

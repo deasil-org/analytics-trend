@@ -1,3 +1,7 @@
+---
+description: "What a website project's Storage setting does: off by default, so nothing is stored on the visitor's device, when to turn it on, and what that asks of you."
+---
+
 # When to turn Storage on
 
 Every website project has a setting called Storage, in its settings. It is off unless you turn

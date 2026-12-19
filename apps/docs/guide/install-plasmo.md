@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a Plasmo extension: start the extension SDK in the background, and send events from popups and pages through it."
+---
+
 # Install with Plasmo
 
 [Plasmo](https://www.plasmo.com) builds the manifest from your files and `package.json`. The

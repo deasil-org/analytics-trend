@@ -1,6 +1,7 @@
 import type { DocsCatalog } from "../index.ts";
 
 export default {
+    docsTitle: "Documentação do AnalyticsTrend",
     siteDescription:
         "Análise de produto focada em privacidade para sites, extensões de navegador e aplicativos móveis, de desktop e de servidor. Sem cookies, sem impressão digital, sem guardar endereços IP.",
     shareImageAlt:

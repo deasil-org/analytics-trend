@@ -1,5 +1,6 @@
 ---
-source: f765d532f7aa56c0
+description: "Ce que fait le paramètre Stockage d’un projet de site web : désactivé par défaut, rien n’est stocké sur l’appareil du visiteur ; quand l’activer et ce que cela vous demande."
+source: 69afc10d0ad5b979
 ---
 
 # Quand activer le stockage

@@ -1,5 +1,6 @@
 ---
-source: f765d532f7aa56c0
+description: "Was die Einstellung Speicherung eines Website-Projekts bewirkt: standardmäßig aus, nichts wird auf dem Gerät gespeichert; wann Sie sie einschalten und was das von Ihnen verlangt."
+source: 69afc10d0ad5b979
 ---
 
 # Wann Sie die Speicherung einschalten

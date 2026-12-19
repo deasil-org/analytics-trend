@@ -136,6 +136,9 @@ export function sidebars(locale: DocsLocale): DefaultTheme.SidebarMulti {
 function themeWords(locale: DocsLocale): DefaultTheme.Config {
     const t = docsT(locale);
     return {
+        // The product's name beside the logo, as before each language had a title of
+        // its own: without this the top bar would show the title ("AnalyticsTrend Docs").
+        siteTitle: "AnalyticsTrend",
         docFooter: { prev: t("previous"), next: t("next") },
         outline: { label: t("onThisPage") },
         returnToTopLabel: t("returnToTop"),
@@ -181,13 +184,19 @@ export function docsLocales(): LocaleConfig<DefaultTheme.Config> {
     const config: LocaleConfig<DefaultTheme.Config> = {
         // English keeps the nav and sidebars config.ts gives every page; only
         // VitePress's own words are named here, as VitePress writes them.
-        root: { label: LOCALE_NAMES.en, lang: "en", themeConfig: themeWords("en") },
+        root: {
+            label: LOCALE_NAMES.en,
+            lang: "en",
+            title: docsT("en")("docsTitle"),
+            themeConfig: themeWords("en"),
+        },
     };
     for (const locale of LOCALES.filter((each) => each !== "en")) {
         config[locale] = {
             label: LOCALE_NAMES[locale],
             lang: locale,
             link: `/${locale}/`,
+            title: docsT(locale)("docsTitle"),
             description: docsT(locale)("siteDescription"),
             themeConfig: { ...themeWords(locale), nav: topNav(locale), sidebar: sidebars(locale) },
         };

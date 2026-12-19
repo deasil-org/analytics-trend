@@ -1,5 +1,6 @@
 ---
-source: 18c71de8d5035099
+description: "AnalyticsTrend mit dem Google Tag Manager einbauen: die Tag-Vorlage aus der Galerie hinzufügen, Seitenaufrufe zählen und Ereignisse wie Anmeldungen senden."
+source: e4dc1f266b0f907b
 ---
 
 # Mit Google Tag Manager installieren

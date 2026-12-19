@@ -1,5 +1,6 @@
 ---
-source: d6c4a755786c8ace
+description: "Qué es AnalyticsTrend: analítica de producto centrada en la privacidad para sitios web, extensiones y aplicaciones, con eventos, embudos y retención, sin cookies."
+source: a8c6fa3ed083a42e
 ---
 
 # Qué es AnalyticsTrend

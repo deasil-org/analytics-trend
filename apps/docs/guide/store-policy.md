@@ -1,3 +1,7 @@
+---
+description: "What to tell the Chrome Web Store and Mozilla Add-ons about AnalyticsTrend: no remote code, what it collects, where data is kept, and what it never does."
+---
+
 # Store policy and privacy
 
 Extension analytics is a compliance question before it is a product question. This page is

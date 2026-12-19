@@ -1,5 +1,6 @@
 ---
-source: a1e1fb2719d9f0c4
+description: "Adicione o AnalyticsTrend a uma extensão do Firefox: o manifesto, o ciclo de vida do segundo plano e o rastreamento de desinstalações que mudam em relação ao Chrome, passo a passo."
+source: 429c9b2732388813
 ---
 
 # Instalar em uma extensão do Firefox

@@ -1,5 +1,6 @@
 ---
-source: 840a04f662c0124a
+description: "AnalyticsTrend in eine Erweiterung für Chrome, Edge, Brave, Opera oder Arc einbauen: SDK installieren, im Service Worker starten, Berechtigungen angeben und prüfen."
+source: 7e3249c3e6ec28a6
 ---
 
 # In einer Chrome-Erweiterung installieren

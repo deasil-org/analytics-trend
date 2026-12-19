@@ -1,5 +1,6 @@
 ---
-source: 108c1309deb68775
+description: "Añade AnalyticsTrend a un sitio de Webflow con la app AnalyticsTrend: pega tu clave de escritura y el script va a cada página, y se quita cuando la eliminas."
+source: f2101b1afc5c8bcd
 ---
 
 # Instalar en Webflow

@@ -1,3 +1,7 @@
+---
+description: "Reference for @analyticstrend/extension, the SDK for Chrome and Firefox extensions: initBackground, track, flush, consent and uninstall tracking."
+---
+
 # Extension SDK reference
 
 `@analyticstrend/extension`. Chromium and Firefox, one package.

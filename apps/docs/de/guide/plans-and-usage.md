@@ -1,5 +1,6 @@
 ---
-source: 3baa1a7b7f78c516
+description: "Die Tarife und Preise von AnalyticsTrend in Dollar und Euro, die dreimonatige kostenlose Testphase, was als Ereignis zählt und was passiert, wenn ein Projekt sein Limit überschreitet."
+source: 8615e3b5986f7060
 ---
 
 # Tarife und Nutzung

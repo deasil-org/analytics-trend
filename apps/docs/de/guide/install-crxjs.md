@@ -1,5 +1,6 @@
 ---
-source: 225cdad1c1b0ffc8
+description: "AnalyticsTrend in eine CRXJS-Erweiterung einbauen: das Erweiterungs-SDK installieren und den Hintergrund für Chrome- und Firefox-Builds im Manifest angeben."
+source: 6e840c2e16a50870
 ---
 
 # Mit CRXJS installieren

@@ -1,5 +1,6 @@
 ---
-source: 18c71de8d5035099
+description: "Adicione o AnalyticsTrend com o Google Tag Manager: adicione o modelo de tag pela galeria, conte visualizações de página e envie eventos como cadastros."
+source: e4dc1f266b0f907b
 ---
 
 # Instalar com o Google Tag Manager

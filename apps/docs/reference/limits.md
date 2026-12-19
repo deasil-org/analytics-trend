@@ -1,3 +1,7 @@
+---
+description: "Every limit the AnalyticsTrend collector enforces: event names, property size, batch size, monthly events and request rates, and what happens at each."
+---
+
 # Collector limits
 
 Every limit here is enforced by the collector and shared with both SDKs from one definition,

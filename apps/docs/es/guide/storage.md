@@ -1,5 +1,6 @@
 ---
-source: f765d532f7aa56c0
+description: "Qué hace el ajuste Almacenamiento de un proyecto de sitio web: desactivado por defecto, no se guarda nada en el dispositivo del visitante; cuándo activarlo y qué te pide."
+source: 69afc10d0ad5b979
 ---
 
 # Cuándo activar el almacenamiento

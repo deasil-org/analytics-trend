@@ -1,5 +1,6 @@
 ---
-source: a1e1fb2719d9f0c4
+description: "AnalyticsTrend in eine Firefox-Erweiterung einbauen: das Manifest, der Lebenszyklus im Hintergrund und die Deinstallationserfassung, die sich von Chrome unterscheiden, Schritt für Schritt."
+source: 429c9b2732388813
 ---
 
 # In einer Firefox-Erweiterung installieren
