@@ -1,5 +1,6 @@
 ---
-source: a9bdaf10240da3ca
+description: "Wie Sie Ereignisse und Eigenschaften in AnalyticsTrend benennen: erlaubte Zeichen, das Limit für verschiedene Namen, Zeitstempel und warum nie personenbezogene Daten."
+source: 381b28ff890b349d
 ---
 
 # Ereignisse und Eigenschaften benennen

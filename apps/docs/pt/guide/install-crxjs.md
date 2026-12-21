@@ -1,5 +1,6 @@
 ---
-source: 225cdad1c1b0ffc8
+description: "Adicione o AnalyticsTrend a uma extensão CRXJS: instale o SDK de extensão e declare o segundo plano das versões para Chrome e Firefox no manifesto."
+source: 6e840c2e16a50870
 ---
 
 # Instalar com CRXJS

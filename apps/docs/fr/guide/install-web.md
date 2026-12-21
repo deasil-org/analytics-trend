@@ -1,5 +1,6 @@
 ---
-source: d9c1cb2697e254d7
+description: "Ajouter AnalyticsTrend à un site web avec le SDK web depuis npm ou une seule balise script, et compter les pages vues, les liens, les formulaires et vos propres événements."
+source: 2d9bc2600449f881
 ---
 
 # Installer sur un site web

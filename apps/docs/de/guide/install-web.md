@@ -1,5 +1,6 @@
 ---
-source: d9c1cb2697e254d7
+description: "AnalyticsTrend in eine Website einbauen, mit dem Web-SDK aus npm oder einem Script-Tag, und Seitenaufrufe, Links, Formulare und eigene Ereignisse zählen."
+source: 2d9bc2600449f881
 ---
 
 # Auf einer Website installieren

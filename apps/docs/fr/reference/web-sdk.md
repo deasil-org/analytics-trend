@@ -1,5 +1,6 @@
 ---
-source: 831601adf6a80ea0
+description: "Référence de @analyticstrend/web : init, la balise script, ce qui est capturé automatiquement, liens et formulaires, applications monopages et Global Privacy Control."
+source: 63497657ee244676
 ---
 
 # Référence du SDK web

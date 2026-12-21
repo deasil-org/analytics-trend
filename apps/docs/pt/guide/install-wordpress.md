@@ -1,5 +1,6 @@
 ---
-source: ac891a314dc30f61
+description: "Adicione o AnalyticsTrend ao WordPress com o plugin: o script carrega do seu próprio site, não usa cookies e conta todas as páginas públicas."
+source: f49109eb83070557
 ---
 
 # Instalar no WordPress

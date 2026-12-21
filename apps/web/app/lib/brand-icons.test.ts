@@ -21,9 +21,13 @@ describe("the site's icons", () => {
         expect(icoSizes(readFileSync(ico))).toEqual([16, 32, 48]);
     });
 
+    // "shortcut icon" for the ICO, as the guides that got Bing to show an icon write
+    // it (Bing publishes no rules), and the three sizes the file really holds.
     it("are all named in the head: the ICO, the SVG, a 192px PNG and the touch icon", () => {
         const root = readFileSync(join(import.meta.dirname, "..", "root.tsx"), "utf8");
-        expect(root).toContain('<link rel="icon" href="/favicon.ico" sizes="48x48" />');
+        expect(root).toContain(
+            '<link rel="shortcut icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />',
+        );
         expect(root).toContain(
             '<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />',
         );

@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a CRXJS extension: install the extension SDK and declare the background for both Chrome and Firefox builds in the manifest."
+---
+
 # Install with CRXJS
 
 [CRXJS](https://crxjs.dev) turns a Vite project into an extension, with the manifest written in

@@ -1,3 +1,7 @@
+---
+description: "What AnalyticsTrend is: privacy-first product analytics for websites, browser extensions and apps, with events, funnels and retention, and no cookies."
+---
+
 # What is AnalyticsTrend
 
 Privacy-first product analytics for websites, browser extensions, and mobile, desktop and

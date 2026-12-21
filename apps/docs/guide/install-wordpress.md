@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to WordPress with the plugin: the script loads from your own site, sets no cookies and counts every public page."
+---
+
 # Install on WordPress
 
 The AnalyticsTrend plugin adds the script to every public page of your WordPress site. The

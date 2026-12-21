@@ -1,5 +1,6 @@
 ---
-source: 831601adf6a80ea0
+description: "Referência do @analyticstrend/web: init, a tag script, o que é capturado automaticamente, links e formulários, aplicativos de página única e Global Privacy Control."
+source: 63497657ee244676
 ---
 
 # Referência do SDK web

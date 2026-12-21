@@ -1,5 +1,6 @@
 ---
-source: aa94b233816f5aa1
+description: "Referenz für @analyticstrend/extension, das SDK für Chrome- und Firefox-Erweiterungen: initBackground, track, flush, Einwilligung und Deinstallationserfassung."
+source: 3c066fb4c3dfa82f
 ---
 
 # Referenz des Erweiterungs-SDKs

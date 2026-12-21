@@ -1,5 +1,6 @@
 ---
-source: 872ed53ab578e4b0
+description: "Todos los límites que aplica el recolector de AnalyticsTrend: nombres de eventos, tamaño de propiedades, lotes, eventos al mes y ritmo de envío, y qué pasa en cada uno."
+source: ab705e80c40ca25c
 ---
 
 # Límites del recolector

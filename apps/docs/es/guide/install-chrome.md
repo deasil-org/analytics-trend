@@ -1,5 +1,6 @@
 ---
-source: 840a04f662c0124a
+description: "Añade AnalyticsTrend a una extensión de Chrome, Edge, Brave, Opera o Arc: instala el SDK, inícialo en el service worker, declara los permisos y compruébalo."
+source: 7e3249c3e6ec28a6
 ---
 
 # Instalar en una extensión de Chrome

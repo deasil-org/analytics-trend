@@ -1,3 +1,7 @@
+---
+description: "Reference for @analyticstrend/web: init, the script tag, what is captured automatically, link and form events, single-page apps and Global Privacy Control."
+---
+
 # Web SDK reference
 
 `@analyticstrend/web`. For ordinary websites.

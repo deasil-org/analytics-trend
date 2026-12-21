@@ -1,5 +1,6 @@
 ---
-source: aa335883cfa2b109
+description: "Ajouter AnalyticsTrend à une extension WXT, par le module d’analyse de WXT ou directement par le SDK d’extension, pour Chrome et Firefox depuis un seul projet."
+source: e7ea2598cb041a81
 ---
 
 # Installer avec WXT

@@ -1,5 +1,6 @@
 ---
-source: 34537d0d3e80dfdf
+description: "Was Sie dem Chrome Web Store und Mozilla Add-ons über AnalyticsTrend sagen: kein Remote-Code, was erfasst wird, wo die Daten liegen und was es nie tut."
+source: 2cca246c7cddb062
 ---
 
 # Store-Richtlinien und Datenschutz

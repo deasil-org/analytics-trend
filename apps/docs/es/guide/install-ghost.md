@@ -1,5 +1,6 @@
 ---
-source: aede1ec78faa68b6
+description: "Añade AnalyticsTrend a un sitio de Ghost con Code injection: pega la etiqueta script con tu clave de escritura en el encabezado del sitio para contar cada página."
+source: b80cb9ffac16e76f
 ---
 
 # Instalar en Ghost

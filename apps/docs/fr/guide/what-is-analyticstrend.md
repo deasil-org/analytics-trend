@@ -1,5 +1,6 @@
 ---
-source: 363bc11cd79baf05
+description: "Ce qu’est AnalyticsTrend : l’analyse produit respectueuse de la vie privée pour les sites web, les extensions et les applications, avec événements, entonnoirs et rétention, sans cookies."
+source: d7a29d2949d57197
 ---
 
 # Qu’est-ce qu’AnalyticsTrend ?

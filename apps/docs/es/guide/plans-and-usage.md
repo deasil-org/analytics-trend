@@ -1,5 +1,6 @@
 ---
-source: 3baa1a7b7f78c516
+description: "Los planes y precios de AnalyticsTrend en dólares y euros, la prueba gratuita de tres meses, qué cuenta como evento y qué pasa cuando un proyecto se pasa del límite."
+source: 8615e3b5986f7060
 ---
 
 # Planes y uso

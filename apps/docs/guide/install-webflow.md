@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a Webflow site with the AnalyticsTrend app: paste your write key and the script goes on every page, and comes off when you remove it."
+---
+
 # Install on Webflow
 
 The AnalyticsTrend app adds the script to every page of one Webflow site, and takes it off again

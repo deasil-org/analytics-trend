@@ -1,5 +1,6 @@
 ---
-source: 108c1309deb68775
+description: "AnalyticsTrend mit der AnalyticsTrend-App in eine Webflow-Website einbauen: Schreibschlüssel einfügen, das Script kommt auf jede Seite und wieder weg, wenn Sie die App entfernen."
+source: f2101b1afc5c8bcd
 ---
 
 # Auf Webflow installieren

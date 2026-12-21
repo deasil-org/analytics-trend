@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a Chrome, Edge, Brave, Opera or Arc extension: install the SDK, start it in the service worker, declare permissions and verify it."
+---
+
 # Install in a Chrome extension
 
 ::: tip Using a framework?

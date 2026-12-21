@@ -1,5 +1,6 @@
 ---
-source: 18c71de8d5035099
+description: "Ajouter AnalyticsTrend avec Google Tag Manager : ajouter le modèle de balise depuis la galerie, compter les pages vues et envoyer des événements comme les inscriptions."
+source: e4dc1f266b0f907b
 ---
 
 # Installer avec Google Tag Manager

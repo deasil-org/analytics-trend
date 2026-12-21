@@ -1,4 +1,5 @@
 ---
+description: "AnalyticsTrend documentation: install guides for websites, browser extensions and apps, the SDK reference, and how to use events, goals and funnels."
 layout: home
 
 hero:

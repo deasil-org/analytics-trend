@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a Firefox extension: the manifest, the background lifecycle and the uninstall tracking that differ from Chrome, step by step."
+---
+
 # Install in a Firefox extension
 
 ::: tip Using a framework?

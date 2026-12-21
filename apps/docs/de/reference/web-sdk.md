@@ -1,5 +1,6 @@
 ---
-source: 831601adf6a80ea0
+description: "Referenz für @analyticstrend/web: init, das Script-Tag, was automatisch erfasst wird, Link- und Formularereignisse, Single-Page-Apps und Global Privacy Control."
+source: 63497657ee244676
 ---
 
 # Referenz des Web-SDKs

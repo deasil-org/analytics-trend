@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a website with the web SDK from npm or with one script tag, and count page views, links, forms and your own events."
+---
+
 # Install on a website
 
 For an ordinary site: your extension's landing page, your documentation, your marketing. If

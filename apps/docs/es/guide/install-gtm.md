@@ -1,5 +1,6 @@
 ---
-source: 18c71de8d5035099
+description: "Añade AnalyticsTrend con Google Tag Manager: agrega la plantilla de etiqueta desde la galería, cuenta páginas vistas y envía eventos como los registros."
+source: e4dc1f266b0f907b
 ---
 
 # Instalar con Google Tag Manager

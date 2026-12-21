@@ -1,5 +1,6 @@
 ---
-source: 3baa1a7b7f78c516
+description: "Les formules et les prix d’AnalyticsTrend en dollars et en euros, l’essai gratuit de trois mois, ce qui compte comme événement et ce qui se passe en cas de dépassement."
+source: 8615e3b5986f7060
 ---
 
 # Offres et utilisation

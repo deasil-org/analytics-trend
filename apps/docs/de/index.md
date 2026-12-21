@@ -1,4 +1,5 @@
 ---
+description: "Dokumentation von AnalyticsTrend: Installationsanleitungen für Websites, Browsererweiterungen und Apps, SDK-Referenz sowie Ereignisse, Ziele und Funnels."
 layout: home
 
 hero:
@@ -119,5 +120,5 @@ features:
       Fingerprinting, und IP-Adressen werden nach dem Nachschlagen der Region verworfen.
     link: /de/guide/what-is-analyticstrend#what-it-collects
     linkText: Was es erfasst
-source: 852b0f23c36e5b56
+source: 92d056ebd560060a
 ---
