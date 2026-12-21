@@ -6,6 +6,28 @@ import { ForgotPasswordForm } from "./forgot-password.tsx";
 import { LoginForm } from "./login.tsx";
 import { ResetPasswordForm, meta as resetMeta } from "./reset-password.tsx";
 
+// The field meant for bots, as on the signup form: out of sight, out of the tab
+// order and out of the accessibility tree, so a person never meets it.
+async function expectHiddenTrap(container: HTMLElement) {
+    const trap = container.querySelector<HTMLInputElement>("input[name=leave_blank]")!;
+    expect(trap.tabIndex).toBe(-1);
+    expect(trap.autocomplete).toBe("off");
+    expect(trap.closest("[aria-hidden='true']")).not.toBeNull();
+    await expectNoAxeViolations(container);
+}
+
+describe("the field meant for bots", () => {
+    it("is on the sign-in form, hidden from people", async () => {
+        const { container } = renderRoute(<LoginForm error={null} />);
+        await expectHiddenTrap(container);
+    });
+
+    it("is on the forgot-password form, hidden from people", async () => {
+        const { container } = renderRoute(<ForgotPasswordForm sent={false} error={null} />);
+        await expectHiddenTrap(container);
+    });
+});
+
 describe("LoginForm", () => {
     it("offers a way back in for someone who forgot their password", () => {
         renderRoute(<LoginForm error={null} />);

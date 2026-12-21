@@ -126,8 +126,8 @@ which carries an account, a project, an email address or anything typed:
 - `signed_up`: an account was created.
 - `signup_failed`: the signup form was turned back, with a broad reason only: invalid details, an address already in use, the daily limit, the field meant for bots, or an error on our side.
 - `signed_in`: someone signed in.
-- `sign_in_failed`: a sign-in was turned back. It never says whether the address has an account.
-- `password_reset_requested`: the forgot-password form was sent.
+- `sign_in_failed`: a sign-in was turned back, with a broad reason only: a wrong address or password (never which), too many attempts, or the field meant for bots. It never says whether the address has an account.
+- `password_reset_requested`: the forgot-password form was sent. A form with the field meant for bots filled in is not counted.
 - `password_reset_completed`: a password was changed through a reset link.
 - `email_confirmed`: a login's email address was confirmed.
 - `project_created`: a project was made, with its kind, website or extension.

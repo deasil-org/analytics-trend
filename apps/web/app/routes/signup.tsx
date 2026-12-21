@@ -2,6 +2,7 @@ import { Button, Checkbox, FormMessage, Text, TextField } from "deasil-component
 import { isSelfHosted, useSite } from "../lib/site.tsx";
 import { AuthReassurance, AuthShell } from "../components/auth-shell.tsx";
 import { RouteForm } from "../components/route-form.tsx";
+import { BotTrap, caughtBot } from "../components/bot-trap.tsx";
 import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { useEffect } from "react";
 import { redirect, useActionData, useLoaderData } from "react-router";
@@ -118,13 +119,7 @@ export function SignupForm({
                     description={t("passwordRule")}
                 />
 
-                {/* For bots that fill in every field. Off-screen, out of the tab order
-            and hidden from screen readers, so a person never meets it; one that
-            arrives filled in is turned away without reaching the API. */}
-                <div className="visually-hidden" aria-hidden="true">
-                    <label htmlFor="leave_blank">{t("leaveBlank")}</label>
-                    <input id="leave_blank" name="leave_blank" tabIndex={-1} autoComplete="off" />
-                </div>
+                <BotTrap />
 
                 <BrowserTimeZone />
                 {/* Consent under CASL starts unticked, and only a tick gives it
@@ -176,8 +171,7 @@ export async function action({ request }: { request: Request }): Promise<SignupR
     const form = await request.formData();
     const t = requestT(request, "auth");
     const locale = requestLocale(request);
-    if (String(form.get("leave_blank") ?? "") !== "")
-        return { error: t("couldNotCreate"), reason: "honeypot" };
+    if (caughtBot(form)) return { error: t("couldNotCreate"), reason: "honeypot" };
 
     // Checked here because this action is the only public way to sign up: the
     // proxy does not route /api/signup from outside. The place is taken before
