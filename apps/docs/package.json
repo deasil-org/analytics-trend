@@ -19,7 +19,7 @@
     },
     "devDependencies": {
         "@analyticstrend/extension": "0.6.1",
-        "@analyticstrend/web": "0.9.0",
+        "@analyticstrend/web": "0.10.0",
         "@types/node": "24.19.4",
         "gray-matter": "4.0.3",
         "typescript": "7.0.2",

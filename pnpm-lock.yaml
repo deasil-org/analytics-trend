@@ -326,8 +326,8 @@ importers:
         specifier: 0.6.1
         version: 0.6.1
       '@analyticstrend/web':
-        specifier: 0.9.0
-        version: 0.9.0
+        specifier: 0.10.0
+        version: 0.10.0
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
@@ -347,8 +347,8 @@ importers:
   apps/web:
     dependencies:
       '@analyticstrend/web':
-        specifier: 0.9.0
-        version: 0.9.0
+        specifier: 0.10.0
+        version: 0.10.0
       '@fastify/static':
         specifier: 11.0.0
         version: 11.0.0
@@ -576,14 +576,20 @@ packages:
   '@analyticstrend/event-schema@0.8.1':
     resolution: {integrity: sha512-FlPU0rdGpSmhoWUK/DKnfcmDZDpW2h1TG7SZ//3+1RbqjVUZccbMnkNHXFNs5YdaaHJcpqKkb7z8UdK23r6fMg==}
 
+  '@analyticstrend/event-schema@0.9.0':
+    resolution: {integrity: sha512-Wj8ZZoqj0fJ4xLvOtixpotx4WkwobpRclyOupwrVclTmJsTXf36e9HKSMW/Bfg1BQrqZNbtm53wD0MMgetlImQ==}
+
   '@analyticstrend/extension@0.6.1':
     resolution: {integrity: sha512-71YKQfDinB576R+Zuqw+pBYq4Qs8EsIz6ME3iVGBWPY1zU5rGcLyGmsCxz4SH1u6xWTn3kxyOFVCf4/m/bDC1g==}
 
   '@analyticstrend/sdk-core@0.2.1':
     resolution: {integrity: sha512-KjpoY4SLWjpo3xRPbbQWGTprG+XBfJk++WvZnwHtE7kAZc2Z2+wLywWkKhrreERMwM5701PyANgrZdz7FRxGeA==}
 
-  '@analyticstrend/web@0.9.0':
-    resolution: {integrity: sha512-VV+Ee4glVH1eBi1bxEFroUirx1yuGAT8MRHUCux+vWSXxA2bgqQakdywbxL4VQkyJ7mVouTLW78WSGzsIf/g6w==}
+  '@analyticstrend/sdk-core@0.3.0':
+    resolution: {integrity: sha512-3IsO7Nmd6G5mu3RwnkjlA4/s42GojpJiJz+h//cgYtJGnBPxYfFDBfhFIHkSlWg04jluQ0Ub6kTGd/6gTGta0g==}
+
+  '@analyticstrend/web@0.10.0':
+    resolution: {integrity: sha512-iwlmptKKy9eGIN4F28xxD3KR7zfzT29pCVLPdZoRYbquRar7iPVGwlyysz4SXqCQiW4BVh/vnkcsBzCJCxAPrg==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -5699,6 +5705,8 @@ snapshots:
 
   '@analyticstrend/event-schema@0.8.1': {}
 
+  '@analyticstrend/event-schema@0.9.0': {}
+
   '@analyticstrend/extension@0.6.1':
     dependencies:
       '@analyticstrend/event-schema': 0.8.1
@@ -5708,10 +5716,14 @@ snapshots:
     dependencies:
       '@analyticstrend/event-schema': 0.8.1
 
-  '@analyticstrend/web@0.9.0':
+  '@analyticstrend/sdk-core@0.3.0':
     dependencies:
-      '@analyticstrend/event-schema': 0.8.1
-      '@analyticstrend/sdk-core': 0.2.1
+      '@analyticstrend/event-schema': 0.9.0
+
+  '@analyticstrend/web@0.10.0':
+    dependencies:
+      '@analyticstrend/event-schema': 0.9.0
+      '@analyticstrend/sdk-core': 0.3.0
 
   '@babel/code-frame@7.29.7':
     dependencies:
