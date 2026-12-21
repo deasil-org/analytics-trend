@@ -1,5 +1,6 @@
 ---
-source: d9c1cb2697e254d7
+description: "Añade AnalyticsTrend a un sitio web con el SDK web desde npm o con una sola etiqueta script, y cuenta páginas vistas, enlaces, formularios y tus propios eventos."
+source: 2d9bc2600449f881
 ---
 
 # Instalar en un sitio web

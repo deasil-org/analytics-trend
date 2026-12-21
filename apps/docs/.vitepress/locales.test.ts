@@ -107,6 +107,20 @@ describe("the docs' languages", () => {
         expect(theme.docFooter).toEqual({ prev: "Previous", next: "Next" });
     });
 
+    // Every page's tab and search result reads "<page> | <docs title>". With the same
+    // "AnalyticsTrend" in every language, a page whose name is the same word in two
+    // languages (Funnels, Versions) had the same title twice, and the five home pages
+    // were all just "AnalyticsTrend": Bing reports both as duplicate titles. The top
+    // bar still shows the product's name alone.
+    it("give each language's docs a title of its own, and keep the name in the top bar", () => {
+        const titles = Object.values(locales).map((locale) => locale.title);
+        expect(titles.every((title) => title?.includes("AnalyticsTrend"))).toBe(true);
+        expect(titles).not.toContain("AnalyticsTrend");
+        expect(new Set(titles).size).toBe(titles.length);
+        for (const locale of Object.values(locales))
+            expect(locale.themeConfig!.siteTitle).toBe("AnalyticsTrend");
+    });
+
     it.each(others)("link every %s nav and sidebar item inside that language", (locale) => {
         const theme = locales[locale]!.themeConfig!;
         const english = config.themeConfig!;

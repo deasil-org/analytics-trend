@@ -1,5 +1,6 @@
 ---
-source: f765d532f7aa56c0
+description: "O que faz a configuração Armazenamento de um projeto de site: desativada por padrão, nada é guardado no dispositivo do visitante; quando ativá-la e o que ela pede de você."
+source: 69afc10d0ad5b979
 ---
 
 # Quando ativar o armazenamento

@@ -1,5 +1,6 @@
 ---
-source: 246679524ce8eaa3
+description: "Añade AnalyticsTrend a una extensión Plasmo: inicia el SDK de extensiones en segundo plano y envía a través de él los eventos de las ventanas emergentes y las páginas."
+source: 7786957ba4eebb9e
 ---
 
 # Instalar con Plasmo

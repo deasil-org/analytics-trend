@@ -1,4 +1,5 @@
 ---
+description: "Documentation d’AnalyticsTrend : installation sur un site web, une extension de navigateur ou une application, référence des SDK, événements, objectifs et entonnoirs."
 layout: home
 
 hero:
@@ -120,5 +121,5 @@ features:
       et les adresses IP sont effacées après la recherche de la région.
     link: /fr/guide/what-is-analyticstrend#what-it-collects
     linkText: Ce qu’il collecte
-source: 852b0f23c36e5b56
+source: 92d056ebd560060a
 ---

@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a Ghost site through Code injection: paste the script tag with your write key in the site header to count every page."
+---
+
 # Install on Ghost
 
 Ghost adds the AnalyticsTrend tag to every page of your site through Code injection. You need

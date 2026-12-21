@@ -1,5 +1,6 @@
 ---
-source: aede1ec78faa68b6
+description: "AnalyticsTrend über Code injection in eine Ghost-Website einbauen: das Script-Tag mit Ihrem Schreibschlüssel in den Site-Header einfügen und jede Seite zählen."
+source: b80cb9ffac16e76f
 ---
 
 # Auf Ghost installieren

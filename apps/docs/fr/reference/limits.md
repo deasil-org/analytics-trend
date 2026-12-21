@@ -1,5 +1,6 @@
 ---
-source: 872ed53ab578e4b0
+description: "Toutes les limites qu’applique le collecteur d’AnalyticsTrend : noms d’événements, taille des propriétés, lots, événements par mois et débit, et ce qui se passe à chacune."
+source: ab705e80c40ca25c
 ---
 
 # Limites du collecteur

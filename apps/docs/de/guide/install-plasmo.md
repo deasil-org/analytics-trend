@@ -1,5 +1,6 @@
 ---
-source: 246679524ce8eaa3
+description: "AnalyticsTrend in eine Plasmo-Erweiterung einbauen: das Erweiterungs-SDK im Hintergrund starten und Ereignisse aus Pop-ups und Seiten darüber senden."
+source: 7786957ba4eebb9e
 ---
 
 # Mit Plasmo installieren

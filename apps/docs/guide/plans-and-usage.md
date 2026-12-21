@@ -1,3 +1,7 @@
+---
+description: "AnalyticsTrend's plans and prices in dollars and euros, the three-month free trial, what counts as an event, and what happens when a project goes over."
+---
+
 # Plans and usage
 
 AnalyticsTrend charges by the events your projects send each month. Every plan has every feature

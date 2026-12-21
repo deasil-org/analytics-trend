@@ -1,5 +1,6 @@
 ---
-source: d6c4a755786c8ace
+description: "Was AnalyticsTrend ist: datenschutzfreundliche Produktanalyse für Websites, Erweiterungen und Apps, mit Ereignissen, Funnels und Retention, ohne Cookies."
+source: a8c6fa3ed083a42e
 ---
 
 # Was ist AnalyticsTrend?

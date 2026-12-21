@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend to a WXT extension, through WXT's analytics module or the extension SDK directly, for Chrome and Firefox from one project."
+---
+
 # Install with WXT
 
 [WXT](https://wxt.dev) builds the manifest, the background and every extension page for you,

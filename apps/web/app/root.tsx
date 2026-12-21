@@ -172,7 +172,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             engines show an icon beside each result and use neither SVG nor
             anything smaller than 48px, and Bing asks for /favicon.ico first,
             so that and a 192px PNG are named too. */}
-                <link rel="icon" href="/favicon.ico" sizes="48x48" />
+                <link rel="shortcut icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
                 <link rel="icon" href="/favicon.png" sizes="32x32" />
                 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />

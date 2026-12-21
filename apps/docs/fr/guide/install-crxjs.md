@@ -1,5 +1,6 @@
 ---
-source: 225cdad1c1b0ffc8
+description: "Ajouter AnalyticsTrend à une extension CRXJS : installer le SDK d’extension et déclarer l’arrière-plan des versions Chrome et Firefox dans le manifeste."
+source: 6e840c2e16a50870
 ---
 
 # Installer avec CRXJS

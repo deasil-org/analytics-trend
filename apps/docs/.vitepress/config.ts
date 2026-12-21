@@ -79,7 +79,7 @@ export default defineConfig({
         ["script", {}, SYNC_THEME_SCRIPT],
         // The ICO first, as on the site: search engines use no SVG, and Bing asks
         // for an ICO before anything else.
-        ["link", { rel: "icon", href: "/docs/favicon.ico", sizes: "48x48" }],
+        ["link", { rel: "shortcut icon", href: "/docs/favicon.ico", sizes: "16x16 32x32 48x48" }],
         ["link", { rel: "icon", href: "/docs/favicon.svg", type: "image/svg+xml" }],
         ["link", { rel: "icon", href: "/docs/favicon.png", sizes: "32x32" }],
         ["link", { rel: "apple-touch-icon", href: "/docs/apple-touch-icon.png" }],

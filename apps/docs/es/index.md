@@ -1,4 +1,5 @@
 ---
+description: "Documentación de AnalyticsTrend: guías de instalación para sitios web, extensiones de navegador y aplicaciones, referencia de los SDK, eventos, objetivos y embudos."
 layout: home
 
 hero:
@@ -120,5 +121,5 @@ features:
       se descartan tras buscar la región.
     link: /es/guide/what-is-analyticstrend#what-it-collects
     linkText: Lo que recopila
-source: 852b0f23c36e5b56
+source: 92d056ebd560060a
 ---

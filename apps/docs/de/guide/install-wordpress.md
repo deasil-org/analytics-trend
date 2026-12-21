@@ -1,5 +1,6 @@
 ---
-source: ac891a314dc30f61
+description: "AnalyticsTrend mit dem Plugin in WordPress einbauen: Das Script lädt von Ihrer eigenen Website, setzt keine Cookies und zählt jede öffentliche Seite."
+source: f49109eb83070557
 ---
 
 # Auf WordPress installieren

@@ -1,5 +1,6 @@
 ---
-source: 34537d0d3e80dfdf
+description: "Que dire au Chrome Web Store et à Mozilla Add-ons à propos d’AnalyticsTrend : aucun code distant, ce qui est collecté, où les données sont gardées et ce qu’il ne fait jamais."
+source: 2cca246c7cddb062
 ---
 
 # Politique des stores et vie privée

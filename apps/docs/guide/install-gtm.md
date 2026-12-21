@@ -1,3 +1,7 @@
+---
+description: "Add AnalyticsTrend with Google Tag Manager: add the tag template from the gallery, count page views and send events such as sign-ups."
+---
+
 # Install with Google Tag Manager
 
 The AnalyticsTrend tag template adds AnalyticsTrend to every page your Tag Manager container

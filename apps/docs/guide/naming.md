@@ -1,3 +1,7 @@
+---
+description: "How to name events and properties in AnalyticsTrend: the allowed characters, the distinct-name limit, timestamps, and why properties never hold personal data."
+---
+
 # Naming events and properties
 
 ## Event names

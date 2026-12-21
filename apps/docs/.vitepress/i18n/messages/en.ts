@@ -3,6 +3,8 @@
 // footer. English is the source and the type; fr, es, pt and de satisfy it.
 // The pages themselves are translated as whole files under fr/, es/, pt/, de/.
 export default {
+    // After each page's own title, in its tab and search results: "Funnels | AnalyticsTrend Docs".
+    docsTitle: "AnalyticsTrend Docs",
     siteDescription:
         "Privacy-first product analytics for websites, browser extensions, and mobile, desktop and server apps. No cookies, no fingerprinting, no IP addresses kept.",
     shareImageAlt:

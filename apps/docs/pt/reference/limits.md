@@ -1,5 +1,6 @@
 ---
-source: 872ed53ab578e4b0
+description: "Todos os limites que o coletor do AnalyticsTrend aplica: nomes de eventos, tamanho das propriedades, lotes, eventos por mês e taxa de envio, e o que acontece em cada um."
+source: ab705e80c40ca25c
 ---
 
 # Limites do coletor

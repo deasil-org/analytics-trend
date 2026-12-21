@@ -1,5 +1,6 @@
 ---
-source: 872ed53ab578e4b0
+description: "Alle Limits, die der Collector von AnalyticsTrend durchsetzt: Ereignisnamen, Größe der Eigenschaften, Batches, Ereignisse pro Monat und Raten, und was jeweils passiert."
+source: ab705e80c40ca25c
 ---
 
 # Limits des Collectors

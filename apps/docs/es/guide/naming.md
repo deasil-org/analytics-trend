@@ -1,5 +1,6 @@
 ---
-source: a9bdaf10240da3ca
+description: "Cómo nombrar eventos y propiedades en AnalyticsTrend: los caracteres permitidos, el límite de nombres distintos, las marcas de tiempo y por qué nunca datos personales."
+source: 381b28ff890b349d
 ---
 
 # Nombrar eventos y propiedades
