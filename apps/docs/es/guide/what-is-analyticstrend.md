@@ -1,5 +1,5 @@
 ---
-source: d6c4a755786c8ace
+source: 363bc11cd79baf05
 ---
 
 # Qué es AnalyticsTrend
@@ -135,8 +135,8 @@ dirección de correo ni nada escrito:
 - `signed_up`: se creó una cuenta.
 - `signup_failed`: se rechazó el formulario de registro, solo con un motivo general: datos no válidos, una dirección ya en uso, el límite diario, el campo pensado para bots o un error de nuestra parte.
 - `signed_in`: alguien inició sesión.
-- `sign_in_failed`: se rechazó un inicio de sesión. Nunca dice si la dirección tiene una cuenta.
-- `password_reset_requested`: se envió el formulario de contraseña olvidada.
+- `sign_in_failed`: se rechazó un inicio de sesión, solo con un motivo general: una dirección o contraseña incorrecta (nunca cuál), demasiados intentos o el campo pensado para bots. Nunca dice si la dirección tiene una cuenta.
+- `password_reset_requested`: se envió el formulario de contraseña olvidada. No se cuenta un formulario con el campo pensado para bots relleno.
 - `password_reset_completed`: se cambió una contraseña con un enlace de restablecimiento.
 - `email_confirmed`: se confirmó la dirección de correo de un inicio de sesión.
 - `project_created`: se creó un proyecto, con su tipo, sitio web o extensión.

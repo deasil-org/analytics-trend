@@ -33,9 +33,11 @@ export const SITE_EVENTS = {
     // field was wrong in a way that echoes what was typed.
     signup_failed: { reason: ["invalid", "email_taken", "limit", "honeypot", "error"] },
     signed_in: {},
-    // Without a reason: the API answers an unknown address and a wrong password
-    // alike, and the event must not tell them apart either.
-    sign_in_failed: {},
+    // "rejected" covers an unknown address and a wrong password alike: the API
+    // answers them the same, and the event must not tell them apart either.
+    // "limit" is the API's cap on failed attempts, and "honeypot" a form a
+    // script filled in, kept apart so bots do not read as people locked out.
+    sign_in_failed: { reason: ["rejected", "limit", "honeypot"] },
     password_reset_requested: {},
     password_reset_completed: {},
     email_confirmed: {},

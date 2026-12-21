@@ -1,5 +1,5 @@
 ---
-source: d6c4a755786c8ace
+source: 363bc11cd79baf05
 ---
 
 # O que é o AnalyticsTrend
@@ -131,8 +131,8 @@ coisa digitada:
 - `signed_up`: uma conta foi criada.
 - `signup_failed`: o formulário de cadastro foi recusado, só com um motivo geral: dados inválidos, um endereço já em uso, o limite diário, o campo destinado a robôs ou um erro do nosso lado.
 - `signed_in`: alguém entrou.
-- `sign_in_failed`: um login foi recusado. Ele nunca diz se o endereço tem uma conta.
-- `password_reset_requested`: o formulário de senha esquecida foi enviado.
+- `sign_in_failed`: um login foi recusado, só com um motivo geral: endereço ou senha incorretos (nunca qual), tentativas demais ou o campo destinado a robôs. Ele nunca diz se o endereço tem uma conta.
+- `password_reset_requested`: o formulário de senha esquecida foi enviado. Um formulário com o campo destinado a robôs preenchido não é contado.
 - `password_reset_completed`: uma senha foi trocada por um link de redefinição.
 - `email_confirmed`: o endereço de e-mail de um login foi confirmado.
 - `project_created`: um projeto foi criado, com o seu tipo, site ou extensão.
