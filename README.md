@@ -1,7 +1,7 @@
 # AnalyticsTrend
 
-Product analytics with no cookies and no personal data, for websites, browser extensions and
-anything else that can send an event: one collector, one dashboard, and an SDK for each.
+Privacy-first product analytics with no cookies and no personal data, for websites, browser
+extensions and anything else that can send an event: one collector, one dashboard, and an SDK for each.
 Reports, goals, funnels, journeys, retention and versions; imports from Google Analytics,
 Plausible and Fathom; and an MCP server, so an AI assistant can read the same numbers.
 
