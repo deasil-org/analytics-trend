@@ -4,7 +4,8 @@ import { AuthReassurance, AuthShell } from "../components/auth-shell.tsx";
 import { RouteForm } from "../components/route-form.tsx";
 import { useEffect } from "react";
 import { redirect, useActionData, useSearchParams } from "react-router";
-import type { SiteTracker } from "../lib/analytics.ts";
+import { BotTrap, caughtBot } from "../components/bot-trap.tsx";
+import type { SITE_EVENTS, SiteTracker } from "../lib/analytics.ts";
 import { apiFetch, forwardCookies } from "../lib/api.ts";
 import { clientAddress } from "../lib/client-address.server.ts";
 import { justDoneCookie } from "../lib/just-done.ts";
@@ -84,6 +85,8 @@ export function LoginForm({
                     autoComplete="current-password"
                 />
 
+                <BotTrap />
+
                 <Button type="submit" size="lg" className="auth-submit">
                     {t("signInTitle")}
                 </Button>
@@ -92,9 +95,17 @@ export function LoginForm({
     );
 }
 
-export async function action({ request }: { request: Request }) {
+type SignInFailure = (typeof SITE_EVENTS.sign_in_failed.reason)[number];
+export type LoginResult = { error: string; reason: SignInFailure };
+
+export async function action({ request }: { request: Request }): Promise<LoginResult | Response> {
     const form = await request.formData();
     const locale = requestLocale(request);
+    // Turned away before the API is asked, in the words a wrong password gets,
+    // so a script that fills in every field learns nothing from the answer.
+    if (caughtBot(form)) {
+        return { error: requestT(request, "auth")("wrongEmailOrPassword"), reason: "honeypot" };
+    }
     // The API limits failed sign-ins per address, and this server is the one
     // calling it: the visitor's address goes with the request, read as the
     // signup's is, or every sign-in would share this server's own. The API is
@@ -114,12 +125,17 @@ export async function action({ request }: { request: Request }) {
     // Saying the password is wrong would send someone with the right one to reset it.
     if (response.status === 429) {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        return { error: body.error ?? requestT(request, "auth")("wrongEmailOrPassword") };
+        return {
+            error: body.error ?? requestT(request, "auth")("wrongEmailOrPassword"),
+            reason: "limit",
+        };
     }
 
     // The API deliberately answers the same way for an unknown email and a wrong
     // password, and this message must not undo that by being more specific.
-    if (!response.ok) return { error: requestT(request, "auth")("wrongEmailOrPassword") };
+    if (!response.ok) {
+        return { error: requestT(request, "auth")("wrongEmailOrPassword"), reason: "rejected" };
+    }
 
     // The password alone signs in only a browser trusted for 30 days; otherwise
     // the code, or setup for a login with none yet.
@@ -138,15 +154,16 @@ export async function action({ request }: { request: Request }) {
     return redirect(next ?? "/projects", { headers });
 }
 
-// A failed sign-in, once per submission, and a finished password reset, once
-// per arrival from the reset page. Neither carries anything about the address.
+// A failed sign-in with its broad reason, once per submission, and a finished
+// password reset, once per arrival from the reset page. Neither carries
+// anything about the address.
 export function useLoginEvents(
-    result: { error: string } | undefined,
+    result: LoginResult | undefined,
     reset: boolean,
     track: SiteTracker,
 ): void {
     useEffect(() => {
-        if (result) track("sign_in_failed");
+        if (result) track("sign_in_failed", { reason: result.reason });
     }, [result, track]);
     useEffect(() => {
         if (reset) track("password_reset_completed");

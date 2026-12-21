@@ -1,6 +1,6 @@
 ---
 description: "Was AnalyticsTrend ist: datenschutzfreundliche Produktanalyse für Websites, Erweiterungen und Apps, mit Ereignissen, Funnels und Retention, ohne Cookies."
-source: a8c6fa3ed083a42e
+source: d7a29d2949d57197
 ---
 
 # Was ist AnalyticsTrend?
@@ -138,8 +138,8 @@ E-Mail-Adresse oder etwas Eingegebenes enthält:
 - `signed_up`: Ein Konto wurde angelegt.
 - `signup_failed`: Das Registrierungsformular wurde zurückgewiesen, nur mit einem groben Grund: ungültige Angaben, eine bereits verwendete Adresse, das Tageslimit, das Feld für Bots oder ein Fehler auf unserer Seite.
 - `signed_in`: Jemand hat sich angemeldet.
-- `sign_in_failed`: Eine Anmeldung wurde zurückgewiesen. Es verrät nie, ob zur Adresse ein Konto gehört.
-- `password_reset_requested`: Das Formular für ein vergessenes Passwort wurde abgeschickt.
+- `sign_in_failed`: Eine Anmeldung wurde zurückgewiesen, nur mit einem groben Grund: falsche Adresse oder falsches Passwort (nie, welches von beiden), zu viele Versuche oder das Feld für Bots. Es verrät nie, ob zur Adresse ein Konto gehört.
+- `password_reset_requested`: Das Formular für ein vergessenes Passwort wurde abgeschickt. Ein Formular, in dem das Feld für Bots ausgefüllt ist, wird nicht gezählt.
 - `password_reset_completed`: Ein Passwort wurde über einen Link zum Zurücksetzen geändert.
 - `email_confirmed`: Die E-Mail-Adresse eines Logins wurde bestätigt.
 - `project_created`: Ein Projekt wurde angelegt, mit seiner Art, Website oder Erweiterung.

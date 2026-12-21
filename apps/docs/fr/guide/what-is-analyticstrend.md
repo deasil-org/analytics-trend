@@ -1,6 +1,6 @@
 ---
 description: "Ce qu’est AnalyticsTrend : l’analyse produit respectueuse de la vie privée pour les sites web, les extensions et les applications, avec événements, entonnoirs et rétention, sans cookies."
-source: a8c6fa3ed083a42e
+source: d7a29d2949d57197
 ---
 
 # Qu’est-ce qu’AnalyticsTrend ?
@@ -142,8 +142,8 @@ une adresse e-mail ou quoi que ce soit de saisi :
 - `signed_up` : un compte a été créé.
 - `signup_failed` : le formulaire d’inscription a été refusé, avec seulement une raison générale : informations non valides, adresse déjà utilisée, limite quotidienne, champ destiné aux robots, ou erreur de notre côté.
 - `signed_in` : quelqu’un s’est connecté.
-- `sign_in_failed` : une connexion a été refusée. Elle ne dit jamais si l’adresse a un compte.
-- `password_reset_requested` : le formulaire de mot de passe oublié a été envoyé.
+- `sign_in_failed` : une connexion a été refusée, avec seulement une raison générale : adresse ou mot de passe incorrect (sans jamais dire lequel), trop de tentatives, ou champ destiné aux robots. Elle ne dit jamais si l’adresse a un compte.
+- `password_reset_requested` : le formulaire de mot de passe oublié a été envoyé. Un formulaire dont le champ destiné aux robots est rempli n’est pas compté.
 - `password_reset_completed` : un mot de passe a été changé via un lien de réinitialisation.
 - `email_confirmed` : l’adresse e-mail d’un identifiant a été confirmée.
 - `project_created` : un projet a été créé, avec son type, site web ou extension.
