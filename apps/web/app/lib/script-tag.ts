@@ -2,9 +2,9 @@
 // Setup alike. The docs' script-tag test holds this file to the current
 // release's file and hash, so a release that forgets it fails there rather
 // than on a customer's site.
-export const SCRIPT_SRC = "https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js";
+export const SCRIPT_SRC = "https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.10.0/dist/script.js";
 export const SCRIPT_INTEGRITY =
-    "sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74";
+    "sha384-5QS+miBy7721HtPI3ukijwJsNF84f2N+wFIS2TOgLSsV5l8d45RKicW1EHqDFp4i";
 
 // With an endpoint, a self-hosted copy's own address: the script sends there
 // rather than to analyticstrend.com. With storage, the project's Storage

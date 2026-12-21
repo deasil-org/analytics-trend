@@ -1,6 +1,6 @@
 ---
 description: "AnalyticsTrend in eine Website einbauen, mit dem Web-SDK aus npm oder einem Script-Tag, und Seitenaufrufe, Links, Formulare und eigene Ereignisse zählen."
-source: 2d9bc2600449f881
+source: 35668721e250bf0c
 ---
 
 # Auf einer Website installieren
@@ -49,8 +49,8 @@ ein einziges Tag hinzu, im `<head>`:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
+  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.10.0/dist/script.js"
+  integrity="sha384-5QS+miBy7721HtPI3ukijwJsNF84f2N+wFIS2TOgLSsV5l8d45RKicW1EHqDFp4i"
   crossorigin="anonymous"
   data-write-key="wk_your_key_here"
   defer
@@ -65,7 +65,7 @@ data-Attribute, darunter Linkklicks und Downloads; siehe
 
 Die Version in der Adresse ist mit Absicht exakt. Eine veröffentlichte Version kann sich nie
 ändern, und der Wert `integrity` lässt den Browser alles außer genau dieser Datei ablehnen. unpkg
-liefert denselben Pfad als Ausweichquelle: `https://unpkg.com/@analyticstrend/web@0.9.0/dist/script.js`.
+liefert denselben Pfad als Ausweichquelle: `https://unpkg.com/@analyticstrend/web@0.10.0/dist/script.js`.
 
 **Was jsDelivr sieht.** Die Datei von jsDelivr zu laden heißt, dass der Browser jedes Besuchers sie
 bei jsDelivr anfragt, also sieht jsDelivr diese Anfrage, wie jedes CDN sie sehen würde. Wenn das

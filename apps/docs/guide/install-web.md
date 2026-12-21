@@ -47,8 +47,8 @@ other site where you cannot run `npm install`, add one tag to every page, in the
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
+  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.10.0/dist/script.js"
+  integrity="sha384-5QS+miBy7721HtPI3ukijwJsNF84f2N+wFIS2TOgLSsV5l8d45RKicW1EHqDFp4i"
   crossorigin="anonymous"
   data-write-key="wk_your_key_here"
   defer
@@ -62,7 +62,7 @@ link clicks and downloads; see [the script tag](/reference/web-sdk#the-script-ta
 
 The version in the address is exact on purpose. A published version can never change, and the
 `integrity` value makes the browser refuse anything but this exact file. unpkg serves the same
-path as a fallback: `https://unpkg.com/@analyticstrend/web@0.9.0/dist/script.js`.
+path as a fallback: `https://unpkg.com/@analyticstrend/web@0.10.0/dist/script.js`.
 
 **What jsDelivr sees.** Loading the file from jsDelivr means each visitor's browser asks
 jsDelivr for it, so jsDelivr sees that request as any CDN would. If that matters for your site,

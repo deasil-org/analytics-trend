@@ -1,6 +1,6 @@
 ---
 description: "Ajouter AnalyticsTrend à un site web avec le SDK web depuis npm ou une seule balise script, et compter les pages vues, les liens, les formulaires et vos propres événements."
-source: 2d9bc2600449f881
+source: 35668721e250bf0c
 ---
 
 # Installer sur un site web
@@ -50,8 +50,8 @@ page, dans le `<head>` :
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.9.0/dist/script.js"
-  integrity="sha384-IHJD1pTVx0egmy3kUmvYCynQK4QwU/095nmWv4UZrnroN07OF0hnlRNk2ITpEE74"
+  src="https://cdn.jsdelivr.net/npm/@analyticstrend/web@0.10.0/dist/script.js"
+  integrity="sha384-5QS+miBy7721HtPI3ukijwJsNF84f2N+wFIS2TOgLSsV5l8d45RKicW1EHqDFp4i"
   crossorigin="anonymous"
   data-write-key="wk_your_key_here"
   defer
@@ -66,7 +66,7 @@ lesquelles les clics sur les liens et les téléchargements ; voir
 
 La version dans l’adresse est exacte à dessein. Une version publiée ne peut jamais changer, et la
 valeur `integrity` fait refuser au navigateur tout autre fichier que celui-ci, exactement. unpkg
-sert le même chemin en secours : `https://unpkg.com/@analyticstrend/web@0.9.0/dist/script.js`.
+sert le même chemin en secours : `https://unpkg.com/@analyticstrend/web@0.10.0/dist/script.js`.
 
 **Ce que voit jsDelivr.** Charger le fichier depuis jsDelivr signifie que le navigateur de chaque
 visiteur le demande à jsDelivr, qui voit donc cette requête comme n’importe quel CDN la verrait. Si
