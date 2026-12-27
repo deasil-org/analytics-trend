@@ -20,11 +20,18 @@ export default {
     roleAskAdmin:
         "Tu rol en {account} es {role}. Pide a un admin el rol Escritura para crear proyectos.",
     projectName: "Nombre del proyecto",
+    projectNameHint: "El nombre con el que tu equipo lo conoce. Puedes cambiarlo más tarde.",
     whatMeasuring: "¿Qué vas a medir?",
     aWebsite: "Un sitio web",
+    websiteHint:
+        "Vistas de página, fuentes y objetivos, con una etiqueta script, npm, WordPress o Google Tag Manager.",
     anExtension: "Una extensión de navegador",
-    anApp: "Una aplicación: móvil, escritorio, servidor o juego, por HTTP",
+    extensionHint:
+        "Chrome y Firefox, compatible con Manifest V3, con las instalaciones y desinstalaciones contadas.",
+    anApp: "Una aplicación",
+    appHint: "Móvil, escritorio, servidor o juego, que envía sus eventos por HTTP.",
     createProject: "Crear proyecto",
+    nextStep: "Después: la clave de escritura del proyecto y cómo instalarlo.",
     couldNotCreate: "No se pudo crear el proyecto.",
     writeKey: "Clave de escritura",
     public: "Pública",

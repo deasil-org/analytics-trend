@@ -1,5 +1,16 @@
-import { Button, Radio, RadioGroup, TextField } from "deasil-components";
-import { RouteForm } from "../components/route-form.tsx";
+import {
+    Button,
+    FormActions,
+    FormMessage,
+    LinkButton,
+    Radio,
+    RadioGroup,
+    Text,
+    TextField,
+} from "deasil-components";
+import { Icon } from "deasil-components/icons";
+import { AppWindow, Globe, Puzzle, type LucideIcon } from "lucide-react";
+import { ItemHeader, ItemPage, RouteForm } from "../components/item-page.tsx";
 import { useT, type MetaArgs, metaT } from "../i18n/react.tsx";
 import { redirect, useActionData, useLoaderData } from "react-router";
 import { Shell } from "../components/shell.tsx";
@@ -15,6 +26,18 @@ export function meta({ matches = [] }: MetaArgs = {}) {
     return privateMeta(metaT(matches, "dashboard").t("newProject"));
 }
 
+// The kinds a project can be, each with what it covers.
+const KINDS: {
+    value: "web" | "extension" | "app";
+    icon: LucideIcon;
+    label: "aWebsite" | "anExtension" | "anApp";
+    hint: "websiteHint" | "extensionHint" | "appHint";
+}[] = [
+    { value: "web", icon: Globe, label: "aWebsite", hint: "websiteHint" },
+    { value: "extension", icon: Puzzle, label: "anExtension", hint: "extensionHint" },
+    { value: "app", icon: AppWindow, label: "anApp", hint: "appHint" },
+];
+
 export function NewProjectView({
     context,
     error,
@@ -24,57 +47,69 @@ export function NewProjectView({
 }) {
     const td = useT("dashboard");
     const tp = useT("projects");
-    const tc = useT("common");
+    const tl = useT("links");
+    const title = td("newProject");
     return (
         <Shell context={context} page="new-project">
-            <header className="page-header">
-                <div className="page-header-main">
-                    <nav aria-label={tc("breadcrumb")} className="breadcrumb">
-                        <ol>
-                            <li>
-                                <a href="/projects">{td("projects")}</a>
-                            </li>
-                            <li aria-current="page">{td("newProject")}</li>
-                        </ol>
-                    </nav>
-                    <h1>{td("newProject")}</h1>
-                    <p className="page-header-meta muted">{tp("onePerProduct")}</p>
-                </div>
-            </header>
-
-            {error ? <p role="alert">{error}</p> : null}
-
-            {!atLeast(context.me.account.role, "write") ? (
-                // Said plainly rather than offering a form the API would refuse.
-                <p>
-                    {tp("roleAskAdmin", {
-                        account: context.me.account.name,
-                        role: roleLabel(context.me.account.role, td),
-                    })}
-                </p>
-            ) : (
-                <div className="panel page-panel form-panel">
-                    <div className="panel-body">
-                        <RouteForm>
+            <ItemPage>
+                <ItemHeader
+                    back={{ href: "/projects", label: tl("backToProjects") }}
+                    title={title}
+                    description={tp("onePerProduct")}
+                />
+                {!atLeast(context.me.account.role, "write") ? (
+                    // Said plainly rather than offering a form the API would refuse.
+                    <Text>
+                        {tp("roleAskAdmin", {
+                            account: context.me.account.name,
+                            role: roleLabel(context.me.account.role, td),
+                        })}
+                    </Text>
+                ) : (
+                    <>
+                        {error ? <FormMessage tone="danger" title={error} /> : null}
+                        <RouteForm aria-label={title}>
                             <TextField
                                 label={tp("projectName")}
+                                description={tp("projectNameHint")}
                                 name="name"
                                 isRequired
                                 maxLength={80}
                                 autoComplete="off"
                             />
 
-                            <RadioGroup label={tp("whatMeasuring")} name="kind" defaultValue="web">
-                                <Radio value="web">{tp("aWebsite")}</Radio>
-                                <Radio value="extension">{tp("anExtension")}</Radio>
-                                <Radio value="app">{tp("anApp")}</Radio>
-                            </RadioGroup>
+                            {/* Cards rather than a bare list: each kind says what it
+                                covers, so the choice is made knowing what follows. */}
+                            <div className="kind-choice">
+                                <RadioGroup
+                                    label={tp("whatMeasuring")}
+                                    name="kind"
+                                    defaultValue="web"
+                                >
+                                    {KINDS.map(({ value, icon, label, hint }) => (
+                                        <Radio key={value} value={value} description={tp(hint)}>
+                                            <span className="kind-choice-label">
+                                                <Icon icon={icon} size="sm" />
+                                                {tp(label)}
+                                            </span>
+                                        </Radio>
+                                    ))}
+                                </RadioGroup>
+                            </div>
 
-                            <Button type="submit">{tp("createProject")}</Button>
+                            <FormActions>
+                                <Button type="submit">{tp("createProject")}</Button>
+                                <LinkButton variant="outlined" href="/projects">
+                                    {td("cancel")}
+                                </LinkButton>
+                            </FormActions>
+                            <Text size="sm" muted>
+                                {tp("nextStep")}
+                            </Text>
                         </RouteForm>
-                    </div>
-                </div>
-            )}
+                    </>
+                )}
+            </ItemPage>
         </Shell>
     );
 }
