@@ -32,7 +32,7 @@ export function CopyButton({
 
     return (
         <span className="copy">
-            <Button variant="plain" size="sm" onPress={copy}>
+            <Button variant="outlined" size="sm" onPress={copy}>
                 {copied ? t("copied") : label}
             </Button>
             <span className="visually-hidden" aria-live="polite">

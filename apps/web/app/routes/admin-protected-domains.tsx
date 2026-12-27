@@ -65,7 +65,7 @@ export function ProtectedDomainsView({
                                 <input type="hidden" name="domain" value={domain} />
                                 <Button
                                     type="submit"
-                                    variant="plain"
+                                    variant="outlined"
                                     size="sm"
                                     aria-label={`Remove ${domain}`}
                                 >

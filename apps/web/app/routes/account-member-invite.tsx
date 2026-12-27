@@ -76,7 +76,7 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                     <InvitationLink link={link}>
                         <div className="shown-once-next">
                             <LinkButton href={BACK}>{ta("backToMembers")}</LinkButton>
-                            <LinkButton variant="plain" href={`${BACK}/invite`}>
+                            <LinkButton variant="outlined" href={`${BACK}/invite`}>
                                 {ta("inviteAnother")}
                             </LinkButton>
                         </div>
@@ -153,7 +153,7 @@ export function InviteView({ context, result }: { context: AccountContext; resul
                             />
                             <FormActions>
                                 <Button type="submit">{ta("createInvitation")}</Button>
-                                <LinkButton variant="plain" href={BACK}>
+                                <LinkButton variant="outlined" href={BACK}>
                                     {ta("cancel")}
                                 </LinkButton>
                             </FormActions>

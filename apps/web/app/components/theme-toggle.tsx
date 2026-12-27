@@ -49,7 +49,7 @@ export function ThemeToggle({ variant = "text" }: { variant?: "text" | "icon" })
                             <Icon icon={Sun} size="md" className="theme-icon theme-icon-sun" />
                         </Button>
                     ) : (
-                        <Button variant="plain" size="sm">
+                        <Button variant="outlined" size="sm">
                             {t("theme")}
                         </Button>
                     )

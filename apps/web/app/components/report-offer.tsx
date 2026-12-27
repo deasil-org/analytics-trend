@@ -43,7 +43,7 @@ export function ReportOffer({ accountId }: { accountId: string }) {
                     <input type="hidden" name="value" value="true" />
                     <Button type="submit">{t("turnOn")}</Button>
                 </Form>
-                <Button variant="plain" onPress={dismiss}>
+                <Button variant="outlined" onPress={dismiss}>
                     {t("notNow")}
                 </Button>
             </div>

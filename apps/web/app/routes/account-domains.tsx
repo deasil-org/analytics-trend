@@ -122,7 +122,7 @@ function DomainPanel({ domain }: { domain: DomainView }) {
                         <Button
                             type="submit"
                             aria-label={ta("removeNamed", { email: domain.domain })}
-                            variant="plain"
+                            variant="outlined"
                             size="sm"
                         >
                             {ta("remove")}

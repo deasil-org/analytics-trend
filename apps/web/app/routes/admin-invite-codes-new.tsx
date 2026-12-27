@@ -52,7 +52,7 @@ export function MintCodesView({
                         </Text>
                         <div className="shown-once-next">
                             <LinkButton href={BACK}>Back to invite codes</LinkButton>
-                            <LinkButton variant="plain" href={`${BACK}/new`}>
+                            <LinkButton variant="outlined" href={`${BACK}/new`}>
                                 Mint more
                             </LinkButton>
                         </div>
@@ -71,7 +71,7 @@ export function MintCodesView({
                             />
                             <FormActions>
                                 <Button type="submit">Mint codes</Button>
-                                <LinkButton variant="plain" href={BACK}>
+                                <LinkButton variant="outlined" href={BACK}>
                                     Cancel
                                 </LinkButton>
                             </FormActions>

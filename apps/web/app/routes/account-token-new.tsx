@@ -130,7 +130,7 @@ export function NewTokenView({
                             />
                             <FormActions>
                                 <Button type="submit">{ta("createTokenButton")}</Button>
-                                <LinkButton variant="plain" href={BACK}>
+                                <LinkButton variant="outlined" href={BACK}>
                                     {ta("cancel")}
                                 </LinkButton>
                             </FormActions>

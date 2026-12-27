@@ -133,7 +133,7 @@ export function GoalForm({
             </Text>
             <FormActions>
                 <Button type="submit">{goal ? ta("saveGoal") : ta("addGoal")}</Button>
-                <LinkButton variant="plain" href={cancelHref}>
+                <LinkButton variant="outlined" href={cancelHref}>
                     {td("cancel")}
                 </LinkButton>
             </FormActions>
