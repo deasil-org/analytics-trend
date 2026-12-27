@@ -17,7 +17,12 @@ import { latestState } from "./logins.ts";
 // three resets an hour) do not apply.
 
 export type HandResult =
-    | { ok: true; outcome: "sent" | "logged" | "failed"; error: string | null; to: string }
+    | {
+          ok: true;
+          outcome: "sent" | "logged" | "suppressed" | "failed";
+          error: string | null;
+          to: string;
+      }
     | { ok: false; status: 404 | 409; error: string };
 
 type HandInput = {
@@ -38,11 +43,7 @@ const LAST_RECORD = {
 // its answer into one the page can word.
 async function deliver(sendMail: MailSender, mail: Mail): Promise<HandResult> {
     try {
-        // A message a transport refused on purpose was not sent, which is what
-        // "logged" says to this page; the core's own sender never refuses.
-        const delivery = await sendMail(mail);
-        const outcome = delivery === "suppressed" ? "logged" : delivery;
-        return { ok: true, outcome, error: null, to: mail.to };
+        return { ok: true, outcome: await sendMail(mail), error: null, to: mail.to };
     } catch (error) {
         return {
             ok: true,

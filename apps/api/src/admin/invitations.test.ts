@@ -154,6 +154,33 @@ describe("resendInvitation", () => {
         expect(original.id).not.toBe(open[0]!.id);
     });
 
+    it("reports a suppressed address as suppressed and does not stamp it as emailed", async () => {
+        const { account, op, invite } = await seed();
+        await invite(`bob${DOMAIN}`);
+        const latest = await prisma.invitation.findFirstOrThrow({
+            where: { accountId: account.id, email: `bob${DOMAIN}`, revokedAt: null },
+        });
+
+        const result = await resendInvitation({
+            invitationId: latest.id,
+            operatorId: op.id,
+            sendMail: async () => "suppressed",
+            log,
+            appUrl: APP_URL,
+        });
+
+        expect(result).toEqual({
+            ok: true,
+            outcome: "suppressed",
+            error: null,
+            to: `bob${DOMAIN}`,
+        });
+        const open = await prisma.invitation.findFirstOrThrow({
+            where: { accountId: account.id, revokedAt: null, acceptedAt: null },
+        });
+        expect(open.emailedAt).toBeNull();
+    });
+
     it("answers 404 for an unknown or closed invitation", async () => {
         const { op, invite } = await seed();
         const closed = await invite(`bob${DOMAIN}`);

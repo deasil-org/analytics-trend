@@ -214,6 +214,15 @@ describe("loginDetail", () => {
         ]);
     });
 
+    it("shows a suppressed email as suppressed, not as sent or logged", async () => {
+        const { alone } = await seed();
+        await record(alone, "confirmation", "suppressed", at("2026-10-05T12:00:00Z"));
+
+        const detail = await loginDetail(alone.id);
+        expect(detail!.login.confirmation).toMatchObject({ status: "suppressed" });
+        expect(detail!.history[0]!.outcome).toBe("suppressed");
+    });
+
     it("is null for an unknown id", async () => {
         expect(await loginDetail("no-such-login")).toBeNull();
     });

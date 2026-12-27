@@ -130,7 +130,9 @@ export type NoticeResult = {
 /**
  * Without send, counts who would get the notice, by language, and sends
  * nothing. With send, sends each one and remembers it once the mail went out
- * (or, with no mail provider, was written to the log); a failure is logged,
+ * (or, with no mail provider, was written to the log; a delivery a
+ * transport held back because the address is on a do-not-send list counts as
+ * done too, so the notice is not retried forever); a failure is logged,
  * counted and tried again on the next run.
  */
 export async function sendStorageNotice(input: {
@@ -150,7 +152,9 @@ export async function sendStorageNotice(input: {
     const appUrl = input.appUrl ?? DEFAULT_APP_URL;
     for (const person of people) {
         try {
-            // "sent", or "logged" with no mail provider; a failure throws.
+            // "sent", "logged" with no mail provider, or "suppressed" when the address
+            // is on a do-not-send list; all three are remembered so the notice is
+            // not retried. A failure throws.
             await input.sendMail(storageNoticeMail(person, { appUrl, now: input.now }));
             await prisma.noticeSent.create({
                 data: {

@@ -7,7 +7,7 @@ import { TWO_FACTOR_SELECT, twoFactorState, type TwoFactorState } from "../two-f
 export const LOGINS_PER_PAGE = 100;
 
 export type EmailState = {
-    status: "sent" | "logged" | "failed" | "not-recorded";
+    status: "sent" | "logged" | "suppressed" | "failed" | "not-recorded";
     at: string;
     error: string | null;
 } | null;
@@ -43,7 +43,7 @@ export function latestState(
     }
     if (!latestRecord) return null;
     return {
-        status: latestRecord.outcome as "sent" | "logged" | "failed",
+        status: latestRecord.outcome as "sent" | "logged" | "suppressed" | "failed",
         at: latestRecord.createdAt.toISOString(),
         error: latestRecord.error,
     };

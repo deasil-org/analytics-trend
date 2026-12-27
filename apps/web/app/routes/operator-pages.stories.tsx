@@ -58,6 +58,14 @@ const HISTORY: HistoryRow[] = [
     },
     {
         kind: "confirmation",
+        outcome: "suppressed",
+        late: false,
+        error: null,
+        operatorEmail: null,
+        at: "2026-10-04T12:00:00.000Z",
+    },
+    {
+        kind: "confirmation",
         outcome: "logged",
         late: false,
         error: null,
