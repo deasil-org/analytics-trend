@@ -7,7 +7,9 @@ import { useNavigation, useSubmit } from "react-router";
  * route's action without leaving the page, so a refusal comes back beside what
  * was typed. It is an ordinary form that posts, so it still sends where the
  * script has not loaded. While one send is on its way the form is busy, its
- * submit button shows it, and a second press does nothing.
+ * submit button shows it, and a second press does nothing. That lasts until the
+ * page the answer leads to has loaded: a sign-in code sent again in between is
+ * already used, and would send a person who had signed in back to the start.
  */
 export function RouteForm({
     children,
@@ -19,7 +21,7 @@ export function RouteForm({
         <Form
             {...props}
             method="post"
-            isPending={navigation.state === "submitting"}
+            isPending={navigation.state !== "idle" && navigation.formMethod === "POST"}
             onSubmit={(event: FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
                 // The button that was pressed, so its own name and value are sent too.

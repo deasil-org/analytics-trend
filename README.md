@@ -113,6 +113,12 @@ the rollup job deliberately operates across every project. A wave of database co
 failures across unrelated files almost always means Docker stopped rather than that
 anything broke.
 
+### Before a push
+
+Pushing runs every check first, through a hook that `pnpm install` turns on: a push with a
+failing test stops, and names it. `node scripts/pre-push.mjs --now` runs them without
+pushing. It includes the browser tests, so fetch Chromium first, as below.
+
 ### Browser tests
 
 `pnpm test:browser` runs `apps/web/e2e` under Playwright, apart from `pnpm test`, which needs

@@ -60,7 +60,7 @@ test.beforeAll(async () => {
     await expect
         .poll(
             () =>
-                fetch(`${SITE}/pricing`).then(
+                fetch(`${SITE}/login`).then(
                     (answer) => answer.status,
                     () => 0,
                 ),
@@ -158,7 +158,9 @@ test("a pass that has run out is replaced without a press", async ({ page }) => 
 
 test("the site's own link to the demo is the press", async ({ page }) => {
     const loaded = pagesAskedFor(page);
-    await page.goto(`${SITE}/`);
+    // The page for an address that is not there: the one screen of this app that
+    // still has the site's menu, since the home page and pricing left it.
+    await page.goto(`${SITE}/no-such-page`);
     loaded.length = 0;
     await page.getByRole("link", { name: "Live demo" }).first().click();
     await expect(demoScreen(page)).toBeVisible();
