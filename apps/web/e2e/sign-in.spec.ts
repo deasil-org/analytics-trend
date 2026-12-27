@@ -151,6 +151,11 @@ test("signs in with a recovery code", async ({ page }) => {
 test("signs in by typing the code and clicking Continue", async ({ page }) => {
     const sent = await enterPassword(page);
     await page.locator('input[name="code"]').pressSequentially(await nextCode(), { delay: 40 });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    // The code has sent itself, so the button is busy or already gone, as a
+    // person's own press can find it: press without waiting for it to be ready.
+    await page
+        .getByRole("button", { name: "Continue", exact: true })
+        .click({ force: true, timeout: 2_000 })
+        .catch(() => {});
     await expectSignedInAfterOneSend(page, sent);
 });

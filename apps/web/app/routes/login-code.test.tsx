@@ -1,8 +1,9 @@
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { createMemoryRouter, redirect, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
-import { renderRoute, renderSending } from "../lib/render.tsx";
+import { renderRoute, renderSending, withMessages } from "../lib/render.tsx";
 import { json, mockApi } from "../lib/test-fixtures.ts";
 import { action, LoginCodeForm } from "./login-code.tsx";
 
@@ -21,6 +22,46 @@ describe("sending a code", () => {
         await user.keyboard("{Enter}");
         await user.click(screen.getByRole("button", { name: "Continue" }));
         expect(sends()).toBe(1);
+    });
+
+    it("sends nothing more while the page it signs in to is loading", async () => {
+        let sends = 0;
+        let loading = false;
+        const router = createMemoryRouter(
+            [
+                {
+                    path: "/login/code",
+                    element: withMessages(
+                        <LoginCodeForm
+                            email="pat@acme.test"
+                            error={null}
+                            recovery={false}
+                            next={null}
+                        />,
+                    ),
+                    action: () => {
+                        sends += 1;
+                        return redirect("/projects");
+                    },
+                },
+                {
+                    path: "/projects",
+                    element: null,
+                    loader: () => {
+                        loading = true;
+                        return new Promise(() => {});
+                    },
+                },
+            ],
+            { initialEntries: ["/login/code"] },
+        );
+        render(<RouterProvider router={router} />);
+        const user = userEvent.setup();
+        await user.type(screen.getByLabelText("Code"), "123456");
+        await waitFor(() => expect(loading).toBe(true));
+        await user.keyboard("{Enter}");
+        await user.click(screen.getByRole("button", { name: "Continue" }));
+        expect(sends).toBe(1);
     });
 
     it("sends the next code once the last one is answered", async () => {
