@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "packages/*"
 # pnpm blocks dependency postinstall/build scripts until approved. These
 # are first-party tooling our build genuinely needs.
 allowBuilds:

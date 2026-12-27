@@ -26,6 +26,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY apps/docs/package.json apps/docs/package.json
+COPY packages/mailer/package.json packages/mailer/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
@@ -58,6 +59,12 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=build /app/apps/api/dist ./apps/api/dist
+# The mailer workspace package: node_modules/@analytics-trend/mailer is a link
+# to this folder, so the folder has to exist here, with its own dependencies
+# and the build that its package.json points the runtime at.
+COPY --from=build /app/packages/mailer/package.json ./packages/mailer/package.json
+COPY --from=build /app/packages/mailer/node_modules ./packages/mailer/node_modules
+COPY --from=build /app/packages/mailer/dist ./packages/mailer/dist
 COPY --from=build /app/apps/api/data ./apps/api/data
 # Carried so an operator can refresh the location database in a running
 # container: node scripts/fetch-geoip.mjs

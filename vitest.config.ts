@@ -4,6 +4,7 @@ export default defineConfig({
     test: {
         projects: [
             "apps/*",
+            "packages/*",
             // Checks on how the Compose stack is wired. Lives at the root because it
             // is about the deployment, not about any one app or package.
             { test: { name: "compose", include: ["compose.test.ts"], environment: "node" } },

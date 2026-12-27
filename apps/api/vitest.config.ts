@@ -1,6 +1,9 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+    // Run the mailer package from its source, not its build, so a test never
+    // sees stale output (see packages/mailer/README.md).
+    resolve: { conditions: ["source"] },
     test: {
         environment: "node",
         setupFiles: ["./vitest.setup.ts"],

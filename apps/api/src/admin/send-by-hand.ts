@@ -38,7 +38,11 @@ const LAST_RECORD = {
 // its answer into one the page can word.
 async function deliver(sendMail: MailSender, mail: Mail): Promise<HandResult> {
     try {
-        return { ok: true, outcome: await sendMail(mail), error: null, to: mail.to };
+        // A message a transport refused on purpose was not sent, which is what
+        // "logged" says to this page; the core's own sender never refuses.
+        const delivery = await sendMail(mail);
+        const outcome = delivery === "suppressed" ? "logged" : delivery;
+        return { ok: true, outcome, error: null, to: mail.to };
     } catch (error) {
         return {
             ok: true,

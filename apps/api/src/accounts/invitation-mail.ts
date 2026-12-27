@@ -53,7 +53,11 @@ export async function emailInvitation(input: {
     };
     let outcome: "sent" | "logged";
     try {
-        outcome = await input.sendMail(mail);
+        // A message a transport refused on purpose was not sent, which is
+        // what "logged" says to this screen; the core's own sender never
+        // refuses.
+        const delivery = await input.sendMail(mail);
+        outcome = delivery === "suppressed" ? "logged" : delivery;
     } catch (error) {
         input.log.error({ err: error, to: mail.to }, `email not sent: ${mail.subject}`);
         return {
