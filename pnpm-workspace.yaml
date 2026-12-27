@@ -26,3 +26,23 @@ minimumReleaseAgeExclude:
   - "@analyticstrend/*"
   - brace-expansion@5.1.4
   - hono@4.13.24
+
+# Patched releases of packages that others bring in, where the parent still asks
+# for a vulnerable one. Each names the vulnerable versions, or the parent, and
+# can be removed once the parent moves past them.
+overrides:
+  "domutils@<4.1.0": "4.1.2"
+  "effect@<3.22.1": "3.22.6"
+  "fast-uri@>=3.0.0 <3.1.9": "3.1.9"
+  "fast-uri@>=4.0.0 <4.2.3": "4.2.4"
+  "hono@<4.13.26": "4.13.27"
+  "mysql2@<3.25.0": "3.27.0"
+  "parse5@>=7.0.0 <8.1.1": "8.1.1"
+  "semver@>=6.0.0 <6.3.2": "6.3.2"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+  "source-map-js@<1.2.2": "1.2.4"
+  # VitePress 1 asks for vite 5, which gets no more fixes. Named by parent: by
+  # version, it would also narrow the vite that vitest and Storybook accept.
+  "vitepress>vite": "6.4.6"
+  "@vitejs/plugin-vue>vite": "6.4.6"
+  "ws@>=8.0.0 <8.23.0": "8.23.4"
