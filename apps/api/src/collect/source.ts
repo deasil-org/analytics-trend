@@ -126,6 +126,27 @@ const CLICK_ID_SOURCES = new Map<string, { name: string; channel: string }>([
     ["fbclid", { name: "Facebook", channel: CHANNELS.paidSocial }],
 ]);
 
+// Google Ads puts the same gclid on a click from a YouTube ad as on one from a
+// search, so the referrer is what tells them apart. Named and filed as the
+// referrer dataset has YouTube, so its ads and its ordinary links are one source.
+const YOUTUBE_HOSTS = new Set(["youtube.com", "m.youtube.com", "youtu.be"]);
+const YOUTUBE_ADS = { name: "Youtube", channel: CHANNELS.paidSocial };
+
+function paidSourceOf(
+    clickId: string | undefined,
+    referrer: string | undefined,
+): { name: string; channel: string } | undefined {
+    if (!clickId) return undefined;
+    if (
+        clickId === "gclid" &&
+        referrer &&
+        hostKeys(referrer).some((key) => YOUTUBE_HOSTS.has(key))
+    ) {
+        return YOUTUBE_ADS;
+    }
+    return CLICK_ID_SOURCES.get(clickId);
+}
+
 // Spellings of one source that must not become separate rows. The names on the
 // right deliberately match the vocabulary of the hostname dataset, so that a
 // visit tagged utm_source=fb and a visit referred by facebook.com land on the
@@ -220,8 +241,7 @@ export function resolveSource(
         };
     }
 
-    const clickId = str(props.$click_id);
-    const paid = clickId ? CLICK_ID_SOURCES.get(clickId) : undefined;
+    const paid = paidSourceOf(str(props.$click_id), referrer);
     if (paid) {
         return { source: paid.name, channel: paid.channel, ...tags, referrer: referrerKey };
     }

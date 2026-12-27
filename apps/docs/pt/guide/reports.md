@@ -1,6 +1,6 @@
 ---
 description: O que mostram os relatórios Visão geral, Páginas, Origens, Referências, Eventos, Metas, Funis, Locais, Dispositivos e Retenção, como escolher um período e filtrá-los, e como eles contam.
-source: 428d0c02c12ae381
+source: d5f655915a3ee15e
 ---
 
 # Lendo seus relatórios
@@ -116,7 +116,9 @@ De onde vieram os visitantes, para sites. Agrupe a tabela por:
 
 - **Canal**: o tipo de origem, como Organic Search, Paid Search, Social, Paid Social, Email,
   AI Assistants, Referral ou Direct. AI Assistants são visitas de assistentes de chat, como
-  ChatGPT, Perplexity, Gemini ou Copilot, cheguem com uma referência ou com um link marcado.
+  ChatGPT, Perplexity, Gemini ou Copilot, cheguem com uma referência ou com um link marcado. Um
+  anúncio clicado no YouTube é Paid Social quando o navegador informa que a visita veio de lá;
+  marque o link do anúncio para ter certeza, e para dar nome à campanha.
 - **Origem**: o site ou a rede em si, como o Google ou um blog específico.
 - **Mídia**: o `utm_medium` com que um link foi marcado, como `email` ou `cpc`, como foi escrito.
 - **Campanha**: o `utm_campaign` com que um link foi marcado.

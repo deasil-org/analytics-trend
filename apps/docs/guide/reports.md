@@ -107,7 +107,8 @@ Where visitors came from, for websites. Group the table by:
 - **Channel**: the kind of source, such as Organic Search, Paid Search, Social, Paid Social,
   Email, AI Assistants, Referral or Direct. AI Assistants are visits from chat assistants,
   such as ChatGPT, Perplexity, Gemini or Copilot, whether they arrive with a referrer
-  or a tagged link.
+  or a tagged link. An ad clicked on YouTube is Paid Social when the browser says the visit
+  came from there; tag the ad's link to be sure of it, and to name the campaign.
 - **Source**: the site or network itself, such as Google or a particular blog.
 - **Medium**: the `utm_medium` a link was tagged with, such as `email` or `cpc`, as written.
 - **Campaign**: the `utm_campaign` a link was tagged with.

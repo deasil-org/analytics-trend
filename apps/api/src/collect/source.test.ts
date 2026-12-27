@@ -51,6 +51,40 @@ describe("resolveSource", () => {
         });
     });
 
+    it("names YouTube for an ad clicked there, which Google Ads marks with a gclid too", () => {
+        // The name is the referrer dataset's, so an ad and an ordinary link share a row.
+        for (const host of ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"]) {
+            expect(resolve({ $click_id: "gclid", $referrer: host })).toMatchObject({
+                source: "Youtube",
+                channel: "Paid Social",
+                referrer: host,
+            });
+        }
+    });
+
+    it("keeps Google for a gclid from anywhere else, and a click identifier of another network", () => {
+        expect(resolve({ $click_id: "gclid", $referrer: "www.google.com" })).toMatchObject({
+            source: "Google",
+            channel: "Paid Search",
+        });
+        expect(resolve({ $click_id: "gclid", $referrer: "notyoutube.com" }).source).toBe("Google");
+        expect(resolve({ $click_id: "msclkid", $referrer: "youtube.com" }).source).toBe(
+            "Microsoft",
+        );
+    });
+
+    it("prefers a tagged link over a YouTube ad's click identifier", () => {
+        expect(
+            resolve({
+                $utm_source: "youtube",
+                $utm_medium: "paid-social",
+                $utm_campaign: "intro",
+                $click_id: "gclid",
+                $referrer: "youtube.com",
+            }),
+        ).toMatchObject({ source: "Youtube", channel: "Paid Social", campaign: "intro" });
+    });
+
     it("maps a known referrer hostname to its canonical name and channel", () => {
         expect(resolve({ $referrer: "www.google.com" })).toMatchObject({
             source: "Google",

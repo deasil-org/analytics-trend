@@ -1,6 +1,6 @@
 ---
 description: Qué muestran los informes Resumen, Páginas, Fuentes, Referencias, Eventos, Objetivos, Embudos, Ubicaciones, Dispositivos y Retención, cómo elegir un periodo y filtrarlos, y cómo cuentan.
-source: 428d0c02c12ae381
+source: d5f655915a3ee15e
 ---
 
 # Leer tus informes
@@ -119,7 +119,9 @@ De dónde vinieron los visitantes, para sitios web. Agrupa la tabla por:
 
 - **Canal**: el tipo de fuente, como Organic Search, Paid Search, Social, Paid Social, Email,
   AI Assistants, Referral o Direct. AI Assistants son visitas de asistentes de chat, como ChatGPT,
-  Perplexity, Gemini o Copilot, lleguen con una referencia o con un enlace etiquetado.
+  Perplexity, Gemini o Copilot, lleguen con una referencia o con un enlace etiquetado. Un anuncio
+  en el que se hace clic en YouTube es Paid Social cuando el navegador indica que la visita viene
+  de allí; etiqueta el enlace del anuncio para asegurarte, y para dar nombre a la campaña.
 - **Fuente**: el sitio o la red en sí, como Google o un blog concreto.
 - **Medio**: el `utm_medium` con el que se etiquetó un enlace, como `email` o `cpc`, tal como se
   escribió.

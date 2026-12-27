@@ -1,6 +1,6 @@
 ---
 description: Ce que montrent les rapports Vue d’ensemble, Pages, Sources, Sites référents, Événements, Objectifs, Entonnoirs, Lieux, Appareils et Rétention, comment choisir une période et les filtrer, et comment ils comptent.
-source: 428d0c02c12ae381
+source: d5f655915a3ee15e
 ---
 
 # Lire vos rapports
@@ -123,7 +123,9 @@ D’où viennent les visiteurs, pour les sites web. Regroupez le tableau par :
 - **Canal** : le type de source, comme Organic Search, Paid Search, Social, Paid Social, Email,
   AI Assistants, Referral ou Direct. AI Assistants, ce sont les visites venant d’assistants
   conversationnels, comme ChatGPT, Perplexity, Gemini ou Copilot, qu’elles arrivent avec un
-  référent ou un lien balisé.
+  référent ou un lien balisé. Une publicité cliquée sur YouTube compte dans Paid Social quand le
+  navigateur indique que la visite en vient ; balisez le lien de la publicité pour en être sûr, et
+  pour nommer la campagne.
 - **Source** : le site ou le réseau lui-même, comme Google ou un blog en particulier.
 - **Support** : le `utm_medium` avec lequel un lien a été balisé, comme `email` ou `cpc`, tel
   qu’il a été écrit.
