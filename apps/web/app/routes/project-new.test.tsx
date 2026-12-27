@@ -1,4 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { loadMessages } from "../i18n/messages.server.ts";
+import { MessagesProvider } from "../i18n/react.tsx";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
@@ -154,5 +157,34 @@ describe("the new project page, laid out like every other page", () => {
             <NewProjectView context={asRole(ACCOUNT, "write")} error={null} />,
         );
         await expectNoAxeViolations(container);
+    });
+});
+
+// The root sends a page under /projects only the common, dashboard and
+// projects words, so a word from any other catalog fails the page in
+// production while a test with every catalog passes.
+describe("the new project page, with only the words its path is sent", () => {
+    it("renders from the common, dashboard and projects catalogs alone", () => {
+        const router = createMemoryRouter(
+            [
+                {
+                    path: "*",
+                    element: (
+                        <MessagesProvider
+                            locale="en"
+                            messages={loadMessages("en", ["common", "dashboard", "projects"])}
+                        >
+                            <NewProjectView context={asRole(ACCOUNT, "write")} error={null} />
+                        </MessagesProvider>
+                    ),
+                },
+            ],
+            { initialEntries: ["/projects/new"] },
+        );
+        render(<RouterProvider router={router} />);
+        expect(screen.getByRole("link", { name: "Back to your projects" })).toHaveAttribute(
+            "href",
+            "/projects",
+        );
     });
 });

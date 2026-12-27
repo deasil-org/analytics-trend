@@ -14,6 +14,7 @@ export default {
     createAProject: "Create a project",
     noProjectsShared:
         "No projects have been shared with you in this account yet. An Admin can add some.",
+    backToProjects: "Back to your projects",
     onePerProduct: "One project per website, extension or app. You can create as many as you need.",
     roleAskAdmin:
         "Your role in {account} is {role}. Ask an admin for the Write role to create projects.",

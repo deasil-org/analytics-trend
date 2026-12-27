@@ -15,6 +15,7 @@ export default {
     createAProject: "Créer un projet",
     noProjectsShared:
         "Aucun projet de ce compte n’a encore été partagé avec vous. Un Admin peut en ajouter.",
+    backToProjects: "Retour à vos projets",
     onePerProduct:
         "Un projet par site web, extension ou application. Vous pouvez en créer autant que nécessaire.",
     roleAskAdmin:

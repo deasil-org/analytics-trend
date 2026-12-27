@@ -47,13 +47,12 @@ export function NewProjectView({
 }) {
     const td = useT("dashboard");
     const tp = useT("projects");
-    const tl = useT("links");
     const title = td("newProject");
     return (
         <Shell context={context} page="new-project">
             <ItemPage>
                 <ItemHeader
-                    back={{ href: "/projects", label: tl("backToProjects") }}
+                    back={{ href: "/projects", label: tp("backToProjects") }}
                     title={title}
                     description={tp("onePerProduct")}
                 />
