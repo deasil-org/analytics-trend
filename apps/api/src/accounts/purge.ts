@@ -233,7 +233,7 @@ if (isEntrypoint(import.meta.filename)) {
         const { createPluginContexts } = await import("../plugins/context.ts");
         const { createPluginHost } = await import("../plugins/host.ts");
         const { plugins } = await import("../plugins.ts");
-        const { createMailSender } = await import("../mail/send.ts");
+        const { chooseMailTransport } = await import("../mail/transport.ts");
         const { recordingSender } = await import("../mail/record.ts");
         const log = {
             info: console.log,
@@ -241,10 +241,25 @@ if (isEntrypoint(import.meta.filename)) {
             warn: console.warn,
             child: () => log,
         };
-        const sendMail = recordingSender(createMailSender(), log);
         const { DEFAULT_APP_URL } = await import("./password-reset.ts");
         const appUrl = (process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");
-        const contexts = createPluginContexts({ sendMail, appUrl, log: log as never });
+        // The transport, if a plug-in replaces it, shares the plug-ins' pool, which the
+        // contexts below make; so it is looked up late.
+        const sendMail = recordingSender(
+            chooseMailTransport({
+                entries: plugins,
+                log,
+                production: process.env.NODE_ENV === "production",
+                appUrl,
+                pool: () => contexts.pool(),
+            }),
+            log,
+        );
+        const contexts: ReturnType<typeof createPluginContexts> = createPluginContexts({
+            sendMail,
+            appUrl,
+            log: log as never,
+        });
         const host = createPluginHost(plugins, contexts.contextFor, log);
         await host.ready();
         const result = await deleteAccount(accountId, confirmName, {

@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Locale } from "../i18n/locale.ts";
 import type { MailLayout, MailParts } from "../mail/emails/plugin-layout.tsx";
+import type { MailSender } from "@analytics-trend/mailer";
 import type { Delivery, Mail } from "../mail/send.ts";
 
 // What a plug-in may add to the core. Every point is optional. The public
@@ -81,7 +82,25 @@ export type PluginContext = {
     removeCollectedData(accountId: string): Promise<void>;
 };
 
+/** What the core gives an entry that replaces the mail transport. */
+export type MailTransportInput = {
+    /** The core's database, the same small pool the plug-ins share. Made on first use. */
+    pool: pg.Pool;
+    log: PluginLog;
+    production: boolean;
+    appUrl: string;
+    /** The core's own SMTP sender, for a transport that wants to fall back on it or wrap it. */
+    base: MailSender<string>;
+};
+
 export type ApiPluginEntry = {
     name: string;
     create(context: PluginContext): ApiPlugin | Promise<ApiPlugin>;
+    /**
+     * Replaces the core's SMTP transport for all of the core's mail, from the API and from every
+     * command. The email record still wraps it, so every message is logged as it is today. Asked
+     * once, on the first email; if it fails, the core logs that and sends by SMTP. At most one
+     * entry may provide it: two stop the server from starting.
+     */
+    mailTransport?(input: MailTransportInput): Promise<MailSender<string>>;
 };

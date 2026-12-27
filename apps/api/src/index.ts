@@ -5,8 +5,7 @@ import { prisma } from "./db.ts";
 import { fillDemoIfOn } from "./demo/fill.ts";
 import { fillUnfilledGoals } from "./goals/rollup.ts";
 import { resumeImports } from "./imports/job.ts";
-import { recordingSender } from "./mail/record.ts";
-import { createMailSender } from "./mail/send.ts";
+import { commandMail } from "./mail/transport.ts";
 import { runReturnEmails } from "./notifications/run.ts";
 import { checkWebflowAccess } from "./webflow/sweep.ts";
 import { editionOf } from "./edition.ts";
@@ -30,7 +29,10 @@ const ROLLUP_INTERVAL_MS = 60 * 60 * 1000;
 // from raw events anyway.
 // Its own recorded sender, as the app's routes have, so these emails appear
 // in the operator's email record too.
-const sendMail = recordingSender(createMailSender(), app.log);
+// A transport a plug-in provides gets a small pool of its own here, closed with the app.
+const mail = commandMail({});
+const sendMail = mail.sendMail;
+app.addHook("onClose", async () => mail.close());
 const appUrl = process.env.APP_URL ?? DEFAULT_APP_URL;
 
 // Imports queued, or cut short by a restart, start or resume.

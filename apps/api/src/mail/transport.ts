@@ -1,0 +1,98 @@
+import type { MailSender as AnyKindSender } from "@analytics-trend/mailer";
+import pg from "pg";
+import { DEFAULT_APP_URL } from "../accounts/password-reset.ts";
+import { plugins } from "../plugins.ts";
+import type { ApiPluginEntry, PluginLog } from "../plugins/types.ts";
+import { recordingSender } from "./record.ts";
+import { createMailSender, type MailSender } from "./send.ts";
+
+// Which transport carries the core's mail: the SMTP sender, unless one plug-in
+// replaces it. The record (mail/record.ts) wraps whatever this returns.
+
+export const NO_TRANSPORT_MESSAGE =
+    "No mail transport is set up, so nothing would reach an inbox. Configure mail first.";
+
+export function chooseMailTransport(input: {
+    entries: readonly ApiPluginEntry[];
+    log: PluginLog;
+    production: boolean;
+    appUrl: string;
+    // A function, so a build with no plug-in that replaces the transport opens
+    // no connection for it.
+    pool: () => pg.Pool;
+    env?: NodeJS.ProcessEnv;
+}): MailSender {
+    const providers = input.entries.filter((entry) => entry.mailTransport);
+    if (providers.length > 1) {
+        throw new Error(
+            `Two plug-ins replace the mail transport: ${providers.map((entry) => entry.name).join(", ")}.`,
+        );
+    }
+    const base = createMailSender(input.env);
+    // The SMTP sender sends whatever kind it is given; the app's own kinds only
+    // narrow what the core's routes ask of it.
+    const anyKind = base as AnyKindSender<string>;
+    const provider = providers[0];
+    if (!provider) return base;
+
+    // Asked once, on first use, and the answer kept: a transport may open
+    // connections, and asking at startup would make a plug-in's slow setup hold
+    // up the server. Concurrent first sends share the one question.
+    let chosen: Promise<AnyKindSender<string>> | undefined;
+    const transport = () =>
+        (chosen ??= provider.mailTransport!({
+            get pool() {
+                return input.pool();
+            },
+            log: input.log,
+            production: input.production,
+            appUrl: input.appUrl,
+            base: anyKind,
+        }).catch((error: unknown) => {
+            // A transport that cannot start must not stop the core's mail: the
+            // SMTP sender is what a build with no plug-in would have used.
+            input.log.error(
+                { plugin: provider.name, err: error },
+                "mail transport failed to start, using SMTP",
+            );
+            return anyKind;
+        }));
+
+    const sender: MailSender = async (mail) => (await transport())(mail);
+    sender.ready = async () => (await (await transport()).ready?.()) ?? true;
+    return sender;
+}
+
+const consoleLog: PluginLog = {
+    info: (details, message) => console.log(message, details),
+    error: (details, message) => console.error(message, details),
+};
+
+// What a command that sends mail needs: the recorded sender and a way to let go
+// of what it opened. The pool for a plug-in's transport is made only if one asks.
+export function commandMail(input: {
+    entries?: readonly ApiPluginEntry[];
+    env?: NodeJS.ProcessEnv;
+    // A pool the command already has, shared instead of opening a second.
+    pool?: () => pg.Pool;
+}): { sendMail: MailSender; close(): Promise<void> } {
+    const env = input.env ?? process.env;
+    let own: pg.Pool | null = null;
+    const pool =
+        input.pool ?? (() => (own ??= new pg.Pool({ connectionString: env.DATABASE_URL, max: 2 })));
+    const transport = chooseMailTransport({
+        entries: input.entries ?? plugins,
+        log: consoleLog,
+        production: env.NODE_ENV === "production",
+        appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ""),
+        pool,
+        env,
+    });
+    return {
+        sendMail: recordingSender(transport, consoleLog),
+        async close() {
+            await own?.end();
+            own = null;
+        },
+    };
+}

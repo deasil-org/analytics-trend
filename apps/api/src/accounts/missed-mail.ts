@@ -1,9 +1,9 @@
 import { localeOr, type Locale } from "../i18n/locale.ts";
 import { isEntrypoint } from "../cli.ts";
 import { prisma } from "../db.ts";
-import { recordingSender } from "../mail/record.ts";
 import { lateConfirmationMail, lateResetMail } from "../mail/messages.ts";
-import { createMailSender, sendQuietly, type MailSender } from "../mail/send.ts";
+import { sendQuietly, type MailSender } from "../mail/send.ts";
+import { NO_TRANSPORT_MESSAGE, commandMail } from "../mail/transport.ts";
 import { issueConfirmationLink } from "./email-confirmation.ts";
 import { DEFAULT_APP_URL, issueResetLink } from "./password-reset.ts";
 
@@ -227,17 +227,14 @@ if (isEntrypoint(import.meta.filename)) {
         else console.table(rows);
 
         if (rows.length && args.includes("--send")) {
-            if (!process.env.SMTP_URL) {
-                console.error(
-                    "SMTP_URL is not set, so nothing would reach an inbox. Configure mail first.",
-                );
+            const mail = commandMail({});
+            if (!((await mail.sendMail.ready?.()) ?? true)) {
+                console.error(NO_TRANSPORT_MESSAGE);
                 process.exitCode = 1;
             } else {
                 const result = await sendMissedMail({
                     before,
-                    sendMail: recordingSender(createMailSender(), {
-                        error: (details, message) => console.error(message, details),
-                    }),
+                    sendMail: mail.sendMail,
                     log: { error: (details, message) => console.error(message, details) },
                     appUrl: process.env.APP_URL,
                 });
@@ -247,6 +244,7 @@ if (isEntrypoint(import.meta.filename)) {
                 );
                 if (result.confirmations.failed || result.resets.failed) process.exitCode = 1;
             }
+            await mail.close();
         } else if (rows.length) {
             console.log("Nothing sent. Run again with --send to email them.");
         }

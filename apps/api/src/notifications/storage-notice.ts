@@ -4,8 +4,8 @@ import { prisma } from "../db.ts";
 import { localeOr, translator, type Locale } from "../i18n/locale.ts";
 import { StorageNoticeEmail } from "../mail/emails/storage-notice.tsx";
 import { mailDay } from "../mail/messages.ts";
-import { recordingSender } from "../mail/record.ts";
-import { createMailSender, type Mail, type MailSender } from "../mail/send.ts";
+import type { Mail, MailSender } from "../mail/send.ts";
+import { NO_TRANSPORT_MESSAGE, commandMail } from "../mail/transport.ts";
 import { docsOrigin } from "../mcp/search-docs.ts";
 import { DEFAULT_APP_URL } from "../accounts/password-reset.ts";
 
@@ -182,15 +182,15 @@ if (isEntrypoint(import.meta.filename)) {
     const accountIds = args.includes("--account") && accountArg ? [accountArg] : undefined;
     const log = { error: (details: object, message: string) => console.error(message, details) };
 
-    if (send && !process.env.SMTP_URL) {
-        console.error(
-            "SMTP_URL is not set, so nothing would reach an inbox. Configure mail first.",
-        );
+    // Only a pool for a plug-in's transport, and only if one is asked for.
+    const mail = commandMail({});
+    if (send && !((await mail.sendMail.ready?.()) ?? true)) {
+        console.error(NO_TRANSPORT_MESSAGE);
         process.exitCode = 1;
     } else {
         const result = await sendStorageNotice({
             send,
-            sendMail: recordingSender(createMailSender(), log),
+            sendMail: mail.sendMail,
             now: new Date(),
             appUrl: process.env.APP_URL,
             log,
@@ -209,5 +209,6 @@ if (isEntrypoint(import.meta.filename)) {
         }
     }
 
+    await mail.close();
     await prisma.$disconnect();
 }

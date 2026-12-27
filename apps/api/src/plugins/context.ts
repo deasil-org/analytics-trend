@@ -19,6 +19,8 @@ export function createPluginContexts(input: {
     log: FastifyBaseLogger;
 }): {
     contextFor(name: string): PluginContext;
+    /** The pool the plug-ins share, so the mail transport can use the same one. */
+    pool(): pg.Pool;
     close(): Promise<void>;
 } {
     // Made on first use: a build with no plug-ins opens no extra connections.
@@ -27,6 +29,7 @@ export function createPluginContexts(input: {
         (pool ??= new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 }));
 
     return {
+        pool: poolOf,
         contextFor(name) {
             const log = input.log.child({ plugin: name });
             return {

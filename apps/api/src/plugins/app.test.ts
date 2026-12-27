@@ -1,7 +1,8 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword } from "../accounts/auth.ts";
 import { buildApp, type AppOptions } from "../app.ts";
 import { prisma } from "../db.ts";
+import type { Mail } from "@analytics-trend/mailer";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
 import { type Calls, testPlugin } from "./test-plugin.ts";
 
@@ -147,5 +148,37 @@ describe("the operator's accounts", () => {
             example: { column: otherAccount },
         });
         expect(calls.adminAccountViews).toHaveLength(1);
+    });
+});
+
+describe("a plug-in that replaces the mail transport", () => {
+    it("carries the API's email, and the record still gets its row", async () => {
+        await member("reset");
+        const sent: Mail[] = [];
+        const entry = {
+            ...testPlugin({}),
+            mailTransport: async () => async (mail: Mail) => {
+                sent.push(mail);
+                return "sent" as const;
+            },
+        };
+        const app = appWith({ sendMail: undefined, plugins: [entry] });
+
+        const response = await app.inject({
+            method: "POST",
+            url: "/api/password-reset",
+            headers: { "content-type": "application/json" },
+            payload: { email: `reset${DOMAIN}` },
+        });
+
+        expect(response.statusCode).toBeLessThan(300);
+        // The email follows the response, so wait for the record rather than the reply.
+        await vi.waitFor(async () =>
+            expect(await prisma.emailLog.count({ where: { to: `reset${DOMAIN}` } })).toBe(1),
+        );
+        expect(sent.map((mail) => [mail.to, mail.kind])).toEqual([[`reset${DOMAIN}`, "reset"]]);
+        const rows = await prisma.emailLog.findMany({ where: { to: `reset${DOMAIN}` } });
+        expect(rows.map((row) => [row.kind, row.outcome])).toEqual([["reset", "sent"]]);
+        await prisma.emailLog.deleteMany({ where: { to: `reset${DOMAIN}` } });
     });
 });
