@@ -1,6 +1,6 @@
 ---
 description: Was die Berichte Übersicht, Seiten, Quellen, Verweise, Ereignisse, Ziele, Funnels, Standorte, Geräte und Bindung zeigen, wie Sie einen Zeitraum wählen und sie filtern und wie sie zählen.
-source: 428d0c02c12ae381
+source: d5f655915a3ee15e
 ---
 
 # Ihre Berichte lesen
@@ -121,7 +121,9 @@ Woher Besucher kamen, bei Websites. Gruppieren Sie die Tabelle nach:
 - **Kanal**: die Art der Quelle, etwa Organic Search, Paid Search, Social, Paid Social, Email,
   AI Assistants, Referral oder Direct. AI Assistants sind Besuche von Chat-Assistenten wie
   ChatGPT, Perplexity, Gemini oder Copilot, ob sie mit einem Verweis oder einem markierten Link
-  ankommen.
+  ankommen. Eine auf YouTube angeklickte Anzeige zählt als Paid Social, wenn der Browser angibt,
+  dass der Besuch von dort kommt; markieren Sie den Link der Anzeige, um sicherzugehen und die
+  Kampagne zu benennen.
 - **Quelle**: die Website oder das Netzwerk selbst, etwa Google oder ein bestimmtes Blog.
 - **Medium**: das `utm_medium`, mit dem ein Link markiert wurde, etwa `email` oder `cpc`, so wie
   es geschrieben wurde.
