@@ -5,9 +5,15 @@ export default defineConfig({
         projects: [
             "apps/*",
             "packages/*",
-            // Checks on how the Compose stack is wired. Lives at the root because it
-            // is about the deployment, not about any one app or package.
-            { test: { name: "compose", include: ["compose.test.ts"], environment: "node" } },
+            // Checks on how the Compose stack is wired and its images built. Live at
+            // the root because they are about the deployment, not any one app or package.
+            {
+                test: {
+                    name: "compose",
+                    include: ["compose.test.ts", "dockerfiles.test.ts"],
+                    environment: "node",
+                },
+            },
             // What a public repository may say, across every file git tracks.
             {
                 test: {
