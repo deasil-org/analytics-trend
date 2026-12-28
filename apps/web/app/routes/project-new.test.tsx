@@ -1,4 +1,7 @@
-import { screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { loadMessages } from "../i18n/messages.server.ts";
+import { MessagesProvider } from "../i18n/react.tsx";
 import { describe, expect, it } from "vitest";
 import { expectNoAxeViolations } from "../lib/axe.ts";
 import { renderRoute } from "../lib/render.tsx";
@@ -94,5 +97,94 @@ describe("the new project form, for an app", () => {
         expect(response.headers.getSetCookie()).toEqual([
             "at_just=project_created:app; Max-Age=60; Path=/; SameSite=Lax",
         ]);
+    });
+});
+
+describe("the new project page, laid out like every other page", () => {
+    // As every page that adds one thing: the way back above the title, never a
+    // hand-written trail the browser draws as a numbered list.
+    it("leads back to the projects from the shared header, with a way to cancel", () => {
+        const { container } = renderRoute(
+            <NewProjectView context={asRole(ACCOUNT, "write")} error={null} />,
+        );
+        expect(container.querySelector("ol")).toBeNull();
+        const header = container.querySelector(".dc-page-header") as HTMLElement;
+        expect(within(header).getByRole("link", { name: "Back to your projects" })).toHaveAttribute(
+            "href",
+            "/projects",
+        );
+        expect(within(header).getByRole("heading", { level: 1 }).textContent).toBe("New project");
+        expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/projects");
+    });
+
+    // Each kind says what it covers, so nobody has to guess which one fits
+    // before the setup page explains it.
+    it("says under each kind what it covers", () => {
+        renderRoute(<NewProjectView context={asRole(ACCOUNT, "write")} error={null} />);
+        expect(screen.getByRole("radio", { name: "A website" })).toHaveAccessibleDescription(
+            /script tag/,
+        );
+        expect(
+            screen.getByRole("radio", { name: "A browser extension" }),
+        ).toHaveAccessibleDescription(/installs and uninstalls/);
+        expect(screen.getByRole("radio", { name: "An app" })).toHaveAccessibleDescription(
+            /over HTTP/,
+        );
+    });
+
+    it("says what the name is for, and what comes after the button", () => {
+        renderRoute(<NewProjectView context={asRole(ACCOUNT, "write")} error={null} />);
+        expect(screen.getByRole("textbox", { name: "Project name" })).toHaveAccessibleDescription(
+            /change it later/,
+        );
+        expect(screen.getByText(/^Next: the project's write key/)).toBeTruthy();
+    });
+
+    it("shows a refusal as the form's message", () => {
+        renderRoute(
+            <NewProjectView
+                context={asRole(ACCOUNT, "write")}
+                error="That project could not be created."
+            />,
+        );
+        expect(
+            screen.getByText("That project could not be created.").closest(".dc-form-message"),
+        ).toBeTruthy();
+    });
+
+    it("has no accessibility violations for a writer", async () => {
+        const { container } = renderRoute(
+            <NewProjectView context={asRole(ACCOUNT, "write")} error={null} />,
+        );
+        await expectNoAxeViolations(container);
+    });
+});
+
+// The root sends a page under /projects only the common, dashboard and
+// projects words, so a word from any other catalog fails the page in
+// production while a test with every catalog passes.
+describe("the new project page, with only the words its path is sent", () => {
+    it("renders from the common, dashboard and projects catalogs alone", () => {
+        const router = createMemoryRouter(
+            [
+                {
+                    path: "*",
+                    element: (
+                        <MessagesProvider
+                            locale="en"
+                            messages={loadMessages("en", ["common", "dashboard", "projects"])}
+                        >
+                            <NewProjectView context={asRole(ACCOUNT, "write")} error={null} />
+                        </MessagesProvider>
+                    ),
+                },
+            ],
+            { initialEntries: ["/projects/new"] },
+        );
+        render(<RouterProvider router={router} />);
+        expect(screen.getByRole("link", { name: "Back to your projects" })).toHaveAttribute(
+            "href",
+            "/projects",
+        );
     });
 });

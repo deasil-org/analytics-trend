@@ -51,7 +51,7 @@ export function NewDomainView({
                             />
                             <FormActions>
                                 <Button type="submit">{ta("addDomain")}</Button>
-                                <LinkButton variant="plain" href={BACK}>
+                                <LinkButton variant="outlined" href={BACK}>
                                     {ta("cancel")}
                                 </LinkButton>
                             </FormActions>

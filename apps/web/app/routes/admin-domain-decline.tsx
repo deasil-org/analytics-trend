@@ -51,7 +51,7 @@ export function DeclineDomainView({
                         <Button type="submit" variant="outlined" tone="danger">
                             Decline request
                         </Button>
-                        <LinkButton variant="plain" href={BACK}>
+                        <LinkButton variant="outlined" href={BACK}>
                             Cancel
                         </LinkButton>
                     </FormActions>

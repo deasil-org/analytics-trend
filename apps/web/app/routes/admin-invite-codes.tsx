@@ -87,7 +87,7 @@ export function InviteCodesView({
                                 <input type="hidden" name="code" value={invite.code} />
                                 <Button
                                     type="submit"
-                                    variant="plain"
+                                    variant="outlined"
                                     size="sm"
                                     aria-label={`Revoke ${invite.code}`}
                                 >

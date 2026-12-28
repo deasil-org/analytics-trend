@@ -75,7 +75,7 @@ export function ProtectDomainView({
                     />
                     <FormActions>
                         <Button type="submit">Protect domain</Button>
-                        <LinkButton variant="plain" href={BACK}>
+                        <LinkButton variant="outlined" href={BACK}>
                             Cancel
                         </LinkButton>
                     </FormActions>

@@ -64,7 +64,7 @@ export function GoalPicker({
                 onSelectionChange={() => setTimeout(() => form.current?.requestSubmit(), 0)}
             />
             {interactive ? null : (
-                <Button type="submit" variant="plain" size="sm">
+                <Button type="submit" variant="outlined" size="sm">
                     {ta("apply")}
                 </Button>
             )}

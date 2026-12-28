@@ -109,7 +109,7 @@ export function EditMemberView({
                             </Text>
                             <FormActions>
                                 <Button type="submit">{ta("saveChanges")}</Button>
-                                <LinkButton variant="plain" href={BACK}>
+                                <LinkButton variant="outlined" href={BACK}>
                                     {ta("cancel")}
                                 </LinkButton>
                             </FormActions>

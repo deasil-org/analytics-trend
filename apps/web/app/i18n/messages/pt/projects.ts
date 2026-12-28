@@ -15,15 +15,23 @@ export default {
     createAProject: "Criar um projeto",
     noProjectsShared:
         "Nenhum projeto desta conta foi compartilhado com você ainda. Um Admin pode adicionar alguns.",
+    backToProjects: "Voltar para seus projetos",
     onePerProduct: "Um projeto por site, extensão ou aplicativo. Você pode criar quantos precisar.",
     roleAskAdmin:
         "Seu papel em {account} é {role}. Peça a um admin o papel Escrita para criar projetos.",
     projectName: "Nome do projeto",
+    projectNameHint: "O nome pelo qual sua equipe o conhece. Você pode mudá-lo depois.",
     whatMeasuring: "O que você vai medir?",
     aWebsite: "Um site",
+    websiteHint:
+        "Visualizações de página, origens e metas, com uma tag script, npm, WordPress ou Google Tag Manager.",
     anExtension: "Uma extensão de navegador",
-    anApp: "Um aplicativo: mobile, desktop, servidor ou jogo, via HTTP",
+    extensionHint:
+        "Chrome e Firefox, compatível com Manifest V3, com instalações e desinstalações contadas.",
+    anApp: "Um aplicativo",
+    appHint: "Mobile, desktop, servidor ou jogo, enviando seus eventos via HTTP.",
     createProject: "Criar projeto",
+    nextStep: "Em seguida: a chave de escrita do projeto e como instalá-lo.",
     couldNotCreate: "Não foi possível criar o projeto.",
     writeKey: "Chave de escrita",
     public: "Pública",

@@ -111,7 +111,7 @@ export function TwoFactorPanel({
                     <input type="hidden" name="intent" value="two-factor-forget" />
                     <Text muted>{ta("trustedSkips")}</Text>
                     <div>
-                        <Button type="submit" variant="plain">
+                        <Button type="submit" variant="outlined">
                             {ta("forgetBrowsers")}
                         </Button>
                     </div>

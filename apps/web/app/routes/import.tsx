@@ -131,7 +131,7 @@ export function ImportList({
                                 aria-label={tp("importDeleteNamed", {
                                     source: tp(SOURCE_KEY[item.source]),
                                 })}
-                                variant="plain"
+                                variant="outlined"
                                 size="sm"
                             >
                                 {tp("importDelete")}

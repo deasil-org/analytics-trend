@@ -45,7 +45,7 @@ export function OriginNotice({ warning, projectId }: { warning: Warning; project
                         {t("allowedDomains")}
                     </Link>
                 </p>
-                <Button variant="plain" onPress={dismiss}>
+                <Button variant="outlined" onPress={dismiss}>
                     {t("dismissForAWeek")}
                 </Button>
             </div>

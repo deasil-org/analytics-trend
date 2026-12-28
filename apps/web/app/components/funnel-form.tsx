@@ -72,7 +72,7 @@ export function FunnelForm({
             />
             <FormActions>
                 <Button type="submit">{funnel ? ta("saveFunnel") : ta("addFunnel")}</Button>
-                <LinkButton variant="plain" href={cancelHref}>
+                <LinkButton variant="outlined" href={cancelHref}>
                     {td("cancel")}
                 </LinkButton>
             </FormActions>

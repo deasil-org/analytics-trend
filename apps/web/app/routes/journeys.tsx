@@ -512,7 +512,7 @@ export function JourneysView({
                 />
                 {project.kind === "web" || project.kind === "app" ? (
                     <LinkButton
-                        variant="plain"
+                        variant="outlined"
                         size="sm"
                         href={journeyHref(path, scope, { ...fresh, pagesOnly: !state.pagesOnly })}
                     >

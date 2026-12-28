@@ -14,15 +14,23 @@ export default {
     createAProject: "Create a project",
     noProjectsShared:
         "No projects have been shared with you in this account yet. An Admin can add some.",
+    backToProjects: "Back to your projects",
     onePerProduct: "One project per website, extension or app. You can create as many as you need.",
     roleAskAdmin:
         "Your role in {account} is {role}. Ask an admin for the Write role to create projects.",
     projectName: "Project name",
+    projectNameHint: "The name your team knows it by. You can change it later.",
     whatMeasuring: "What are you measuring?",
     aWebsite: "A website",
+    websiteHint:
+        "Page views, sources and goals, from one script tag, npm, WordPress or Google Tag Manager.",
     anExtension: "A browser extension",
-    anApp: "An app: mobile, desktop, server or game, over HTTP",
+    extensionHint:
+        "Chrome and Firefox, safe for Manifest V3, with installs and uninstalls counted.",
+    anApp: "An app",
+    appHint: "Mobile, desktop, server or game, sending its events over HTTP.",
     createProject: "Create project",
+    nextStep: "Next: the project's write key and how to install it.",
     couldNotCreate: "That project could not be created.",
     writeKey: "Write key",
     public: "Public",

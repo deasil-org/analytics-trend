@@ -174,7 +174,7 @@ export function GeneralView({
                                     <span>{each.name}</span>
                                     <Form method="post" action="/switch-account">
                                         <input type="hidden" name="accountId" value={each.id} />
-                                        <Button type="submit" variant="plain" size="sm">
+                                        <Button type="submit" variant="outlined" size="sm">
                                             {t("openNamed", { name: each.name })}
                                         </Button>
                                     </Form>

@@ -12,7 +12,7 @@ export function DownloadCsv({ href }: { href: string }) {
     if (demo) {
         return (
             <span className="download-off">
-                <Button variant="plain" isDisabled>
+                <Button variant="outlined" isDisabled>
                     {t("downloadCsv")}
                 </Button>
                 <span className="muted">{t("notInDemo")}</span>

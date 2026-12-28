@@ -125,7 +125,7 @@ function TokenTable({
                         <input type="hidden" name="tokenId" value={token.id} />
                         <Button
                             type="submit"
-                            variant="plain"
+                            variant="outlined"
                             size="sm"
                             aria-label={ta("revokeNamed", { name: token.name })}
                         >
