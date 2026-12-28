@@ -8,11 +8,15 @@ import type { Refused } from "../i18n/locale.ts";
 // record go with the login, by cascade.
 //
 // `afterLoginDeleted` is told once the row is gone, with the address it held.
-// It is the plug-in host's, which never throws, so it cannot undo the deletion.
+// A failure there is logged and goes no further: the login is gone either way,
+// and the person deleting it must hear that it is.
 export async function deleteLogin(input: {
     userId: string;
     confirmEmail: string;
     afterLoginDeleted?: (login: { email: string }) => Promise<void>;
+    // Where a failure to tell of the deletion is written. Without one it is dropped,
+    // which is still better than reporting a deletion that happened as failed.
+    log?: { error(details: object, message: string): void };
 }): Promise<
     | { ok: true }
     | ({ ok: false; status: 400 | 404 | 409; accounts?: { id: string; name: string }[] } & Refused)
@@ -45,6 +49,11 @@ export async function deleteLogin(input: {
     }
 
     await prisma.user.delete({ where: { id: input.userId } });
-    await input.afterLoginDeleted?.({ email: user.email });
+    try {
+        await input.afterLoginDeleted?.({ email: user.email });
+    } catch (error) {
+        // The error only: the address is a person's, and this is a log line.
+        input.log?.error({ err: error }, "plug-ins not told of a deleted login");
+    }
     return { ok: true };
 }

@@ -1,7 +1,8 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { hashPassword } from "./auth.ts";
+import { deleteLogin } from "./delete-login.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
 import { type Calls, testPlugin } from "../plugins/test-plugin.ts";
 
@@ -234,5 +235,28 @@ describe("plug-ins hearing of a deleted login", () => {
         });
         expect(response.statusCode).toBe(204);
         expect(await prisma.user.findUnique({ where: { id: member.id } })).toBeNull();
+    });
+});
+
+describe("deleteLogin, told of a deletion by a caller that throws", () => {
+    it("keeps the login deleted, answers ok and logs the failure", async () => {
+        const member = await person("thrown");
+        const log = { error: vi.fn() };
+
+        const result = await deleteLogin({
+            userId: member.id,
+            confirmEmail: `thrown${DOMAIN}`,
+            afterLoginDeleted: async () => {
+                throw new Error("not listening");
+            },
+            log,
+        });
+
+        expect(result).toEqual({ ok: true });
+        expect(await prisma.user.findUnique({ where: { id: member.id } })).toBeNull();
+        expect(log.error).toHaveBeenCalledWith(
+            expect.objectContaining({ err: expect.any(Error) }),
+            expect.stringContaining("deleted login"),
+        );
     });
 });

@@ -410,6 +410,7 @@ export async function accountRoutes(
                 userId: request.session.get("userId") as string,
                 confirmEmail: typeof confirmEmail === "string" ? confirmEmail : "",
                 afterLoginDeleted: request.server.plugins.loginDeleted,
+                log: request.log,
             });
             if (!result.ok)
                 return reply.code(result.status).send({
