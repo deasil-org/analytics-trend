@@ -134,6 +134,25 @@ describe("chooseMailTransport", () => {
     });
 });
 
+describe("a transport that throws before returning a promise", () => {
+    it("falls back to SMTP and logs the plug-in's name", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        log.error.mockClear();
+        const sender = choose([
+            entry("sync", (() => {
+                throw new Error("x");
+            }) as never),
+        ]);
+
+        expect(await sender(MAIL)).toBe("logged");
+        expect(await sender.ready?.()).toBe(false);
+        expect(log.error).toHaveBeenCalledWith(
+            expect.objectContaining({ plugin: "sync" }),
+            expect.stringContaining("mail transport"),
+        );
+    });
+});
+
 describe("commandMail", () => {
     it("is not ready with no plug-in and no SMTP_URL, the case a command refuses", async () => {
         const mail = commandMail({ entries: [], env: {} });

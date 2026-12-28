@@ -40,23 +40,29 @@ export function chooseMailTransport(input: {
     // up the server. Concurrent first sends share the one question.
     let chosen: Promise<AnyKindSender<string>> | undefined;
     const transport = () =>
-        (chosen ??= provider.mailTransport!({
-            get pool() {
-                return input.pool();
-            },
-            log: input.log,
-            production: input.production,
-            appUrl: input.appUrl,
-            base: anyKind,
-        }).catch((error: unknown) => {
-            // A transport that cannot start must not stop the core's mail: the
-            // SMTP sender is what a build with no plug-in would have used.
-            input.log.error(
-                { plugin: provider.name, err: error },
-                "mail transport failed to start, using SMTP",
-            );
-            return anyKind;
-        }));
+        (chosen ??= Promise.resolve()
+            // Inside a promise, so an entry that throws before it returns one is
+            // caught as well.
+            .then(() =>
+                provider.mailTransport!({
+                    get pool() {
+                        return input.pool();
+                    },
+                    log: input.log,
+                    production: input.production,
+                    appUrl: input.appUrl,
+                    base: anyKind,
+                }),
+            )
+            .catch((error: unknown) => {
+                // A transport that cannot start must not stop the core's mail: the
+                // SMTP sender is what a build with no plug-in would have used.
+                input.log.error(
+                    { plugin: provider.name, err: error },
+                    "mail transport failed to start, using SMTP",
+                );
+                return anyKind;
+            }));
 
     const sender: MailSender = async (mail) => (await transport())(mail);
     sender.ready = async () => (await (await transport()).ready?.()) ?? true;
