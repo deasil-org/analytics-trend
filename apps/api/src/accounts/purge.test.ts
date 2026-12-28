@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "../db.ts";
 import { deleteAccount, listAccounts, purgeProjectRollups } from "./purge.ts";
 
@@ -264,6 +264,56 @@ describe("deleteAccount telling plug-ins of the logins it removes", () => {
         });
         expect(result).toMatchObject({ deleted: true, loginsRemoved: 2 });
         expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
+    });
+
+    it("keeps, and tells nobody of, a login that joins another account as it is removed", async () => {
+        const { account } = await seedAccount();
+        const other = await prisma.account.create({ data: { name: ACCOUNT } });
+        // Between reading which logins are left with no account and deleting them,
+        // the owner is let into another account.
+        const transaction = prisma.$transaction.bind(prisma) as (
+            work: (tx: unknown) => Promise<unknown>,
+            options: unknown,
+        ) => Promise<unknown>;
+        const spy = vi.spyOn(prisma, "$transaction").mockImplementation(((
+            work: (tx: unknown) => Promise<unknown>,
+            options: unknown,
+        ) =>
+            transaction(async (tx) => {
+                const client = tx as typeof prisma;
+                let joined = false;
+                const user = new Proxy(client.user, {
+                    get(target, key) {
+                        if (key !== "findMany" || joined) return Reflect.get(target, key);
+                        return async (args: Parameters<typeof target.findMany>[0]) => {
+                            const found = await target.findMany(args);
+                            joined = true;
+                            await client.membership.create({
+                                data: { userId: found[0]!.id, accountId: other.id, role: "read" },
+                            });
+                            return found;
+                        };
+                    },
+                });
+                return work(
+                    new Proxy(client, {
+                        get: (target, key) => (key === "user" ? user : Reflect.get(target, key)),
+                    }),
+                );
+            }, options)) as never);
+        const told: string[] = [];
+        try {
+            const result = await deleteAccount(account.id, ACCOUNT, {
+                removeOrphanLogins: true,
+                afterLoginDeleted: async ({ email }) => void told.push(email),
+            });
+            expect(result).toMatchObject({ deleted: true, loginsRemoved: 0 });
+        } finally {
+            spy.mockRestore();
+        }
+
+        expect(told).toEqual([]);
+        expect(await prisma.user.findUnique({ where: { email: EMAIL } })).not.toBeNull();
     });
 
     it("tells them of nothing when the logins stay", async () => {

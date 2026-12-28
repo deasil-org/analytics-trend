@@ -175,8 +175,17 @@ export async function deleteAccount(
                 where: { id: { in: memberIds }, memberships: { none: {} } },
                 select: { id: true, email: true },
             });
-            await tx.user.deleteMany({ where: { id: { in: orphaned.map((user) => user.id) } } });
-            return orphaned.map((user) => user.email);
+            const ids = orphaned.map((user) => user.id);
+            // Checked again as they are deleted: a login let into another account
+            // since the read above is no orphan, and must stay.
+            await tx.user.deleteMany({ where: { id: { in: ids }, memberships: { none: {} } } });
+            // So plug-ins hear only of the logins this actually removed.
+            const kept = new Set(
+                (await tx.user.findMany({ where: { id: { in: ids } }, select: { id: true } })).map(
+                    (user) => user.id,
+                ),
+            );
+            return orphaned.filter((user) => !kept.has(user.id)).map((user) => user.email);
         },
         { timeout: 60_000 },
     );
