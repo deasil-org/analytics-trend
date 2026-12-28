@@ -227,7 +227,10 @@ if (isEntrypoint(import.meta.filename)) {
         else console.table(rows);
 
         if (rows.length && args.includes("--send")) {
-            const mail = commandMail({});
+            // Read here, not at the top: a file importing this one for its helpers must
+            // not load the build's plug-ins.
+            const { plugins } = await import("../plugins.ts");
+            const mail = commandMail({ entries: plugins });
             if (!((await mail.sendMail.ready?.()) ?? true)) {
                 console.error(NO_TRANSPORT_MESSAGE);
                 process.exitCode = 1;

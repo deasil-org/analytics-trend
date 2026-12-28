@@ -182,8 +182,11 @@ if (isEntrypoint(import.meta.filename)) {
     const accountIds = args.includes("--account") && accountArg ? [accountArg] : undefined;
     const log = { error: (details: object, message: string) => console.error(message, details) };
 
+    // Read here, not at the top: a file importing this one for its helpers must not
+    // load the build's plug-ins.
+    const { plugins } = await import("../plugins.ts");
     // Only a pool for a plug-in's transport, and only if one is asked for.
-    const mail = commandMail({});
+    const mail = commandMail({ entries: plugins });
     if (send && !((await mail.sendMail.ready?.()) ?? true)) {
         console.error(NO_TRANSPORT_MESSAGE);
         process.exitCode = 1;

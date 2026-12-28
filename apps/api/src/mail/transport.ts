@@ -1,7 +1,6 @@
 import type { MailSender as AnyKindSender } from "@analytics-trend/mailer";
 import pg from "pg";
 import { DEFAULT_APP_URL } from "../accounts/password-reset.ts";
-import { plugins } from "../plugins.ts";
 import type { ApiPluginEntry, PluginLog } from "../plugins/types.ts";
 import { recordingSender } from "./record.ts";
 import { createMailSender, type MailSender } from "./send.ts";
@@ -94,7 +93,9 @@ const consoleLog: PluginLog = {
 // What a command that sends mail needs: the recorded sender and a way to let go
 // of what it opened. The pool for a plug-in's transport is made only if one asks.
 export function commandMail(input: {
-    entries?: readonly ApiPluginEntry[];
+    // The build's plug-ins, passed in by the command's entry point: a file that
+    // imports a command for its helpers must not load them.
+    entries: readonly ApiPluginEntry[];
     env?: NodeJS.ProcessEnv;
     // A pool the command already has, shared instead of opening a second.
     pool?: () => pg.Pool;
@@ -104,7 +105,7 @@ export function commandMail(input: {
     const pool =
         input.pool ?? (() => (own ??= new pg.Pool({ connectionString: env.DATABASE_URL, max: 2 })));
     const transport = chooseMailTransport({
-        entries: input.entries ?? plugins,
+        entries: input.entries,
         log: consoleLog,
         production: env.NODE_ENV === "production",
         appUrl: (env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, ""),
