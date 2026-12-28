@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { hashPassword } from "../accounts/auth.ts";
 import { buildApp } from "../app.ts";
@@ -303,13 +304,34 @@ describe("describe_project", () => {
     });
 
     it("gives up with a refusal rather than hold a connection past its timeout", async () => {
-        await expect(
-            describeProject(
-                await prisma.project.findUniqueOrThrow({ where: { id: webId } }),
-                new Date(),
-                1,
-            ),
-        ).rejects.toBeInstanceOf(DescribeTimedOut);
+        // Each query sleeps past the timeout: on this little data a real one can finish within 1 ms.
+        const transaction = prisma.$transaction.bind(prisma) as (
+            run: (tx: Prisma.TransactionClient) => Promise<unknown>,
+            options?: object,
+        ) => Promise<unknown>;
+        const spy = vi.spyOn(prisma, "$transaction").mockImplementation(((
+            run: (tx: Prisma.TransactionClient) => Promise<unknown>,
+            options?: object,
+        ) =>
+            transaction(
+                (tx) =>
+                    run({
+                        $executeRaw: tx.$executeRaw.bind(tx),
+                        $queryRaw: () => tx.$queryRaw`SELECT 1 FROM pg_sleep(3)`,
+                    } as unknown as Prisma.TransactionClient),
+                options,
+            )) as never);
+        try {
+            await expect(
+                describeProject(
+                    await prisma.project.findUniqueOrThrow({ where: { id: webId } }),
+                    new Date(),
+                    1,
+                ),
+            ).rejects.toBeInstanceOf(DescribeTimedOut);
+        } finally {
+            spy.mockRestore();
+        }
         // The connection is free again: the next answer comes.
         expect((await described(webId)).project.name).toBe("Site");
     });
