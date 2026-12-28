@@ -1,5 +1,5 @@
 import type { MailSender } from "@analytics-trend/mailer";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiPluginEntry, MailTransportInput } from "../plugins/types.ts";
 import { chooseMailTransport, commandMail } from "./transport.ts";
 
@@ -131,6 +131,63 @@ describe("chooseMailTransport", () => {
             expect.objectContaining({ plugin: "broken" }),
             expect.stringContaining("mail transport"),
         );
+    });
+});
+
+describe("a transport that failed to start", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("is SMTP for a minute, then asked again, each failure logged", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        log.error.mockClear();
+        const send: MailSender<string> = vi.fn(async () => "sent" as const);
+        const mailTransport = vi
+            .fn<(input: MailTransportInput) => Promise<MailSender<string>>>()
+            .mockRejectedValueOnce(new Error("database not ready"))
+            .mockRejectedValueOnce(new Error("database still not ready"))
+            .mockResolvedValue(send);
+        const sender = choose([entry("flaky", mailTransport)]);
+
+        expect(await sender(MAIL)).toBe("logged");
+        vi.advanceTimersByTime(59_000);
+        expect(await sender(MAIL)).toBe("logged");
+        expect(mailTransport).toHaveBeenCalledTimes(1);
+
+        vi.advanceTimersByTime(1_000);
+        expect(await sender(MAIL)).toBe("logged");
+        expect(mailTransport).toHaveBeenCalledTimes(2);
+        expect(log.error).toHaveBeenCalledTimes(2);
+        expect(log.error).toHaveBeenLastCalledWith(
+            expect.objectContaining({ plugin: "flaky" }),
+            expect.stringContaining("mail transport"),
+        );
+
+        vi.advanceTimersByTime(60_000);
+        expect(await sender.ready?.()).toBe(true);
+        expect(await sender(MAIL)).toBe("sent");
+        expect(mailTransport).toHaveBeenCalledTimes(3);
+        expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it("is asked again only once by sends that arrive together after the minute", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        const send: MailSender<string> = vi.fn(async () => "sent" as const);
+        const mailTransport = vi
+            .fn<(input: MailTransportInput) => Promise<MailSender<string>>>()
+            .mockRejectedValueOnce(new Error("database not ready"))
+            .mockResolvedValue(send);
+        const sender = choose([entry("flaky", mailTransport)]);
+
+        await Promise.all([sender(MAIL), sender(MAIL)]);
+        expect(mailTransport).toHaveBeenCalledTimes(1);
+
+        vi.advanceTimersByTime(60_000);
+        expect(await Promise.all([sender(MAIL), sender(MAIL)])).toEqual(["sent", "sent"]);
+        expect(mailTransport).toHaveBeenCalledTimes(2);
     });
 });
 

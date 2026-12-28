@@ -106,8 +106,9 @@ export type ApiPluginEntry = {
     /**
      * Replaces the core's SMTP transport for all of the core's mail, from the API and from every
      * command. The email record still wraps it, so every message is logged as it is today. Asked
-     * once, on the first email; if it fails, the core logs that and sends by SMTP. At most one
-     * entry may provide it: two stop the server from starting.
+     * on the first email and the transport kept. If asking fails, the core logs that, sends by SMTP
+     * for a minute, and then asks again. At most one entry may provide it: two stop the server from
+     * starting.
      */
     mailTransport?(input: MailTransportInput): Promise<MailSender<string>>;
 };

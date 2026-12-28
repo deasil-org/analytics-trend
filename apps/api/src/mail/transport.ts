@@ -12,6 +12,12 @@ import { createMailSender, type MailSender } from "./send.ts";
 export const NO_TRANSPORT_MESSAGE =
     "No mail transport is set up, so nothing would reach an inbox. Configure mail first.";
 
+// How long the SMTP sender stands in for a transport that failed to start,
+// before the plug-in is asked again. Long enough that a plug-in which keeps
+// failing is not asked for every email, short enough that a passing failure
+// costs a minute of mail rather than the rest of the process's life.
+const RETRY_FAILED_TRANSPORT_MS = 60_000;
+
 export function chooseMailTransport(input: {
     entries: readonly ApiPluginEntry[];
     log: PluginLog;
@@ -35,12 +41,21 @@ export function chooseMailTransport(input: {
     const provider = providers[0];
     if (!provider) return base;
 
-    // Asked once, on first use, and the answer kept: a transport may open
+    // Asked on first use, and a working answer kept: a transport may open
     // connections, and asking at startup would make a plug-in's slow setup hold
-    // up the server. Concurrent first sends share the one question.
+    // up the server. Concurrent sends share the one question in flight.
+    //
+    // A failure is kept only for a while. It is often passing (the database not
+    // yet ready during a deploy), and kept for good it would send every email by
+    // SMTP, or only to the log, until the next restart.
     let chosen: Promise<AnyKindSender<string>> | undefined;
-    const transport = () =>
-        (chosen ??= Promise.resolve()
+    let failedAt: number | undefined;
+    const transport = () => {
+        if (failedAt !== undefined && Date.now() - failedAt >= RETRY_FAILED_TRANSPORT_MS) {
+            chosen = undefined;
+            failedAt = undefined;
+        }
+        return (chosen ??= Promise.resolve()
             // Inside a promise, so an entry that throws before it returns one is
             // caught as well.
             .then(() =>
@@ -57,12 +72,14 @@ export function chooseMailTransport(input: {
             .catch((error: unknown) => {
                 // A transport that cannot start must not stop the core's mail: the
                 // SMTP sender is what a build with no plug-in would have used.
+                failedAt = Date.now();
                 input.log.error(
                     { plugin: provider.name, err: error },
-                    "mail transport failed to start, using SMTP",
+                    "mail transport failed to start, using SMTP for a minute",
                 );
                 return anyKind;
             }));
+    };
 
     const sender: MailSender = async (mail) => (await transport())(mail);
     sender.ready = async () => (await (await transport()).ready?.()) ?? true;
