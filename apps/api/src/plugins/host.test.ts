@@ -156,6 +156,24 @@ describe("calls that tell", () => {
     });
 });
 
+describe("a login deleted", () => {
+    it("tells each plug-in, and logs the one that fails by name without stopping the rest", async () => {
+        const told: string[] = [];
+        const { host, errors } = await hostOf(
+            entry("one", { onLoginDeleted: async ({ email }) => void told.push(`one:${email}`) }),
+            entry("two", { onLoginDeleted: boom }),
+            entry("three", {
+                onLoginDeleted: async ({ email }) => void told.push(`three:${email}`),
+            }),
+            entry("four", {}),
+        );
+        await expect(host.loginDeleted({ email: "a@x.test" })).resolves.toBeUndefined();
+        expect(told).toEqual(["one:a@x.test", "three:a@x.test"]);
+        expect(errors).toHaveLength(1);
+        expect(errors[0]?.details).toMatchObject({ plugin: "two", point: "onLoginDeleted" });
+    });
+});
+
 describe("views", () => {
     it("keys each plug-in's view by its name, null for one that throws", async () => {
         const { host, errors } = await hostOf(
@@ -204,6 +222,7 @@ describe("with no plug-ins", () => {
         expect(EMPTY_HOST.names()).toEqual([]);
         await EMPTY_HOST.accountCreated({ id: "a1", name: "A", createdAt: new Date() });
         await EMPTY_HOST.accountDeleted("a1");
+        await EMPTY_HOST.loginDeleted({ email: "a@x.test" });
         await EMPTY_HOST.hourly(new Date());
     });
 });
@@ -245,6 +264,12 @@ describe("a plug-in that hangs", () => {
         await host.accountCreated({ id: "a1", name: "A", createdAt: new Date() });
         expect(await host.adminAccountViews(["a1"])).toEqual({ a1: { slow: null } });
         await host.hourly(new Date());
+    });
+
+    it("does not hold up a login's deletion", async () => {
+        const { host, errors } = await hangingHost({ onLoginDeleted: never });
+        await expect(host.loginDeleted({ email: "a@x.test" })).resolves.toBeUndefined();
+        expect(errors[0]?.details).toMatchObject({ plugin: "slow", point: "onLoginDeleted" });
     });
 
     it("holds a deletion back", async () => {

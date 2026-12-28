@@ -52,6 +52,7 @@ export type PluginHost = {
     routes(app: FastifyInstance): Promise<void>;
     accountCreated(account: { id: string; name: string; createdAt: Date }): Promise<void>;
     accountDeleted(accountId: string): Promise<void>;
+    loginDeleted(login: { email: string }): Promise<void>;
     collection(accountId: string, now: Date): Promise<Refusal | null>;
     memberAllowance(accountId: string): Promise<number | null>;
     hourly(now: Date): Promise<void>;
@@ -142,6 +143,11 @@ export function createPluginHost(
                         "onAccountDeleted",
                     );
             }
+        },
+        async loginDeleted(login) {
+            // The login is already gone, so a plug-in's failure or hang is only logged:
+            // nobody deleting their login should be held up or refused by one.
+            await ask("onLoginDeleted", (plugin) => plugin.onLoginDeleted?.(login));
         },
         async collection(accountId, now) {
             for (const { name, plugin } of built) {

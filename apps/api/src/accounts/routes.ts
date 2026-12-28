@@ -409,6 +409,7 @@ export async function accountRoutes(
             const result = await deleteLogin({
                 userId: request.session.get("userId") as string,
                 confirmEmail: typeof confirmEmail === "string" ? confirmEmail : "",
+                afterLoginDeleted: request.server.plugins.loginDeleted,
             });
             if (!result.ok)
                 return reply.code(result.status).send({

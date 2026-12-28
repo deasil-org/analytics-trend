@@ -3,6 +3,7 @@ import { buildApp } from "../app.ts";
 import { prisma } from "../db.ts";
 import { hashPassword } from "./auth.ts";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
+import { type Calls, testPlugin } from "../plugins/test-plugin.ts";
 
 // Deleting a login: the person themselves, or the
 // operator, never while the login is an account's only admin.
@@ -155,5 +156,83 @@ describe("DELETE /api/admin/logins/:id", () => {
         });
         expect(response.statusCode).toBe(404);
         expect(await prisma.user.findUnique({ where: { id: customer.id } })).not.toBeNull();
+    });
+});
+
+describe("plug-ins hearing of a deleted login", () => {
+    const calls: Calls = {};
+    const hearing = buildApp({ sendMail: async () => "sent", plugins: [testPlugin(calls)] });
+    const failingApp = buildApp({
+        sendMail: async () => "sent",
+        plugins: [
+            testPlugin(
+                {},
+                {
+                    onLoginDeleted: async () => {
+                        throw new Error("boom");
+                    },
+                },
+            ),
+        ],
+    });
+    afterAll(async () => {
+        await hearing.close();
+        await failingApp.close();
+    });
+    beforeEach(() => {
+        for (const key of Object.keys(calls)) delete calls[key];
+    });
+    const signIn = async (target: typeof app, email: string) =>
+        (await injectSignIn(target, { payload: { email, password: PASSWORD } })).headers[
+            "set-cookie"
+        ] as string;
+
+    it("tells each plug-in after a person deletes their own login", async () => {
+        const member = await person("member");
+        const response = await hearing.inject({
+            method: "DELETE",
+            url: "/api/me",
+            headers: { cookie: await signIn(hearing, `member${DOMAIN}`) },
+            payload: { confirmEmail: `member${DOMAIN}` },
+        });
+        expect(response.statusCode).toBe(204);
+        expect(await prisma.user.findUnique({ where: { id: member.id } })).toBeNull();
+        expect(calls.onLoginDeleted).toEqual([{ email: `member${DOMAIN}` }]);
+    });
+
+    it("tells each plug-in after the operator deletes a login", async () => {
+        await person("operator", true);
+        const target = await person("target");
+        const response = await hearing.inject({
+            method: "DELETE",
+            url: `/api/admin/logins/${target.id}`,
+            headers: { cookie: await signIn(hearing, `operator${DOMAIN}`) },
+        });
+        expect(response.statusCode).toBe(204);
+        expect(calls.onLoginDeleted).toEqual([{ email: `target${DOMAIN}` }]);
+    });
+
+    it("does not tell them when the deletion is refused", async () => {
+        await person("typo");
+        const response = await hearing.inject({
+            method: "DELETE",
+            url: "/api/me",
+            headers: { cookie: await signIn(hearing, `typo${DOMAIN}`) },
+            payload: { confirmEmail: "someone-else@delete-login.test" },
+        });
+        expect(response.statusCode).toBe(400);
+        expect(calls.onLoginDeleted).toBeUndefined();
+    });
+
+    it("deletes the login even when a plug-in fails", async () => {
+        const member = await person("fragile");
+        const response = await failingApp.inject({
+            method: "DELETE",
+            url: "/api/me",
+            headers: { cookie: await signIn(failingApp, `fragile${DOMAIN}`) },
+            payload: { confirmEmail: `fragile${DOMAIN}` },
+        });
+        expect(response.statusCode).toBe(204);
+        expect(await prisma.user.findUnique({ where: { id: member.id } })).toBeNull();
     });
 });

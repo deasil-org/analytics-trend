@@ -230,6 +230,52 @@ describe("deleteAccount", () => {
     });
 });
 
+describe("deleteAccount telling plug-ins of the logins it removes", () => {
+    it("tells them of every orphan login, with the address it held, and of no other", async () => {
+        const { account } = await seedAccount();
+        const other = await prisma.account.create({ data: { name: ACCOUNT } });
+        await prisma.user.create({
+            data: {
+                email: "elsewhere@purge.test",
+                passwordHash: "hash",
+                memberships: {
+                    create: [
+                        { accountId: account.id, role: "read" },
+                        { accountId: other.id, role: "admin" },
+                    ],
+                },
+            },
+        });
+        await prisma.user.create({
+            data: {
+                email: "second@purge.test",
+                passwordHash: "hash",
+                memberships: { create: { accountId: account.id, role: "write" } },
+            },
+        });
+        const told: string[] = [];
+        const result = await deleteAccount(account.id, ACCOUNT, {
+            removeOrphanLogins: true,
+            afterLoginDeleted: async ({ email }) => {
+                // The row is gone by the time a plug-in hears of it.
+                expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
+                told.push(email);
+            },
+        });
+        expect(result).toMatchObject({ deleted: true, loginsRemoved: 2 });
+        expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
+    });
+
+    it("tells them of nothing when the logins stay", async () => {
+        const { account } = await seedAccount();
+        const told: string[] = [];
+        await deleteAccount(account.id, ACCOUNT, {
+            afterLoginDeleted: async ({ email }) => void told.push(email),
+        });
+        expect(told).toEqual([]);
+    });
+});
+
 describe("listAccounts", () => {
     it("names each account with its id and members, so an operator can confirm one", async () => {
         const { account } = await seedAccount();

@@ -125,6 +125,8 @@ export async function deleteAccount(
     options: {
         removeOrphanLogins?: boolean;
         beforeDelete?: (accountId: string) => Promise<void>;
+        /** Told of each login removed for having no account left, after the deletion commits. */
+        afterLoginDeleted?: (login: { email: string }) => Promise<void>;
     } = {},
 ): Promise<DeleteAccountResult> {
     const account = await prisma.account.findUnique({
@@ -161,19 +163,27 @@ export async function deleteAccount(
     // insert one last day of counts for a project that has just gone. Nothing
     // reads those rows and the next run writes none, because the events they are
     // derived from went with the account.
-    const loginsRemoved = await prisma.$transaction(
+    const orphans = await prisma.$transaction(
         async (tx) => {
             await deleteRollups(tx, projectIds);
             await tx.account.delete({ where: { id: accountId } });
 
-            if (!options.removeOrphanLogins || memberIds.length === 0) return 0;
-            const removed = await tx.user.deleteMany({
+            if (!options.removeOrphanLogins || memberIds.length === 0) return [];
+            // Their addresses are read before the delete, since afterwards there is
+            // nothing left to read them from.
+            const orphaned = await tx.user.findMany({
                 where: { id: { in: memberIds }, memberships: { none: {} } },
+                select: { id: true, email: true },
             });
-            return removed.count;
+            await tx.user.deleteMany({ where: { id: { in: orphaned.map((user) => user.id) } } });
+            return orphaned.map((user) => user.email);
         },
         { timeout: 60_000 },
     );
+    const loginsRemoved = orphans.length;
+    // Only once the transaction has committed, so a plug-in is never told of a
+    // login that a rollback kept.
+    for (const email of orphans) await options.afterLoginDeleted?.({ email });
 
     return {
         deleted: true,
@@ -265,6 +275,7 @@ if (isEntrypoint(import.meta.filename)) {
         const result = await deleteAccount(accountId, confirmName, {
             removeOrphanLogins: true,
             beforeDelete: host.accountDeleted,
+            afterLoginDeleted: host.loginDeleted,
         });
         await contexts.close();
 

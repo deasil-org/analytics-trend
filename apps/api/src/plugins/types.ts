@@ -19,6 +19,13 @@ export type ApiPlugin = {
     onAccountCreated?(account: { id: string; name: string; createdAt: Date }): Promise<void>;
     /** An account is about to be deleted. Awaited before anything is removed; a failure stops the deletion. */
     onAccountDeleted?(accountId: string): Promise<void>;
+    /**
+     * A login was deleted, by the person, by the operator, or because deleting an account left it
+     * with no account. Called after the row is gone, with the address it held as stored (lower-case),
+     * so a plug-in that keeps data about an address can forget it. A failure or a hang is logged; the
+     * login stays deleted, and the person never waits on it beyond the default timeout.
+     */
+    onLoginDeleted?(login: { email: string }): Promise<void>;
     /** Whether a batch of events for the account may be stored, or the refusal to answer with. Called for every batch: keep it cheap. */
     collection?(accountId: string, now: Date): Promise<Refusal | null>;
     /** How many members the account may have, or null for no limit of this plug-in's. */

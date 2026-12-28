@@ -6,9 +6,13 @@ import type { Refused } from "../i18n/locale.ts";
 // left with nobody able to manage or delete it, so its deletion comes first.
 // Memberships, access tokens, reset and confirmation tokens and the email
 // record go with the login, by cascade.
+//
+// `afterLoginDeleted` is told once the row is gone, with the address it held.
+// It is the plug-in host's, which never throws, so it cannot undo the deletion.
 export async function deleteLogin(input: {
     userId: string;
     confirmEmail: string;
+    afterLoginDeleted?: (login: { email: string }) => Promise<void>;
 }): Promise<
     | { ok: true }
     | ({ ok: false; status: 400 | 404 | 409; accounts?: { id: string; name: string }[] } & Refused)
@@ -41,5 +45,6 @@ export async function deleteLogin(input: {
     }
 
     await prisma.user.delete({ where: { id: input.userId } });
+    await input.afterLoginDeleted?.({ email: user.email });
     return { ok: true };
 }
