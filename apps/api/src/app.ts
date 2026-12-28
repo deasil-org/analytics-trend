@@ -46,6 +46,16 @@ import { createPluginContexts } from "./plugins/context.ts";
 import { createPluginHost } from "./plugins/host.ts";
 import type { ApiPluginEntry } from "./plugins/types.ts";
 
+declare module "fastify" {
+    interface FastifyInstance {
+        /**
+         * The recorded sender every route uses, for the API process's background jobs (index.ts),
+         * so their email takes the same transport and the same log as the routes'.
+         */
+        sendMail: MailSender;
+    }
+}
+
 // One day. A session outliving that is a "why am I still signed in on a shared
 // machine?" problem; a much shorter one is a "why do I keep signing in?"
 // problem. @fastify/secure-session defaults to the same value.
@@ -173,6 +183,10 @@ export function buildApp(options: AppOptions = {}) {
             }),
         app.log,
     );
+    // The background jobs index.ts runs take this one too: a second sender there
+    // would create a plug-in's transport a second time, from a second pool, and
+    // log outside the app's log.
+    app.decorate("sendMail", sendMail);
 
     // The plug-ins, reachable from every route as app.plugins. They are built
     // with the app, in the scope that serves their routes below, so a plug-in's

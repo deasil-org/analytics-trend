@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword } from "../accounts/auth.ts";
 import { buildApp, type AppOptions } from "../app.ts";
@@ -148,6 +150,54 @@ describe("the operator's accounts", () => {
             example: { column: otherAccount },
         });
         expect(calls.adminAccountViews).toHaveLength(1);
+    });
+});
+
+describe("the API's one sender", () => {
+    it("carries the routes' and the background jobs' email over one transport, created once", async () => {
+        await member("shared");
+        const sent: string[] = [];
+        const mailTransport = vi.fn(async () => async (mail: Mail) => {
+            sent.push(mail.kind);
+            return "sent" as const;
+        });
+        const app = appWith({
+            sendMail: undefined,
+            plugins: [{ ...testPlugin({}), mailTransport }],
+        });
+
+        await app.inject({
+            method: "POST",
+            url: "/api/password-reset",
+            headers: { "content-type": "application/json" },
+            payload: { email: `shared${DOMAIN}` },
+        });
+        await vi.waitFor(() => expect(sent).toEqual(["reset"]));
+        // What index.ts hands the background jobs.
+        expect(
+            await app.sendMail({
+                to: `shared${DOMAIN}`,
+                subject: "Your import finished",
+                text: "Body",
+                kind: "import",
+                locale: "en",
+            }),
+        ).toBe("sent");
+
+        expect(sent).toEqual(["reset", "import"]);
+        expect(mailTransport).toHaveBeenCalledTimes(1);
+        // Recorded as the routes' email is.
+        await vi.waitFor(async () =>
+            expect(await prisma.emailLog.count({ where: { to: `shared${DOMAIN}` } })).toBe(2),
+        );
+        await prisma.emailLog.deleteMany({ where: { to: `shared${DOMAIN}` } });
+    });
+
+    it("is the one the API process gives its background jobs", () => {
+        const index = readFileSync(join(import.meta.dirname, "..", "index.ts"), "utf8");
+
+        expect(index).toContain("app.sendMail");
+        expect(index).not.toContain("commandMail");
     });
 });
 

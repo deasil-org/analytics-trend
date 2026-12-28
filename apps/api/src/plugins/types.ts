@@ -91,7 +91,10 @@ export type PluginContext = {
 
 /** What the core gives an entry that replaces the mail transport. */
 export type MailTransportInput = {
-    /** The core's database, the same small pool the plug-ins share. Made on first use. */
+    /**
+     * The core's database, made on first use. In the API it is the small pool the plug-ins share; a
+     * command that runs no plug-ins makes a small one of its own.
+     */
     pool: pg.Pool;
     log: PluginLog;
     production: boolean;
@@ -106,9 +109,9 @@ export type ApiPluginEntry = {
     /**
      * Replaces the core's SMTP transport for all of the core's mail, from the API and from every
      * command. The email record still wraps it, so every message is logged as it is today. Asked
-     * on the first email and the transport kept. If asking fails, the core logs that, sends by SMTP
-     * for a minute, and then asks again. At most one entry may provide it: two stop the server from
-     * starting.
+     * once per process, on its first email, and the transport kept: the API's routes and background
+     * jobs share it. If asking fails, the core logs that, sends by SMTP for a minute, and then asks
+     * again. At most one entry may provide it: two stop the server from starting.
      */
     mailTransport?(input: MailTransportInput): Promise<MailSender<string>>;
 };
