@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Writable } from "node:stream";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword } from "../accounts/auth.ts";
 import { buildApp, type AppOptions } from "../app.ts";
@@ -7,6 +8,7 @@ import { prisma } from "../db.ts";
 import type { Mail } from "@analytics-trend/mailer";
 import { injectSignIn } from "../two-factor/test-sign-in.ts";
 import { type Calls, testPlugin } from "./test-plugin.ts";
+import type { MailTransportInput } from "./types.ts";
 
 // The assembled app with a plug-in: its routes exist, and its answers ride on
 // /api/me, /api/site and the operator's accounts. With none, nothing does.
@@ -202,6 +204,38 @@ describe("the API's one sender", () => {
 });
 
 describe("a plug-in that replaces the mail transport", () => {
+    it("logs with its name on every line, as its context's log does", async () => {
+        const logged: string[] = [];
+        const logStream = new Writable({
+            write(chunk, _encoding, done) {
+                logged.push(String(chunk));
+                done();
+            },
+        });
+        const entry = {
+            ...testPlugin({}),
+            mailTransport: async (input: MailTransportInput) => {
+                input.log.info({}, "transport up");
+                return async () => "sent" as const;
+            },
+        };
+        const app = appWith({ sendMail: undefined, plugins: [entry], logStream });
+
+        await app.sendMail({
+            to: `nobody${DOMAIN}`,
+            subject: "Hello",
+            text: "Body",
+            kind: "import",
+            locale: "en",
+        });
+
+        const line = logged
+            .map((text) => JSON.parse(text))
+            .find((row) => row.msg === "transport up");
+        expect(line?.plugin).toBe(entry.name);
+        await prisma.emailLog.deleteMany({ where: { to: `nobody${DOMAIN}` } });
+    });
+
     it("carries the API's email, and the record still gets its row", async () => {
         await member("reset");
         const sent: Mail[] = [];

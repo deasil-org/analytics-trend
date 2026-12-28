@@ -249,7 +249,14 @@ if (isEntrypoint(import.meta.filename)) {
             info: console.log,
             error: console.error,
             warn: console.warn,
-            child: () => log,
+            // A plug-in's lines, from its context or its mail transport, carry its
+            // name, as they do in the API's log.
+            child: (bindings: { plugin: string }) => ({
+                info: (details: object, message: string) =>
+                    console.log({ ...bindings, ...details }, message),
+                error: (details: object, message: string) =>
+                    console.error({ ...bindings, ...details }, message),
+            }),
         };
         const { DEFAULT_APP_URL } = await import("./password-reset.ts");
         const appUrl = (process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");

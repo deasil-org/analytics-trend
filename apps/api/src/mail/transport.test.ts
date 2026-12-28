@@ -1,7 +1,7 @@
 import type { MailSender } from "@analytics-trend/mailer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiPluginEntry, MailTransportInput } from "../plugins/types.ts";
-import { chooseMailTransport, commandMail } from "./transport.ts";
+import { chooseMailTransport, commandMail, type MailLog } from "./transport.ts";
 
 // Which transport carries the core's mail: the SMTP sender unless exactly one
 // plug-in replaces it.
@@ -14,7 +14,8 @@ const MAIL = {
     locale: "en",
 };
 
-const log = { info: vi.fn(), error: vi.fn() };
+// The plug-in's own lines go to the same place here; commandMail's test checks their tag.
+const log = { info: vi.fn(), error: vi.fn(), child: (): MailLog => log };
 const pool = () => {
     throw new Error("no pool needed");
 };
@@ -215,6 +216,25 @@ describe("commandMail", () => {
         const mail = commandMail({ entries: [], env: {} });
 
         expect(await mail.sendMail.ready?.()).toBe(false);
+        await mail.close();
+    });
+
+    it("gives the plug-in's transport a log that names the plug-in", async () => {
+        const printed = vi.spyOn(console, "log").mockImplementation(() => {});
+        const mail = commandMail({
+            entries: [
+                entry("custom", async (input) => {
+                    input.log.info({ step: 1 }, "transport up");
+                    return async () => "sent" as const;
+                }),
+            ],
+            env: {},
+        });
+
+        await mail.sendMail.ready?.();
+
+        expect(printed).toHaveBeenCalledWith("transport up", { plugin: "custom", step: 1 });
+        printed.mockRestore();
         await mail.close();
     });
 

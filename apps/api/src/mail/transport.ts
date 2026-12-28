@@ -17,9 +17,13 @@ export const NO_TRANSPORT_MESSAGE =
 // costs a minute of mail rather than the rest of the process's life.
 const RETRY_FAILED_TRANSPORT_MS = 60_000;
 
+// The core's log, and a way to make one that marks every line with a plug-in's
+// name, as the plug-ins' own contexts do (plugins/context.ts).
+export type MailLog = PluginLog & { child(bindings: { plugin: string }): PluginLog };
+
 export function chooseMailTransport(input: {
     entries: readonly ApiPluginEntry[];
-    log: PluginLog;
+    log: MailLog;
     production: boolean;
     appUrl: string;
     // A function, so a build with no plug-in that replaces the transport opens
@@ -39,6 +43,11 @@ export function chooseMailTransport(input: {
     const anyKind = base as AnyKindSender<string>;
     const provider = providers[0];
     if (!provider) return base;
+    const tagged = input.log.child({ plugin: provider.name });
+    const pluginLog: PluginLog = {
+        info: (details, message) => tagged.info(details, message),
+        error: (details, message) => tagged.error(details, message),
+    };
 
     // Asked on first use, and a working answer kept: a transport may open
     // connections, and asking at startup would make a plug-in's slow setup hold
@@ -62,7 +71,7 @@ export function chooseMailTransport(input: {
                     get pool() {
                         return input.pool();
                     },
-                    log: input.log,
+                    log: pluginLog,
                     production: input.production,
                     appUrl: input.appUrl,
                     base: anyKind,
@@ -85,10 +94,16 @@ export function chooseMailTransport(input: {
     return sender;
 }
 
-const consoleLog: PluginLog = {
-    info: (details, message) => console.log(message, details),
-    error: (details, message) => console.error(message, details),
-};
+// A command's log is the terminal. A plug-in's lines carry its name there too,
+// in the details, as they would in the API's log.
+function consoleLogWith(bindings: object): MailLog {
+    return {
+        info: (details, message) => console.log(message, { ...bindings, ...details }),
+        error: (details, message) => console.error(message, { ...bindings, ...details }),
+        child: (more) => consoleLogWith({ ...bindings, ...more }),
+    };
+}
+const consoleLog = consoleLogWith({});
 
 // What a command that sends mail needs: the recorded sender and a way to let go
 // of what it opened. The pool for a plug-in's transport is made only if one asks.
