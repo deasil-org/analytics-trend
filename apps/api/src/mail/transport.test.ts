@@ -11,7 +11,7 @@ const MAIL = {
     subject: "Hello",
     text: "Body",
     kind: "invitation" as const,
-    locale: "en",
+    locale: "en" as const,
 };
 
 // The plug-in's own lines go to the same place here; commandMail's test checks their tag.

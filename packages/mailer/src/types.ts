@@ -10,7 +10,9 @@ export type Delivery = "sent" | "logged" | "suppressed";
 // never the message: a transport sends to, subject, text, the rendered email,
 // replyTo and headers. locale is the language the message is written in, the
 // recipient's. kind is the caller's own label and is passed through unchanged.
-export type Mail<Kind extends string = string> = {
+// A caller with a fixed set of kinds or locales names them, so its own code is
+// checked against them; the package asks only for strings.
+export type Mail<Kind extends string = string, Locale extends string = string> = {
     to: string;
     subject: string;
     text: string;
@@ -22,12 +24,14 @@ export type Mail<Kind extends string = string> = {
     kind: Kind;
     late?: boolean;
     operatorId?: string;
-    locale: string;
+    locale: Locale;
     // Extra transport headers, such as one-click unsubscribe.
     headers?: Record<string, string>;
 };
 
-export type MailSender<Kind extends string = string> = ((mail: Mail<Kind>) => Promise<Delivery>) & {
+export type MailSender<Kind extends string = string, Locale extends string = string> = ((
+    mail: Mail<Kind, Locale>,
+) => Promise<Delivery>) & {
     // Whether a real transport is behind this sender, so a command can refuse
     // to send when there is nothing real to send with. Absent means unknown,
     // which is read as true.

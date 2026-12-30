@@ -11,7 +11,7 @@ const MAIL: Mail = {
     locale: "en",
 };
 const FROM = "A <a@x.test>";
-const URL = "smtp://u:p@smtp.test:2525";
+const SMTP_URL = "smtp://u:p@smtp.test:2525";
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -51,12 +51,25 @@ describe("createSmtpSender", () => {
         expect(line).toContain("subject: Hello");
         expect(line).not.toContain(link);
         expect(line).not.toMatch(/[0-9a-f]{32}/);
-        expect(line).toContain("reset-link");
+        expect(line).toContain("not written here");
+    });
+
+    it("adds the caller's hints, and none of its own about how to configure mail", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const hints = { unset: "Set X.", production: "Run Y." };
+
+        await createSmtpSender({ url: undefined, from: FROM, production: true, hints })(MAIL);
+        await createSmtpSender({ url: undefined, from: FROM })(MAIL);
+
+        const [withHints, without] = warn.mock.calls.map((call) => call[0] as string);
+        expect(withHints).toContain("Set X.");
+        expect(withHints).toContain("Run Y.");
+        expect(without).not.toMatch(/SMTP_URL|reset-link/);
     });
 
     it("returns ready false with no URL and true with one", async () => {
         expect(await createSmtpSender({ url: undefined, from: FROM }).ready!()).toBe(false);
-        expect(await createSmtpSender({ url: URL, from: FROM }).ready!()).toBe(true);
+        expect(await createSmtpSender({ url: SMTP_URL, from: FROM }).ready!()).toBe(true);
     });
 
     it("passes a message's headers to the transport, for one-click unsubscribe", async () => {
@@ -66,7 +79,7 @@ describe("createSmtpSender", () => {
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         };
 
-        await createSmtpSender({ url: URL, from: FROM })({ ...MAIL, headers });
+        await createSmtpSender({ url: SMTP_URL, from: FROM })({ ...MAIL, headers });
 
         expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ headers }));
     });
@@ -84,7 +97,7 @@ describe("HTML", () => {
     it("sends the text, the rendered HTML and the inline images it was given", async () => {
         const sendMail = await fakeTransport();
 
-        await createSmtpSender({ url: URL, from: FROM, inline: [logo] })({ ...MAIL, email });
+        await createSmtpSender({ url: SMTP_URL, from: FROM, inline: [logo] })({ ...MAIL, email });
 
         const sent = (sendMail.mock.calls[0] as unknown[])[0] as {
             from: string;
@@ -101,7 +114,7 @@ describe("HTML", () => {
     it("attaches the inline images it was given, and none of its own", async () => {
         const sendMail = await fakeTransport();
 
-        await createSmtpSender({ url: URL, from: FROM, inline: [] })({ ...MAIL, email });
+        await createSmtpSender({ url: SMTP_URL, from: FROM, inline: [] })({ ...MAIL, email });
 
         const sent = (sendMail.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
         expect(sent.html).toContain("Hello in HTML");
@@ -111,7 +124,7 @@ describe("HTML", () => {
     it("sends a message without a template as text alone", async () => {
         const sendMail = await fakeTransport();
 
-        await createSmtpSender({ url: URL, from: FROM, inline: [logo] })(MAIL);
+        await createSmtpSender({ url: SMTP_URL, from: FROM, inline: [logo] })(MAIL);
 
         const sent = (sendMail.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
         expect(sent.html).toBeUndefined();
@@ -135,7 +148,7 @@ describe("HTML", () => {
             throw new Error("template bug");
         }
 
-        const delivery = await createSmtpSender({ url: URL, from: FROM, inline: [logo] })({
+        const delivery = await createSmtpSender({ url: SMTP_URL, from: FROM, inline: [logo] })({
             ...MAIL,
             email: createElement(Broken),
         });

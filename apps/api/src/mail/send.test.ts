@@ -32,6 +32,7 @@ describe("createMailSender", () => {
 
         expect(delivery).toBe("logged");
         expect(warn.mock.calls[0]![0]).toContain("to: bob@acme.test");
+        expect(warn.mock.calls[0]![0]).toContain("SMTP_URL is not set");
     });
 
     // Privacy promise 1.6: the environment it was given decides, not the process's.

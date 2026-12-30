@@ -5,6 +5,7 @@ import {
     type Mail as BaseMail,
     type MailSender as BaseSender,
 } from "@analytics-trend/mailer";
+import type { Locale } from "../i18n/locale.ts";
 import { LOGO_CID, logoPng } from "./logo.ts";
 
 // replyTo for mail sent on someone's behalf, like an invitation: the sender is
@@ -29,9 +30,10 @@ export type MailKind =
 // What a message holds is described by the mailer package; here it is fixed to
 // this app's own kinds. kind, late, operatorId and locale are for the record
 // (mail/record.ts), never the message.
-export type Mail = BaseMail<MailKind>;
+// The package takes any string for a locale; here it is one of the app's own.
+export type Mail = BaseMail<MailKind, Locale>;
 
-export type MailSender = BaseSender<MailKind>;
+export type MailSender = BaseSender<MailKind, Locale>;
 
 export type { Delivery };
 
@@ -42,6 +44,10 @@ export function createMailSender(env: NodeJS.ProcessEnv = process.env): MailSend
         url: env.SMTP_URL,
         from: env.MAIL_FROM ?? "AnalyticsTrend <no-reply@analyticstrend.com>",
         production: env.NODE_ENV === "production",
+        hints: {
+            unset: "SMTP_URL is not set.",
+            production: "For a sign-in link, run the reset-link command for this address.",
+        },
         inline: [
             {
                 cid: LOGO_CID,
