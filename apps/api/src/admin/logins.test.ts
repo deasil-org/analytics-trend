@@ -99,6 +99,16 @@ async function seed() {
 }
 
 describe("latestState", () => {
+    it("reads an outcome it does not know as not recorded", () => {
+        expect(
+            latestState(null, {
+                outcome: "bounced-by-a-newer-version",
+                createdAt: at("2026-10-01T10:00:01Z"),
+                error: null,
+            }),
+        ).toEqual({ status: "not-recorded", at: "2026-10-01T10:00:01.000Z", error: null });
+    });
+
     it("is the latest record when it is newer than the latest link", () => {
         expect(
             latestState(at("2026-10-01T10:00:00Z"), {
