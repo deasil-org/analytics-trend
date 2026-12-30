@@ -117,6 +117,25 @@ describe("sendConfirmationByHand", () => {
         expect(outbox[0]!.late).toBeFalsy();
     });
 
+    it("reports a suppressed address as suppressed, and records it", async () => {
+        const op = await login("op", { isOperator: true });
+        const user = await login("pat");
+        const held = recordingSender(async () => "suppressed", log);
+
+        const result = await sendConfirmationByHand({
+            userId: user.id,
+            operatorId: op.id,
+            sendMail: held,
+            appUrl: APP_URL,
+            now: NOW,
+        });
+
+        expect(result).toEqual({ ok: true, outcome: "suppressed", error: null, to: user.email });
+        expect(await prisma.emailLog.findFirst({ where: { userId: user.id } })).toMatchObject({
+            outcome: "suppressed",
+        });
+    });
+
     it("refuses an address that is already confirmed", async () => {
         const op = await login("op", { isOperator: true });
         const user = await login("pat", { emailConfirmedAt: at("2026-10-01T00:00:00Z") });

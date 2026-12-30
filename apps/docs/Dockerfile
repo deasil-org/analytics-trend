@@ -12,6 +12,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY apps/docs/package.json apps/docs/package.json
+COPY packages/mailer/package.json packages/mailer/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build

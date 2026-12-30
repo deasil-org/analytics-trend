@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Locale } from "../i18n/locale.ts";
 import type { MailLayout, MailParts } from "../mail/emails/plugin-layout.tsx";
+import type { MailSender } from "@analytics-trend/mailer";
 import type { Delivery, Mail } from "../mail/send.ts";
 
 // What a plug-in may add to the core. Every point is optional. The public
@@ -18,6 +19,13 @@ export type ApiPlugin = {
     onAccountCreated?(account: { id: string; name: string; createdAt: Date }): Promise<void>;
     /** An account is about to be deleted. Awaited before anything is removed; a failure stops the deletion. */
     onAccountDeleted?(accountId: string): Promise<void>;
+    /**
+     * A login was deleted, by the person, by the operator, or because deleting an account left it
+     * with no account. Called after the row is gone, with the address it held as stored (lower-case),
+     * so a plug-in that keeps data about an address can forget it. A failure or a hang is logged; the
+     * login stays deleted, and the person never waits on it beyond the default timeout.
+     */
+    onLoginDeleted?(login: { email: string }): Promise<void>;
     /** Whether a batch of events for the account may be stored, or the refusal to answer with. Called for every batch: keep it cheap. */
     collection?(accountId: string, now: Date): Promise<Refusal | null>;
     /** How many members the account may have, or null for no limit of this plug-in's. */
@@ -81,7 +89,29 @@ export type PluginContext = {
     removeCollectedData(accountId: string): Promise<void>;
 };
 
+/** What the core gives an entry that replaces the mail transport. */
+export type MailTransportInput = {
+    /**
+     * The core's database, made on first use. In the API it is the small pool the plug-ins share; a
+     * command that runs no plug-ins makes a small one of its own.
+     */
+    pool: pg.Pool;
+    log: PluginLog;
+    production: boolean;
+    appUrl: string;
+    /** The core's own SMTP sender, for a transport that wants to fall back on it or wrap it. */
+    base: MailSender<string>;
+};
+
 export type ApiPluginEntry = {
     name: string;
     create(context: PluginContext): ApiPlugin | Promise<ApiPlugin>;
+    /**
+     * Replaces the core's SMTP transport for all of the core's mail, from the API and from every
+     * command. The email record still wraps it, so every message is logged as it is today. Asked
+     * once per process, on its first email, and the transport kept: the API's routes and background
+     * jobs share it. If asking fails, the core logs that, sends by SMTP for a minute, and then asks
+     * again. At most one entry may provide it: two stop the server from starting.
+     */
+    mailTransport?(input: MailTransportInput): Promise<MailSender<string>>;
 };

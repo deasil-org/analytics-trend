@@ -32,6 +32,7 @@ test.beforeAll(async () => {
     execFileSync(
         process.execPath,
         [
+            "--conditions=@analytics-trend/source",
             "--import",
             "tsx",
             "--input-type=module",

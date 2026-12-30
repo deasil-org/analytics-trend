@@ -102,7 +102,7 @@ export async function resendInvitation(input: {
         skipCap: true,
     });
     // skipCap means "capped" cannot come back; it is folded into failed so the
-    // type stays the page's three outcomes.
+    // type stays the page's outcomes.
     return {
         ok: true,
         outcome: delivery.outcome === "capped" ? "failed" : delivery.outcome,

@@ -1,6 +1,11 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+    // Run the mailer package from its source, not its build, so a test never
+    // sees stale output (see packages/mailer/README.md).
+    // Vitest merges this with its own server conditions (checked: node and
+    // development|production stay), so it adds ours rather than replacing them.
+    ssr: { resolve: { conditions: ["@analytics-trend/source"] } },
     test: {
         environment: "node",
         setupFiles: ["./vitest.setup.ts"],

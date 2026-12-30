@@ -5,7 +5,7 @@ import type { TwoFactorState } from "./two-factor.ts";
 // The shapes mirror the API's (apps/api admin/logins.ts and send-by-hand.ts).
 
 export type EmailState = {
-    status: "sent" | "logged" | "failed" | "not-recorded";
+    status: "sent" | "logged" | "suppressed" | "failed" | "not-recorded";
     at: string;
     error: string | null;
 } | null;
@@ -33,7 +33,12 @@ export type HistoryRow = {
 };
 
 export type HandResult =
-    | { ok: true; outcome: "sent" | "logged" | "failed"; error: string | null; to: string }
+    | {
+          ok: true;
+          outcome: "sent" | "logged" | "suppressed" | "failed";
+          error: string | null;
+          to: string;
+      }
     | { ok: false; error: string };
 
 export function emailStateText(state: EmailState, timeZone: string): string {
@@ -46,6 +51,8 @@ export function emailStateText(state: EmailState, timeZone: string): string {
             return state.error ? `Failed ${when}: ${state.error}` : `Failed ${when}`;
         case "logged":
             return `Not sent: mail was off, ${when}`;
+        case "suppressed":
+            return `Not sent: address on the do-not-send list, ${when}`;
         case "not-recorded":
             // A link made before emails were recorded: nobody knows if it arrived.
             return "Not recorded";
@@ -58,12 +65,15 @@ export function handResultText(result: HandResult): string {
     if (!result.ok) return result.error;
     if (result.outcome === "sent") return `Sent to ${result.to}.`;
     if (result.outcome === "logged") return "Not sent: mail is off. The link is in the server log.";
+    if (result.outcome === "suppressed")
+        return `Not sent: ${result.to} is on the do-not-send list.`;
     return result.error ? `The provider refused it: ${result.error}` : "Not sent.";
 }
 
 export function historyOutcomeText(row: { outcome: string; error: string | null }): string {
     if (row.outcome === "sent") return "Sent";
     if (row.outcome === "logged") return "Not sent: mail was off";
+    if (row.outcome === "suppressed") return "Not sent: address on the do-not-send list";
     return row.error ? `Failed: ${row.error}` : "Failed";
 }
 

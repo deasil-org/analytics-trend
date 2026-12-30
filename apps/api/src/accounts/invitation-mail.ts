@@ -2,12 +2,12 @@ import type { FastifyBaseLogger } from "fastify";
 import { prisma } from "../db.ts";
 import { localeOr } from "../i18n/locale.ts";
 import { invitationMail } from "../mail/messages.ts";
-import type { MailSender } from "../mail/send.ts";
+import type { Delivery, MailSender } from "../mail/send.ts";
 import type { Role } from "./access.ts";
 import { mayEmailInvitation } from "./invitations.ts";
 
 export type InvitationDelivery = {
-    outcome: "sent" | "logged" | "failed" | "capped";
+    outcome: "sent" | "logged" | "suppressed" | "failed" | "capped";
     error: string | null;
 };
 
@@ -51,7 +51,7 @@ export async function emailInvitation(input: {
         ...invitationMail({ ...input.message, locale: localeOr(inviter?.locale) }),
         operatorId: input.operatorId,
     };
-    let outcome: "sent" | "logged";
+    let outcome: Delivery;
     try {
         outcome = await input.sendMail(mail);
     } catch (error) {

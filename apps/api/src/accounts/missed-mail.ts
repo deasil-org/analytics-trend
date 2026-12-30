@@ -1,9 +1,9 @@
 import { localeOr, type Locale } from "../i18n/locale.ts";
 import { isEntrypoint } from "../cli.ts";
 import { prisma } from "../db.ts";
-import { recordingSender } from "../mail/record.ts";
 import { lateConfirmationMail, lateResetMail } from "../mail/messages.ts";
-import { createMailSender, sendQuietly, type MailSender } from "../mail/send.ts";
+import { sendQuietly, type MailSender } from "../mail/send.ts";
+import { commandMail, refuseWithoutTransport } from "../mail/transport.ts";
 import { issueConfirmationLink } from "./email-confirmation.ts";
 import { DEFAULT_APP_URL, issueResetLink } from "./password-reset.ts";
 
@@ -227,25 +227,27 @@ if (isEntrypoint(import.meta.filename)) {
         else console.table(rows);
 
         if (rows.length && args.includes("--send")) {
-            if (!process.env.SMTP_URL) {
-                console.error(
-                    "SMTP_URL is not set, so nothing would reach an inbox. Configure mail first.",
-                );
-                process.exitCode = 1;
-            } else {
-                const result = await sendMissedMail({
-                    before,
-                    sendMail: recordingSender(createMailSender(), {
-                        error: (details, message) => console.error(message, details),
-                    }),
-                    log: { error: (details, message) => console.error(message, details) },
-                    appUrl: process.env.APP_URL,
-                });
-                console.log(
-                    `Confirmations: ${result.confirmations.sent} sent, ${result.confirmations.failed} failed. ` +
-                        `Resets: ${result.resets.sent} sent, ${result.resets.failed} failed.`,
-                );
-                if (result.confirmations.failed || result.resets.failed) process.exitCode = 1;
+            // Read here, not at the top: a file importing this one for its helpers must
+            // not load the build's plug-ins.
+            const { plugins } = await import("../plugins.ts");
+            const mail = commandMail({ entries: plugins });
+            try {
+                if (!(await refuseWithoutTransport(mail.sendMail))) {
+                    const result = await sendMissedMail({
+                        before,
+                        sendMail: mail.sendMail,
+                        log: { error: (details, message) => console.error(message, details) },
+                        appUrl: process.env.APP_URL,
+                    });
+                    console.log(
+                        `Confirmations: ${result.confirmations.sent} sent, ${result.confirmations.failed} failed. ` +
+                            `Resets: ${result.resets.sent} sent, ${result.resets.failed} failed.`,
+                    );
+                    if (result.confirmations.failed || result.resets.failed) process.exitCode = 1;
+                }
+            } finally {
+                // An error still lets go of the pool a plug-in's transport opened.
+                await mail.close();
             }
         } else if (rows.length) {
             console.log("Nothing sent. Run again with --send to email them.");

@@ -89,6 +89,16 @@ describe("invitation email", () => {
         expect(outbox[0]!.text).toContain(response.json().link);
     });
 
+    it("says a suppressed address was not emailed, and leaves the link on screen", async () => {
+        const accountId = await seed();
+        const app = buildTestApp(async () => "suppressed");
+        const { response } = await invite(app, accountId);
+
+        expect(response.statusCode).toBe(201);
+        expect(response.json().emailed).toBe(false);
+        expect(response.json().link).toMatch(/\/invitations\//);
+    });
+
     it("still creates the invitation when the email cannot be sent, and says so", async () => {
         const accountId = await seed();
         const app = buildTestApp(async () => {

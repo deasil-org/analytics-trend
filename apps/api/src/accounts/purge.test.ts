@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "../db.ts";
 import { deleteAccount, listAccounts, purgeProjectRollups } from "./purge.ts";
 
@@ -227,6 +227,128 @@ describe("deleteAccount", () => {
         expect(
             await prisma.user.findUnique({ where: { email: "elsewhere@purge.test" } }),
         ).not.toBeNull();
+    });
+});
+
+describe("deleteAccount telling plug-ins of the logins it removes", () => {
+    it("tells them of every orphan login, with the address it held, and of no other", async () => {
+        const { account } = await seedAccount();
+        const other = await prisma.account.create({ data: { name: ACCOUNT } });
+        await prisma.user.create({
+            data: {
+                email: "elsewhere@purge.test",
+                passwordHash: "hash",
+                memberships: {
+                    create: [
+                        { accountId: account.id, role: "read" },
+                        { accountId: other.id, role: "admin" },
+                    ],
+                },
+            },
+        });
+        await prisma.user.create({
+            data: {
+                email: "second@purge.test",
+                passwordHash: "hash",
+                memberships: { create: { accountId: account.id, role: "write" } },
+            },
+        });
+        const told: string[] = [];
+        const result = await deleteAccount(account.id, ACCOUNT, {
+            removeOrphanLogins: true,
+            afterLoginDeleted: async ({ email }) => {
+                // The row is gone by the time a plug-in hears of it.
+                expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
+                told.push(email);
+            },
+        });
+        expect(result).toMatchObject({ deleted: true, loginsRemoved: 2 });
+        expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
+    });
+
+    it("tells of all the logins at once, so a plug-in that hangs costs one wait, not one each", async () => {
+        const { account } = await seedAccount();
+        await prisma.user.create({
+            data: {
+                email: "second@purge.test",
+                passwordHash: "hash",
+                memberships: { create: { accountId: account.id, role: "write" } },
+            },
+        });
+        let running = 0;
+        let peak = 0;
+        const told: string[] = [];
+        await deleteAccount(account.id, ACCOUNT, {
+            removeOrphanLogins: true,
+            afterLoginDeleted: async ({ email }) => {
+                running += 1;
+                peak = Math.max(peak, running);
+                await new Promise((resolve) => setTimeout(resolve, 50));
+                told.push(email);
+                running -= 1;
+            },
+        });
+        expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
+        expect(peak).toBe(2);
+    });
+
+    it("keeps, and tells nobody of, a login that joins another account as it is removed", async () => {
+        const { account } = await seedAccount();
+        const other = await prisma.account.create({ data: { name: ACCOUNT } });
+        // Between reading which logins are left with no account and deleting them,
+        // the owner is let into another account.
+        const transaction = prisma.$transaction.bind(prisma) as (
+            work: (tx: unknown) => Promise<unknown>,
+            options: unknown,
+        ) => Promise<unknown>;
+        const spy = vi.spyOn(prisma, "$transaction").mockImplementation(((
+            work: (tx: unknown) => Promise<unknown>,
+            options: unknown,
+        ) =>
+            transaction(async (tx) => {
+                const client = tx as typeof prisma;
+                let joined = false;
+                const user = new Proxy(client.user, {
+                    get(target, key) {
+                        if (key !== "findMany" || joined) return Reflect.get(target, key);
+                        return async (args: Parameters<typeof target.findMany>[0]) => {
+                            const found = await target.findMany(args);
+                            joined = true;
+                            await client.membership.create({
+                                data: { userId: found[0]!.id, accountId: other.id, role: "read" },
+                            });
+                            return found;
+                        };
+                    },
+                });
+                return work(
+                    new Proxy(client, {
+                        get: (target, key) => (key === "user" ? user : Reflect.get(target, key)),
+                    }),
+                );
+            }, options)) as never);
+        const told: string[] = [];
+        try {
+            const result = await deleteAccount(account.id, ACCOUNT, {
+                removeOrphanLogins: true,
+                afterLoginDeleted: async ({ email }) => void told.push(email),
+            });
+            expect(result).toMatchObject({ deleted: true, loginsRemoved: 0 });
+        } finally {
+            spy.mockRestore();
+        }
+
+        expect(told).toEqual([]);
+        expect(await prisma.user.findUnique({ where: { email: EMAIL } })).not.toBeNull();
+    });
+
+    it("tells them of nothing when the logins stay", async () => {
+        const { account } = await seedAccount();
+        const told: string[] = [];
+        await deleteAccount(account.id, ACCOUNT, {
+            afterLoginDeleted: async ({ email }) => void told.push(email),
+        });
+        expect(told).toEqual([]);
     });
 });
 

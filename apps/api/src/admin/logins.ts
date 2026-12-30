@@ -7,7 +7,7 @@ import { TWO_FACTOR_SELECT, twoFactorState, type TwoFactorState } from "../two-f
 export const LOGINS_PER_PAGE = 100;
 
 export type EmailState = {
-    status: "sent" | "logged" | "failed" | "not-recorded";
+    status: "sent" | "logged" | "suppressed" | "failed" | "not-recorded";
     at: string;
     error: string | null;
 } | null;
@@ -30,6 +30,13 @@ export type LoginRow = {
 
 type Record = { kind: string; outcome: string; createdAt: Date; error: string | null };
 
+// The outcome column is free text, so a value this code does not know (written
+// by a newer version, say) reads as not recorded: nobody can say it arrived.
+const RECORDED = ["sent", "logged", "suppressed", "failed"] as const;
+function recordedStatus(outcome: string): NonNullable<EmailState>["status"] {
+    return RECORDED.find((known) => known === outcome) ?? "not-recorded";
+}
+
 // The record is written after the link is made, so a record at or after the
 // latest link is that link's. A link newer than every record was made before
 // recording began, or its record could not be written: either way, nobody
@@ -43,7 +50,7 @@ export function latestState(
     }
     if (!latestRecord) return null;
     return {
-        status: latestRecord.outcome as "sent" | "logged" | "failed",
+        status: recordedStatus(latestRecord.outcome),
         at: latestRecord.createdAt.toISOString(),
         error: latestRecord.error,
     };

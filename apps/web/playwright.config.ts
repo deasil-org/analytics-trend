@@ -31,8 +31,10 @@ export default defineConfig({
     },
     webServer: [
         {
-            // From apps/api, where tsx resolves, as the API's own dev script runs.
-            command: "node --import tsx ../web/e2e/start-api.ts",
+            // From apps/api, where tsx resolves, with the flags the API's own dev script runs
+            // with: the source condition runs the mailer package from src, not a build.
+            command:
+                "node --conditions=@analytics-trend/source --import tsx ../web/e2e/start-api.ts",
             cwd: API_DIR,
             url: `${API_URL}/health`,
             // Never someone else's server: a port in use fails the run instead.

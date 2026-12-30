@@ -58,6 +58,13 @@ describe("recordingSender", () => {
         expect((await rows())[0]).toMatchObject({ outcome: "logged", userId: null });
     });
 
+    it("records a suppressed email as suppressed", async () => {
+        expect(await recordingSender(async () => "suppressed", log)(mail(`held${DOMAIN}`))).toBe(
+            "suppressed",
+        );
+        expect((await rows())[0]).toMatchObject({ outcome: "suppressed", error: null });
+    });
+
     it("records a refusal with the provider's words cut to 200 characters, and rethrows", async () => {
         const send = recordingSender(async () => {
             throw new Error(`550 ${"x".repeat(300)}`);

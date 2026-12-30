@@ -17,7 +17,12 @@ import { latestState } from "./logins.ts";
 // three resets an hour) do not apply.
 
 export type HandResult =
-    | { ok: true; outcome: "sent" | "logged" | "failed"; error: string | null; to: string }
+    | {
+          ok: true;
+          outcome: "sent" | "logged" | "suppressed" | "failed";
+          error: string | null;
+          to: string;
+      }
     | { ok: false; status: 404 | 409; error: string };
 
 type HandInput = {

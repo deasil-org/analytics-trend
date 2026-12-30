@@ -125,6 +125,8 @@ export async function deleteAccount(
     options: {
         removeOrphanLogins?: boolean;
         beforeDelete?: (accountId: string) => Promise<void>;
+        /** Told of each login removed for having no account left, after the deletion commits. */
+        afterLoginDeleted?: (login: { email: string }) => Promise<void>;
     } = {},
 ): Promise<DeleteAccountResult> {
     const account = await prisma.account.findUnique({
@@ -161,19 +163,37 @@ export async function deleteAccount(
     // insert one last day of counts for a project that has just gone. Nothing
     // reads those rows and the next run writes none, because the events they are
     // derived from went with the account.
-    const loginsRemoved = await prisma.$transaction(
+    const orphans = await prisma.$transaction(
         async (tx) => {
             await deleteRollups(tx, projectIds);
             await tx.account.delete({ where: { id: accountId } });
 
-            if (!options.removeOrphanLogins || memberIds.length === 0) return 0;
-            const removed = await tx.user.deleteMany({
+            if (!options.removeOrphanLogins || memberIds.length === 0) return [];
+            // Their addresses are read before the delete, since afterwards there is
+            // nothing left to read them from.
+            const orphaned = await tx.user.findMany({
                 where: { id: { in: memberIds }, memberships: { none: {} } },
+                select: { id: true, email: true },
             });
-            return removed.count;
+            const ids = orphaned.map((user) => user.id);
+            // Checked again as they are deleted: a login let into another account
+            // since the read above is no orphan, and must stay.
+            await tx.user.deleteMany({ where: { id: { in: ids }, memberships: { none: {} } } });
+            // So plug-ins hear only of the logins this actually removed.
+            const kept = new Set(
+                (await tx.user.findMany({ where: { id: { in: ids } }, select: { id: true } })).map(
+                    (user) => user.id,
+                ),
+            );
+            return orphaned.filter((user) => !kept.has(user.id)).map((user) => user.email);
         },
         { timeout: 60_000 },
     );
+    const loginsRemoved = orphans.length;
+    // Only once the transaction has committed, so a plug-in is never told of a
+    // login that a rollback kept. All at once: a plug-in that hangs costs one
+    // wait, not one for each login.
+    await Promise.all(orphans.map((email) => options.afterLoginDeleted?.({ email })));
 
     return {
         deleted: true,
@@ -233,23 +253,46 @@ if (isEntrypoint(import.meta.filename)) {
         const { createPluginContexts } = await import("../plugins/context.ts");
         const { createPluginHost } = await import("../plugins/host.ts");
         const { plugins } = await import("../plugins.ts");
-        const { createMailSender } = await import("../mail/send.ts");
+        const { chooseMailTransport } = await import("../mail/transport.ts");
         const { recordingSender } = await import("../mail/record.ts");
         const log = {
             info: console.log,
             error: console.error,
             warn: console.warn,
-            child: () => log,
+            // A plug-in's lines, from its context or its mail transport, carry its
+            // name, as they do in the API's log.
+            child: (bindings: { plugin: string }) => ({
+                info: (details: object, message: string) =>
+                    console.log({ ...bindings, ...details }, message),
+                error: (details: object, message: string) =>
+                    console.error({ ...bindings, ...details }, message),
+            }),
         };
-        const sendMail = recordingSender(createMailSender(), log);
         const { DEFAULT_APP_URL } = await import("./password-reset.ts");
         const appUrl = (process.env.APP_URL ?? DEFAULT_APP_URL).replace(/\/+$/, "");
-        const contexts = createPluginContexts({ sendMail, appUrl, log: log as never });
+        // The transport, if a plug-in replaces it, shares the plug-ins' pool, which the
+        // contexts below make; so it is looked up late.
+        const sendMail = recordingSender(
+            chooseMailTransport({
+                entries: plugins,
+                log,
+                production: process.env.NODE_ENV === "production",
+                appUrl,
+                pool: () => contexts.pool(),
+            }),
+            log,
+        );
+        const contexts: ReturnType<typeof createPluginContexts> = createPluginContexts({
+            sendMail,
+            appUrl,
+            log: log as never,
+        });
         const host = createPluginHost(plugins, contexts.contextFor, log);
         await host.ready();
         const result = await deleteAccount(accountId, confirmName, {
             removeOrphanLogins: true,
             beforeDelete: host.accountDeleted,
+            afterLoginDeleted: host.loginDeleted,
         });
         await contexts.close();
 

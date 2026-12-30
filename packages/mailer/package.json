@@ -1,0 +1,38 @@
+{
+    "name": "@analytics-trend/mailer",
+    "version": "0.0.0",
+    "private": true,
+    "license": "AGPL-3.0-only",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./src/index.ts",
+            "@analytics-trend/source": "./src/index.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@react-email/render": "2.3.1",
+        "nodemailer": "10.6.3"
+    },
+    "devDependencies": {
+        "@react-email/components": "1.0.12",
+        "@types/node": "24.19.4",
+        "@types/nodemailer": "8.0.2",
+        "@types/react": "19.3.3",
+        "react": "19.3.1",
+        "typescript": "7.0.2",
+        "vitest": "5.1.2"
+    },
+    "peerDependencies": {
+        "react": "19.3.1"
+    },
+    "engines": {
+        "node": "^24.22.3"
+    }
+}

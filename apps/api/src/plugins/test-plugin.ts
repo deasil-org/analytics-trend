@@ -27,6 +27,9 @@ export function testPlugin(
                 async onAccountDeleted(accountId) {
                     record("onAccountDeleted", accountId);
                 },
+                async onLoginDeleted(login) {
+                    record("onLoginDeleted", login);
+                },
                 async collection(accountId) {
                     record("collection", accountId);
                     return null;

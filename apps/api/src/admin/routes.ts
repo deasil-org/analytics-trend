@@ -219,6 +219,8 @@ export async function adminRoutes(
                 const result = await deleteLogin({
                     userId: request.params.id,
                     confirmEmail: user.email,
+                    afterLoginDeleted: app.plugins.loginDeleted,
+                    log: request.log,
                 });
                 if (!result.ok)
                     return reply.code(result.status).send({

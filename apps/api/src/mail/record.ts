@@ -41,7 +41,7 @@ export function recordingSender(
         }
     }
 
-    return async (mail) => {
+    const recorded: MailSender = async (mail) => {
         let delivery: Awaited<ReturnType<MailSender>>;
         try {
             delivery = await inner(mail);
@@ -52,4 +52,8 @@ export function recordingSender(
         await record(mail, delivery);
         return delivery;
     };
+    // The record changes nothing about whether a real transport is behind it,
+    // and a command asks that before it sends.
+    if (inner.ready) recorded.ready = inner.ready;
+    return recorded;
 }
