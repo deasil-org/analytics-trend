@@ -48,7 +48,7 @@ const describe = (sent: Send[]) =>
 function mintInviteCode(): string {
     const output = execFileSync(
         process.execPath,
-        ["--import", "tsx", "src/accounts/invites.ts", "1"],
+        ["--conditions=@analytics-trend/source", "--import", "tsx", "src/accounts/invites.ts", "1"],
         {
             cwd: API_DIR,
             env: { ...process.env, ...apiEnv },

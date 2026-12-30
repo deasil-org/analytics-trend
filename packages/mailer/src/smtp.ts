@@ -30,7 +30,13 @@ export function createSmtpSender(options: {
     // always shown; `production` instead of the message's text in production.
     hints?: { unset?: string; production?: string };
 }): MailSender {
-    const { url, from, inline = [], production = process.env.NODE_ENV === "production", hints } = options;
+    const {
+        url,
+        from,
+        inline = [],
+        production = process.env.NODE_ENV === "production",
+        hints,
+    } = options;
 
     if (!url) {
         // Without a provider the message goes to the server log, so the flow

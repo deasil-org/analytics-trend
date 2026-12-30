@@ -1,7 +1,12 @@
 import type { MailSender } from "@analytics-trend/mailer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiPluginEntry, MailTransportInput } from "../plugins/types.ts";
-import { chooseMailTransport, commandMail, refuseWithoutTransport, type MailLog } from "./transport.ts";
+import {
+    chooseMailTransport,
+    commandMail,
+    refuseWithoutTransport,
+    type MailLog,
+} from "./transport.ts";
 
 // Which transport carries the core's mail: the SMTP sender unless exactly one
 // plug-in replaces it.
