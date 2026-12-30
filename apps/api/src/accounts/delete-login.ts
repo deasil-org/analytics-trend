@@ -1,15 +1,15 @@
 import { prisma } from "../db.ts";
 import type { Refused } from "../i18n/locale.ts";
 
-// Deleting a login, by the person or the
-// operator. Never while it is an account's only admin: that account would be
+// Deleting a login, by the person or the operator. Never while it is an account's only admin: that account would be
 // left with nobody able to manage or delete it, so its deletion comes first.
 // Memberships, access tokens, reset and confirmation tokens and the email
 // record go with the login, by cascade.
 //
 // `afterLoginDeleted` is told once the row is gone, with the address it held.
-// A failure there is logged and goes no further: the login is gone either way,
-// and the person deleting it must hear that it is.
+// A failure there (a throw; the host's own never does) is caught, logged if a log
+// is given, and goes no further: the login is gone either way, and the person
+// deleting it must hear that it is.
 export async function deleteLogin(input: {
     userId: string;
     confirmEmail: string;

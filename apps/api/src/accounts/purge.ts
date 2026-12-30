@@ -191,8 +191,9 @@ export async function deleteAccount(
     );
     const loginsRemoved = orphans.length;
     // Only once the transaction has committed, so a plug-in is never told of a
-    // login that a rollback kept.
-    for (const email of orphans) await options.afterLoginDeleted?.({ email });
+    // login that a rollback kept. All at once: a plug-in that hangs costs one
+    // wait, not one for each login.
+    await Promise.all(orphans.map((email) => options.afterLoginDeleted?.({ email })));
 
     return {
         deleted: true,

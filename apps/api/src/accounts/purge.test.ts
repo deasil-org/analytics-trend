@@ -266,6 +266,32 @@ describe("deleteAccount telling plug-ins of the logins it removes", () => {
         expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
     });
 
+    it("tells of all the logins at once, so a plug-in that hangs costs one wait, not one each", async () => {
+        const { account } = await seedAccount();
+        await prisma.user.create({
+            data: {
+                email: "second@purge.test",
+                passwordHash: "hash",
+                memberships: { create: { accountId: account.id, role: "write" } },
+            },
+        });
+        let running = 0;
+        let peak = 0;
+        const told: string[] = [];
+        await deleteAccount(account.id, ACCOUNT, {
+            removeOrphanLogins: true,
+            afterLoginDeleted: async ({ email }) => {
+                running += 1;
+                peak = Math.max(peak, running);
+                await new Promise((resolve) => setTimeout(resolve, 50));
+                told.push(email);
+                running -= 1;
+            },
+        });
+        expect(told.sort()).toEqual([EMAIL, "second@purge.test"]);
+        expect(peak).toBe(2);
+    });
+
     it("keeps, and tells nobody of, a login that joins another account as it is removed", async () => {
         const { account } = await seedAccount();
         const other = await prisma.account.create({ data: { name: ACCOUNT } });
