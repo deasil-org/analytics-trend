@@ -1,7 +1,7 @@
 import type { MailSender } from "@analytics-trend/mailer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiPluginEntry, MailTransportInput } from "../plugins/types.ts";
-import { chooseMailTransport, commandMail, type MailLog } from "./transport.ts";
+import { chooseMailTransport, commandMail, refuseWithoutTransport, type MailLog } from "./transport.ts";
 
 // Which transport carries the core's mail: the SMTP sender unless exactly one
 // plug-in replaces it.
@@ -16,6 +16,14 @@ const MAIL = {
 
 // The plug-in's own lines go to the same place here; commandMail's test checks their tag.
 const log = { info: vi.fn(), error: vi.fn(), child: (): MailLog => log };
+
+afterEach(() => {
+    // The console spies below, and what the shared log was asked, must not carry
+    // from one test to the next.
+    vi.restoreAllMocks();
+    log.info.mockClear();
+    log.error.mockClear();
+});
 const pool = () => {
     throw new Error("no pool needed");
 };
@@ -119,7 +127,6 @@ describe("chooseMailTransport", () => {
 
     it("falls back to SMTP and logs when the plug-in's transport fails to start", async () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
-        log.error.mockClear();
         const sender = choose([
             entry("broken", async () => {
                 throw new Error("no credentials");
@@ -143,7 +150,6 @@ describe("a transport that failed to start", () => {
     it("is SMTP for a minute, then asked again, each failure logged", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.spyOn(console, "warn").mockImplementation(() => {});
-        log.error.mockClear();
         const send: MailSender<string> = vi.fn(async () => "sent" as const);
         const mailTransport = vi
             .fn<(input: MailTransportInput) => Promise<MailSender<string>>>()
@@ -195,7 +201,6 @@ describe("a transport that failed to start", () => {
 describe("a transport that throws before returning a promise", () => {
     it("falls back to SMTP and logs the plug-in's name", async () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
-        log.error.mockClear();
         const sender = choose([
             entry("sync", (() => {
                 throw new Error("x");
@@ -249,5 +254,38 @@ describe("commandMail", () => {
 
         expect(await mail.sendMail.ready?.()).toBe(true);
         await mail.close();
+    });
+});
+
+describe("refuseWithoutTransport", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        process.exitCode = undefined;
+    });
+
+    it("says there is no transport, in these words, and fails the command", async () => {
+        const printed = vi.spyOn(console, "error").mockImplementation(() => {});
+        const sender: MailSender<string> = Object.assign(async () => "logged" as const, {
+            ready: async () => false,
+        });
+
+        expect(await refuseWithoutTransport(sender as never)).toBe(true);
+
+        expect(printed).toHaveBeenCalledWith(
+            "No mail transport is set up, so nothing would reach an inbox. Configure mail first.",
+        );
+        expect(process.exitCode).toBe(1);
+    });
+
+    it("lets a command go on when the transport is ready, or does not say", async () => {
+        const printed = vi.spyOn(console, "error").mockImplementation(() => {});
+        const ready = Object.assign(async () => "sent" as const, { ready: async () => true });
+        const unknown = async () => "sent" as const;
+
+        expect(await refuseWithoutTransport(ready as never)).toBe(false);
+        expect(await refuseWithoutTransport(unknown as never)).toBe(false);
+
+        expect(printed).not.toHaveBeenCalled();
+        expect(process.exitCode).toBeUndefined();
     });
 });

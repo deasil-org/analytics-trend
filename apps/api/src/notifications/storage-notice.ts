@@ -5,7 +5,7 @@ import { localeOr, translator, type Locale } from "../i18n/locale.ts";
 import { StorageNoticeEmail } from "../mail/emails/storage-notice.tsx";
 import { mailDay } from "../mail/messages.ts";
 import type { Mail, MailSender } from "../mail/send.ts";
-import { NO_TRANSPORT_MESSAGE, commandMail } from "../mail/transport.ts";
+import { commandMail, refuseWithoutTransport } from "../mail/transport.ts";
 import { docsOrigin } from "../mcp/search-docs.ts";
 import { DEFAULT_APP_URL } from "../accounts/password-reset.ts";
 
@@ -187,31 +187,31 @@ if (isEntrypoint(import.meta.filename)) {
     const { plugins } = await import("../plugins.ts");
     // Only a pool for a plug-in's transport, and only if one is asked for.
     const mail = commandMail({ entries: plugins });
-    if (send && !((await mail.sendMail.ready?.()) ?? true)) {
-        console.error(NO_TRANSPORT_MESSAGE);
-        process.exitCode = 1;
-    } else {
-        const result = await sendStorageNotice({
-            send,
-            sendMail: mail.sendMail,
-            now: new Date(),
-            appUrl: process.env.APP_URL,
-            log,
-            accountIds,
-        });
-        const counts = Object.entries(result.byLocale)
-            .map(([locale, count]) => `${locale}: ${count}`)
-            .join(", ");
-        // Counts only, never addresses: this output ends up in terminals and logs.
-        console.log(`Admins to tell: ${counts || "none"}.`);
-        if (send) {
-            console.log(`Sent: ${result.sent}. Failed: ${result.failed}.`);
-            if (result.failed) process.exitCode = 1;
-        } else if (counts) {
-            console.log("Nothing sent. Run again with --send to email them.");
+    try {
+        if (!(send && (await refuseWithoutTransport(mail.sendMail)))) {
+            const result = await sendStorageNotice({
+                send,
+                sendMail: mail.sendMail,
+                now: new Date(),
+                appUrl: process.env.APP_URL,
+                log,
+                accountIds,
+            });
+            const counts = Object.entries(result.byLocale)
+                .map(([locale, count]) => `${locale}: ${count}`)
+                .join(", ");
+            // Counts only, never addresses: this output ends up in terminals and logs.
+            console.log(`Admins to tell: ${counts || "none"}.`);
+            if (send) {
+                console.log(`Sent: ${result.sent}. Failed: ${result.failed}.`);
+                if (result.failed) process.exitCode = 1;
+            } else if (counts) {
+                console.log("Nothing sent. Run again with --send to email them.");
+            }
         }
+    } finally {
+        // An error still lets go of the pool a plug-in's transport opened.
+        await mail.close();
+        await prisma.$disconnect();
     }
-
-    await mail.close();
-    await prisma.$disconnect();
 }

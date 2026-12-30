@@ -105,6 +105,16 @@ function consoleLogWith(bindings: object): MailLog {
 }
 const consoleLog = consoleLogWith({});
 
+// For a command that sends: whether to stop because nothing real is behind the
+// sender, which would only write the message to a log. Says why and fails the
+// command, so the caller has only to return.
+export async function refuseWithoutTransport(sendMail: MailSender): Promise<boolean> {
+    if ((await sendMail.ready?.()) ?? true) return false;
+    console.error(NO_TRANSPORT_MESSAGE);
+    process.exitCode = 1;
+    return true;
+}
+
 // What a command that sends mail needs: the recorded sender and a way to let go
 // of what it opened. The pool for a plug-in's transport is made only if one asks.
 export function commandMail(input: {

@@ -3,7 +3,7 @@ import { isEntrypoint } from "../cli.ts";
 import { prisma } from "../db.ts";
 import { lateConfirmationMail, lateResetMail } from "../mail/messages.ts";
 import { sendQuietly, type MailSender } from "../mail/send.ts";
-import { NO_TRANSPORT_MESSAGE, commandMail } from "../mail/transport.ts";
+import { commandMail, refuseWithoutTransport } from "../mail/transport.ts";
 import { issueConfirmationLink } from "./email-confirmation.ts";
 import { DEFAULT_APP_URL, issueResetLink } from "./password-reset.ts";
 
@@ -231,23 +231,24 @@ if (isEntrypoint(import.meta.filename)) {
             // not load the build's plug-ins.
             const { plugins } = await import("../plugins.ts");
             const mail = commandMail({ entries: plugins });
-            if (!((await mail.sendMail.ready?.()) ?? true)) {
-                console.error(NO_TRANSPORT_MESSAGE);
-                process.exitCode = 1;
-            } else {
-                const result = await sendMissedMail({
-                    before,
-                    sendMail: mail.sendMail,
-                    log: { error: (details, message) => console.error(message, details) },
-                    appUrl: process.env.APP_URL,
-                });
-                console.log(
-                    `Confirmations: ${result.confirmations.sent} sent, ${result.confirmations.failed} failed. ` +
-                        `Resets: ${result.resets.sent} sent, ${result.resets.failed} failed.`,
-                );
-                if (result.confirmations.failed || result.resets.failed) process.exitCode = 1;
+            try {
+                if (!(await refuseWithoutTransport(mail.sendMail))) {
+                    const result = await sendMissedMail({
+                        before,
+                        sendMail: mail.sendMail,
+                        log: { error: (details, message) => console.error(message, details) },
+                        appUrl: process.env.APP_URL,
+                    });
+                    console.log(
+                        `Confirmations: ${result.confirmations.sent} sent, ${result.confirmations.failed} failed. ` +
+                            `Resets: ${result.resets.sent} sent, ${result.resets.failed} failed.`,
+                    );
+                    if (result.confirmations.failed || result.resets.failed) process.exitCode = 1;
+                }
+            } finally {
+                // An error still lets go of the pool a plug-in's transport opened.
+                await mail.close();
             }
-            await mail.close();
         } else if (rows.length) {
             console.log("Nothing sent. Run again with --send to email them.");
         }
