@@ -92,6 +92,13 @@ describe("useSignupFailed", () => {
         ]);
     });
 
+    it("sends nothing for a bot's submission", () => {
+        const track = vi.fn();
+        const bot = { error: "Could not create the account.", reason: "honeypot" } as const;
+        render(<Probe result={bot} track={track} />);
+        expect(track).not.toHaveBeenCalled();
+    });
+
     it("sends nothing before anything has been submitted", () => {
         const track = vi.fn();
         render(<Probe result={undefined} track={track} />);

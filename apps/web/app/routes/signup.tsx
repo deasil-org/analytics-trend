@@ -158,7 +158,7 @@ export async function loader({ request }: { request: Request }) {
 }
 
 type SignupFailure = (typeof SITE_EVENTS.signup_failed.reason)[number];
-export type SignupResult = { error: string; reason: SignupFailure };
+export type SignupResult = { error: string; reason: SignupFailure | "honeypot" };
 
 // From the API's status alone, so the event can never carry its message.
 function reasonFor(status: number): SignupFailure {
@@ -222,10 +222,12 @@ export async function action({ request }: { request: Request }): Promise<SignupR
 }
 
 // Once per failed submission: each one is a new result, while a page that
-// renders again keeps the same one.
+// renders again keeps the same one. A bot's is not counted: no person failed
+// to sign up.
 export function useSignupFailed(result: SignupResult | undefined, track: SiteTracker): void {
     useEffect(() => {
-        if (result) track("signup_failed", { reason: result.reason });
+        if (!result || result.reason === "honeypot") return;
+        track("signup_failed", { reason: result.reason });
     }, [result, track]);
 }
 

@@ -1,6 +1,6 @@
 ---
 description: "O que é o AnalyticsTrend: análise de produto focada em privacidade para sites, extensões e aplicativos, com eventos, funis e retenção, sem cookies."
-source: d7a29d2949d57197
+source: 71cb03ca89b55af4
 ---
 
 # O que é o AnalyticsTrend
@@ -130,7 +130,7 @@ estes eventos, nenhum dos quais carrega uma conta, um projeto, um endereço de e
 coisa digitada:
 
 - `signed_up`: uma conta foi criada.
-- `signup_failed`: o formulário de cadastro foi recusado, só com um motivo geral: dados inválidos, um endereço já em uso, o limite diário, o campo destinado a robôs ou um erro do nosso lado.
+- `signup_failed`: o formulário de cadastro foi recusado, só com um motivo geral: dados inválidos, um endereço já em uso, o limite diário ou um erro do nosso lado. Um formulário com o campo destinado a robôs preenchido não é contado.
 - `signed_in`: alguém entrou.
 - `sign_in_failed`: um login foi recusado, só com um motivo geral: endereço ou senha incorretos (nunca qual), tentativas demais ou o campo destinado a robôs. Ele nunca diz se o endereço tem uma conta.
 - `password_reset_requested`: o formulário de senha esquecida foi enviado. Um formulário com o campo destinado a robôs preenchido não é contado.

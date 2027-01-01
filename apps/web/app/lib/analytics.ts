@@ -31,7 +31,8 @@ export const SITE_EVENTS = {
     signed_up: {},
     // Why, from the API's status alone: never its message, and never which
     // field was wrong in a way that echoes what was typed.
-    signup_failed: { reason: ["invalid", "email_taken", "limit", "honeypot", "error"] },
+    // A form a script filled in sends nothing: nobody failed to sign up.
+    signup_failed: { reason: ["invalid", "email_taken", "limit", "error"] },
     signed_in: {},
     // "rejected" covers an unknown address and a wrong password alike: the API
     // answers them the same, and the event must not tell them apart either.
